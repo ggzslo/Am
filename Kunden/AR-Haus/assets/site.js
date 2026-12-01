@@ -167,3 +167,6 @@ try{
   addEventListener('pointerup',()=>{if(!down)return;down=0;const l=s.scrollLeft;s.classList.remove('drag');s.scrollLeft=l})});
 }catch(err){root.classList.add('all-in')}
 }
+{const t=document.querySelector('.memo-toggle');if(t){const r=document.documentElement;let off=0;try{off=localStorage.getItem('arh-memos')==='off'}catch(e){}
+ const set=o=>{r.classList.toggle('memos-off',o);t.textContent=o?'Notizen einblenden':'Notizen ausblenden';t.setAttribute('aria-pressed',!o);try{localStorage.setItem('arh-memos',o?'off':'on')}catch(e){}};
+ set(off);t.addEventListener('click',()=>set(!r.classList.contains('memos-off')))}}
