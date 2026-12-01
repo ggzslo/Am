@@ -461,3 +461,27 @@ dialog form{padding:14px;text-align:center}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.curtain,.pre{display:none}}
 .paper h1 .s,.paper h2 .s{color:var(--ox-2)}
 .ev .day{font-size:clamp(48px,4.4vw,64px);white-space:nowrap}
+
+/* Laufband läuft dauerhaft */
+.tape div{animation:tape 38s linear infinite}
+.tape:hover div{animation-play-state:paused}
+@keyframes tape{to{transform:translate3d(-33.333%,0,0)}}
+
+/* Unterlängen (g, p) in Überschriften nicht abschneiden */
+.w{padding-bottom:.22em;margin-bottom:-.22em}
+
+/* Programm: Abreißkalender statt Tabellenzeile */
+.rows{border-top:0;display:grid;gap:14px}
+.rows a{grid-template-columns:96px minmax(0,1fr);gap:clamp(18px,3vw,40px);padding:18px 0;border-bottom:1px dashed var(--line-2);align-items:center}
+.rows a::before{display:none}
+.rows a:hover{padding-inline:0}
+.cal{display:block;width:96px;background:#fbf8f0;color:var(--ink);border-radius:6px;overflow:hidden;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.45);transform:rotate(-2deg);transition:transform .6s var(--ease)}
+.rows a:nth-child(even) .cal{transform:rotate(1.5deg)}
+.rows a:hover .cal{transform:rotate(0) scale(1.06)}
+.cal i{display:block;background:var(--red);color:#fff;font:700 15px/1 var(--disp);font-style:normal;text-transform:uppercase;padding:7px 0 6px;letter-spacing:.06em}
+.cal b{display:block;font:800 46px/1 var(--disp);padding-top:6px;font-style:normal}
+.cal small{display:block;font:600 14px/1 var(--disp);padding:2px 0 10px;color:#6a625b}
+.rows .tx b{display:block;transition:transform .6s var(--ease)}
+.rows a:hover .tx b{transform:translateX(10px);color:var(--red)}
+.rows .k{display:block;text-align:left;font:400 17px/1.4 var(--body);letter-spacing:0;color:var(--mute);margin-top:6px}
+@media(max-width:900px){.rows a{grid-template-columns:76px minmax(0,1fr)}.cal{width:76px}.cal b{font-size:36px}}
