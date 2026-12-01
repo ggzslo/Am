@@ -6,12 +6,12 @@
 <title>AR Haus Geeste-Dalum – Kneipe, Restaurant, Partyraum und BBQ</title>
 <meta name="description" content="Sonntags BBQ-Buffet für 29,50 €, Live-Musik und Feiern im Partyraum „Im Laden“, BBQ-Catering ab 5 Personen.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0f0d0c">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/logo.jpg">
-<script>document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js");try{if(localStorage.getItem("arh-memos")==="off")document.documentElement.classList.add("memos-off")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Big+Shoulders+Display:wght@700;800;900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
@@ -19,128 +19,113 @@
 <symbol id="i-tel" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 2.5 9.8 2l1.7 4.6-2.2 1.7a12 12 0 0 0 6.4 6.4l1.7-2.2L22 14.2l-.5 3.2c-.2 1.5-1.5 2.6-3 2.6C10.5 20 4 13.5 4 5.5c0-1.5 1.1-2.8 2.6-3z"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol>
-<symbol id="i-arr" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 12h17M14 5l7 7-7 7"/></symbol>
 </defs></svg>
 <div class="demo">Entwurf von <a href="https://www.web-hafen.de">Webhafen</a> für das AR Haus · nur zur Ansicht, nicht die offizielle Website</div>
-<header><i class="prog"></i><div class="wrap head">
+<header><div class="head glass">
   <a class="logo" href="index.html" aria-label="AR Haus, zur Startseite"><img src="img/logo.jpg" alt="AR Haus" width="346" height="326"></a>
   <nav class="main" aria-label="Hauptmenü"><a href="buffet.html">Sonntagsbuffet</a><a href="termine.html">Termine</a><a href="raeume.html">Räume</a><a href="feiern.html">Feiern &amp; Catering</a><a href="kontakt.html">Kontakt</a></nav>
-  <a class="btn sm" href="reservieren.html"><span>Tisch reservieren</span><i><svg aria-hidden="true"><use href="#i-arr"/></svg></i></a>
+  <a class="btn red sm" href="reservieren.html">Reservieren<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></a>
   <button class="menu-btn" aria-expanded="false" aria-label="Menü öffnen">Menü</button>
 </div></header>
 <main>
 
 <section class="hero">
-  <div class="hero-pic"><picture><source media="(max-width:900px)" srcset="img/grosse-2.jpg"><img src="img/grosse-1.jpg" alt="Die Große Kneipe im AR Haus: lange Tische, rote Bänke und Hängelampen" width="1600" height="1200" fetchpriority="high"></picture></div>
-  <div class="wrap hero-in">
-    <div>
-  <aside class="memo"><b>Für Astrid &amp; Ralph · Fotos</b><p>Die Fotos hier habe ich von eurer bisherigen Seite übernommen, damit ihr euch das Ganze mit eurem eigenen Haus vorstellen könnt.</p><p>Falls ihr irgendwann neue Bilder möchtet, wären Aufnahmen vom Grill, vom Buffet und von euch beiden ein schöner Gewinn. Ganz ohne Eile.</p><em>Viele Grüße, Webhafen</em></aside>
-      <h1>Früher Supermarkt.<br><span class="red">Heute Kneipe.</span></h1>
-      <p class="lead">Bei Astrid und Ralph in Dalum: jeden Sonntag BBQ-Buffet, zwei Kneipen, ein Biergarten und Live-Musik im Partyraum.</p>
-      <div class="hero-act"><a class="btn " href="reservieren.html"><span>Tisch reservieren</span><i><svg aria-hidden="true"><use href="#i-arr"/></svg></i></a><a class="tel" href="tel:+4915115584083">01511 558 4083</a></div>
+  <div class="wrap">
+    <span class="eyebrow rv">AR Haus · Geeste-Dalum</span>
+    <h1 class="rv" style="--d:.06s">Früher Supermarkt.<br><span>Heute eure Kneipe.</span></h1>
+    <p class="lead rv" style="--d:.14s">Bei Astrid und Ralph: jeden Sonntag BBQ-Buffet, zwei Kneipen, ein Biergarten und Live-Musik im Partyraum.</p>
+    <div class="acts rv" style="--d:.22s"><a class="btn red lg" href="reservieren.html">Tisch reservieren<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></a><a class="link" href="buffet.html">Zum Sonntagsbuffet</a></div>
+    <div class="memo-row c"><aside class="memo" style="--mr:-1deg"><b>Für Astrid &amp; Ralph · Fotos</b><p>Die Fotos hier habe ich von eurer bisherigen Seite übernommen, damit ihr euch das Ganze mit eurem eigenen Haus vorstellen könnt.</p><p>Falls ihr irgendwann neue Bilder möchtet, wären Aufnahmen vom Grill, vom Buffet und von euch beiden ein schöner Gewinn. Ganz ohne Eile.</p><em>Viele Grüße, Webhafen</em></aside></div>
+  </div>
+  <div class="hero-media" id="heroMedia">
+    <picture><source media="(max-width:860px)" srcset="img/grosse-2.jpg"><img src="img/grosse-1.jpg" alt="Die Große Kneipe im AR Haus: lange Tische, rote Bänke und Hängelampen" width="1600" height="1200" fetchpriority="high"></picture>
+    <div class="chips">
+      <div class="chip glass dk"><i class="dot" id="liveDot"></i><div><b id="liveH">Sonntagsbuffet</b><small id="liveS">16:30 bis 19:30 Uhr</small></div></div>
+      <div class="chip glass dk"><span class="big">29,50 €</span><div><b>Ribs &amp; More</b><small>pro Person, so viel du schaffst</small></div></div>
+      <a class="chip glass dk" href="termine.html"><div><b id="nextEv">Nächster Termin</b><small id="nextEvS">Alle Termine ansehen</small></div></a>
     </div>
-    <a class="price" href="buffet.html" style="text-decoration:none"><small>Sonntagsbuffet</small><b>29,50 €</b><span>Ribs &amp; More,<br>so viel du schaffst</span><span class="live" id="live">Jeden Sonntag 16:30–19:30</span></a>
   </div>
 </section>
 
-<section class="band"><div class="wrap intro">
-  <div class="rv">
-    <span class="lbl">Das Haus</span>
-    <p class="big">Wo früher Regale standen, stehen heute <b>lange Tische</b>, eine Bühne und ein Grill, der jeden Sonntag glüht. Kein Konzept aus der Großstadt, sondern eine Dorfkneipe, wie sie sein soll.</p>
-  </div>
-  <figure class="rv" style="--d:.15s"><img loading="lazy" src="img/kleine-5.jpg" alt="Theke und großer Holztisch in der Kleinen Kneipe"><img loading="lazy" src="img/kleine-1.jpg" alt="Sitzecke mit Blechschildern"><figcaption>Die Kleine Kneipe, seit Mai 2025 offen</figcaption></figure>
-</div></section>
-
-<div class="tape" aria-hidden="true"><div id="tape"></div></div>
-
-<section class="band ox"><div class="wrap buffet">
-  <div>
-    <span class="lbl" style="color:#ffb3a8">Jeden Sonntag</span>
-    <h2>Ribs &amp; More.<br>So viel du schaffst.</h2>
-    <ul class="tags rv">
-  <li><b>13 Uhr</b><span>Tür auf</span></li>
-  <li><b>16:30–19:30</b><span>Buffet</span></li>
-  <li><b>29,50 €</b><span>pro Person</span></li>
-</ul>
-    <p class="lead rv">Bitte meld dich an, damit genug für dich auf dem Grill liegt. Spontan kommen geht auch, dann kann es nur knapp werden.</p>
-    <div class="hero-act rv"><a class="btn ink" href="reservieren.html?anlass=Sonntagsbuffet"><span>Plätze reservieren</span><i><svg aria-hidden="true"><use href="#i-arr"/></svg></i></a><a class="more" href="buffet.html">Mehr zum Buffet</a></div>
-  </div>
-  <div class="bonbox"><div class="bon">
-  <div class="top"><i>AR Haus</i><b>Sonntagsbuffet</b>Monatsmenü „Ribs &amp; More“</div>
-  <ul>
-    <li><span>Spareribs</span><span>inkl.</span></li>
-    <li><span>Rauchwurst</span><span>inkl.</span></li>
-    <li><span>Nackensteak</span><span>inkl.</span></li>
-    <li><span>Bratkartoffeln<small>mit Zwiebeln und Speck</small></span><span>inkl.</span></li>
-    <li><span>Asje’s Salat</span><span>inkl.</span></li>
-    <li><span>Tomaten-Gurken-Salat</span><span>inkl.</span></li>
-    <li><span>Brot und Kräuterbutter</span><span>inkl.</span></li>
-    <li><span>Nachschlag</span><span>so oft du willst</span></li>
-  </ul>
-  <div class="sum"><span>All you can eat<br>pro Person</span><b>29,50 €</b></div>
-  <div class="bc" aria-hidden="true"></div>
-  <div class="foot">Jägerstraße 4 · 49744 Geeste-Dalum<br>Danke und bis Sonntag!</div>
-</div></div>
-</div></section>
-
 <section class="band"><div class="wrap">
-  <div class="board-h"><div><span class="lbl">Pinnwand</span><h2>Was als<br>Nächstes läuft</h2></div><a class="more" href="termine.html">Alle Termine</a></div>
+  <p class="say" id="say">Wo früher Regale standen, stehen heute <span class="r">lange Tische</span>, eine <span class="r">Bühne</span> und ein <span class="r">Grill</span>, der jeden Sonntag glüht. Keine Kette, kein Konzept aus der Großstadt. Einfach eine Dorfkneipe, wie sie sein soll.</p>
+  <div class="duo">
+    <figure class="rv"><img loading="lazy" src="img/kleine-5.jpg" alt="Theke und großer Holztisch in der Kleinen Kneipe"><figcaption class="glass">Die Kleine Kneipe</figcaption></figure>
+    <figure class="rv" style="--d:.1s"><img loading="lazy" src="img/kleine-4.jpg" alt="Biergarten am Abend mit Lichterketten"><figcaption class="glass">Der Biergarten</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band bg" style="padding-top:clamp(60px,7vw,100px)"><div class="wrap">
+  <div class="tell">
+  <div class="tell-pic"><img loading="lazy" src="img/grosse-3.jpg" alt="Die Buffet-Station in der Großen Kneipe">
+    <div class="menu-card glass dk"><div class="t"><b>Monatsmenü „Ribs &amp; More“</b><span>Dezember</span></div><ul><li>Spareribs</li><li>Rauchwurst</li><li>Nackensteak</li><li>Bratkartoffeln</li><li>Asje’s Salat</li><li>Tomaten-Gurken-Salat</li><li>Brot &amp; Kräuterbutter</li></ul></div></div>
+  <div class="steps">
+    <div class="step"><span class="eyebrow">Jeden Sonntag</span><h2>Das Sonntags&shy;buffet.</h2><p>Spareribs, Rauchwurst und Nackensteak vom Grill. Dazu Bratkartoffeln, Salate und Kräuterbutter. <b>So viel du schaffst.</b></p></div>
+    <div class="step"><div class="num">13<small> Uhr</small></div><p><b>Die Tür geht auf.</b> Komm gern schon früher, auf ein Bier in der Kleinen Kneipe.</p></div>
+    <div class="step"><div class="num">16:30</div><p><b>Das Buffet steht bis 19:30 Uhr.</b> Nachschlag holst du dir, so oft du willst.</p></div>
+    <div class="step"><div class="num">29,50<small> €</small></div><p><b>Pro Person, alles inklusive.</b> Melde dich am besten vorher an, damit genug für dich auf dem Grill liegt.</p>
+      <div class="acts" style="margin-top:28px"><a class="btn red" href="reservieren.html?anlass=Sonntagsbuffet">Plätze reservieren<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></a></div></div>
+  </div>
+</div>
+  <div class="memo-row"><aside class="memo" style="--mr:1deg"><b>Für Astrid &amp; Ralph · Monatsmenü</b><p>Die Speisen auf dem Bild und die Zahlen daneben lassen sich bei einem neuen Monatsmenü schnell austauschen.</p><em>Viele Grüße, Webhafen</em></aside></div>
+</div></section>
+
+<section class="band dark"><div class="wrap">
+  <div class="sec-h"><span class="eyebrow" style="color:#ff6b72">Pinnwand</span><h2>Was als Nächstes läuft.</h2><p class="lead">Konzerte mit freiem Eintritt, Feiertage mit Menü und natürlich jeden Sonntag das Buffet.</p></div>
   <div class="board" id="next"></div>
-  <div class="memo-row"><aside class="memo" style="--mr:1deg;"><b>Für Astrid &amp; Ralph · Termine</b><p>Die Termine sortieren sich von selbst: Was vorbei ist, rutscht nach unten unter „Zuletzt bei uns“. So bleibt die Seite aktuell, ohne dass ständig jemand daran denken muss.</p><em>Viele Grüße, Webhafen</em></aside></div>
+  <div class="acts" style="justify-content:center;margin-top:70px"><a class="link" href="termine.html">Alle Termine</a></div>
+  <div class="memo-row c"><aside class="memo" style="--mr:1deg"><b>Für Astrid &amp; Ralph · Termine</b><p>Die Termine sortieren sich von selbst: Was vorbei ist, verschwindet hier und rutscht auf der Terminseite nach unten. So bleibt alles aktuell, ohne dass jemand daran denken muss.</p><em>Viele Grüße, Webhafen</em></aside></div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
-  <span class="lbl">Drei Räume und ein Biergarten</span>
-  <h2 style="margin-bottom:clamp(40px,5vw,70px)">Such dir<br>was aus.</h2>
-  <div class="stack">
-    <a class="card" href="raeume.html#grosse-kneipe"><img loading="lazy" src="img/grosse-1.jpg" alt=""><div class="ct"><div><h3>Große Kneipe</h3><p>Lange Tische, rote Bänke, die Bar. Und sonntags das Buffet.</p></div></div></a>
-    <a class="card" href="raeume.html#kleine-kneipe"><img loading="lazy" src="img/kleine-4.jpg" alt=""><div class="ct"><div><h3>Kleine Kneipe</h3><p>Das Dorfcafé. Im Sommer draußen unter Lichterketten.</p></div></div></a>
-    <a class="card" href="raeume.html#im-laden"><img loading="lazy" src="img/laden-6.jpg" alt=""><div class="ct"><div><h3>Im Laden</h3><p>Partyraum mit Bühne, Licht und Ton. Hier spielen die Bands.</p></div></div></a>
+<section class="band" style="padding-bottom:clamp(60px,7vw,100px)">
+  <div class="wrap"><div class="sec-h"><span class="eyebrow">Drei Räume und ein Biergarten</span><h2>Such dir was aus.</h2></div></div>
+  <div class="rail" id="rail">
+    <a class="room-card" href="raeume.html#grosse-kneipe"><img loading="lazy" src="img/grosse-1.jpg" alt=""><div class="top"><span>Restaurant und Bar</span><h3>Große Kneipe</h3></div><div class="panel glass dk"><p>Lange Tische, rote Bänke, die Bar. Und sonntags das Buffet.</p><span class="plus">+</span></div></a>
+    <a class="room-card" href="raeume.html#kleine-kneipe"><img loading="lazy" src="img/kleine-1.jpg" alt=""><div class="top"><span>Dorfcafé</span><h3>Kleine Kneipe</h3></div><div class="panel glass dk"><p>Gute Musik, ein kühles Getränk, gemütlich eben.</p><span class="plus">+</span></div></a>
+    <a class="room-card" href="raeume.html#kleine-kneipe"><img loading="lazy" src="img/kleine-2.jpg" alt=""><div class="top"><span>Seit Sommer 2026</span><h3>Biergarten</h3></div><div class="panel glass dk"><p>Draußen sitzen unter Lichterketten, selbst gebaut.</p><span class="plus">+</span></div></a>
+    <a class="room-card" href="raeume.html#im-laden"><img loading="lazy" src="img/laden-6.jpg" alt=""><div class="top"><span>Partyraum</span><h3>Im Laden</h3></div><div class="panel glass dk"><p>Bühne, Licht und Ton. Hier spielen die Bands.</p><span class="plus">+</span></div></a>
   </div>
-</div></section>
+  <div class="wrap rail-nav"><button type="button" data-rail="-1" aria-label="Zurück"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-rail="1" aria-label="Weiter"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M9 5l7 7-7 7"/></svg></button></div>
+</section>
 
-<section class="band petrol"><div class="wrap wir">
-  <div>
-    <span class="lbl" style="color:#9cc0c0">Wer dahinter steckt</span>
-    <h2>AR steht für<br>Astrid und Ralph.</h2>
-    <ol class="story">
-      <li class="rv"><b><small>April</small>2023</b><span>Wir fangen mit einem BBQ-Service an: AR BBQ.</span></li>
-      <li class="rv"><b><small>September</small>2024</b><span>Das läuft komplett aus dem Ruder. Wir kaufen den alten Supermarkt an der Jägerstraße.</span></li>
-      <li class="rv"><b><small>Mai</small>2025</b><span>Die Kleine Kneipe macht die Tür auf.</span></li>
-      <li class="rv"><b><small>Danach</small>Umbau</b><span>Aus dem Supermarkt werden ein Restaurant, eine Bar und ein Festsaal.</span></li>
-      <li class="rv"><b><small>Sommer</small>2026</b><span>Wir bauen und eröffnen unseren eigenen Biergarten.</span></li>
-    </ol>
-    <div class="memo-row"><aside class="memo" style="--mr:-1deg;"><b>Für Astrid &amp; Ralph · Euer Foto</b><p>Hier stehen eure Geschichte und ihr beide im Mittelpunkt. Mit einem größeren Foto von euch hinterm Tresen oder am Grill würde dieser Teil noch persönlicher wirken. Nur als Idee.</p><em>Viele Grüße, Webhafen</em></aside></div>
+<section class="band" style="padding-top:clamp(40px,5vw,70px)"><div class="wrap">
+  <div class="wir">
+    <div><span class="eyebrow">Wer dahinter steckt</span><h2>AR steht für<br>Astrid und Ralph.</h2></div>
+    <img class="rv" src="img/astrid-ralph.png" alt="Astrid und Ralph, die Wirtsleute vom AR Haus" width="173" height="292">
   </div>
-  <img src="img/astrid-ralph.png" alt="Astrid und Ralph, die Wirtsleute vom AR Haus" width="173" height="292">
+  <div class="years">
+    <div class="year rv"><small>April</small><b>2023</b><p>Wir fangen mit einem BBQ-Service an: AR BBQ.</p></div>
+    <div class="year rv" style="--d:.06s"><small>September</small><b>2024</b><p>Das läuft komplett aus dem Ruder. Wir kaufen den alten Supermarkt.</p></div>
+    <div class="year rv" style="--d:.12s"><small>Mai</small><b>2025</b><p>Die Kleine Kneipe macht die Tür auf.</p></div>
+    <div class="year rv" style="--d:.18s"><small>Danach</small><b>Umbau</b><p>Aus dem Supermarkt werden Restaurant, Bar und Festsaal.</p></div>
+    <div class="year rv" style="--d:.24s"><small>Sommer</small><b>2026</b><p>Wir bauen und eröffnen unseren eigenen Biergarten.</p></div>
+  </div>
+  <div class="memo-row"><aside class="memo" style="--mr:-1deg"><b>Für Astrid &amp; Ralph · Euer Foto</b><p>Hier stehen eure Geschichte und ihr beide im Mittelpunkt. Mit einem größeren Foto von euch hinterm Tresen oder am Grill würde dieser Teil noch persönlicher wirken. Nur als Idee.</p><em>Viele Grüße, Webhafen</em></aside></div>
 </div></section>
 
 </main>
-<section class="band endcta"><div class="wrap endgrid">
-  <div><span class="lbl">Jägerstraße 4, Dalum</span><h2>Bis bald<br>in Dalum.</h2></div>
-  <div class="endlinks">
-    <a href="reservieren.html"><span>Tisch reservieren</span><b>Online anfragen</b></a>
-    <a href="tel:+4915115584083"><span>Oder kurz anrufen</span><b>01511 558 4083</b></a>
-    <a href="https://www.google.com/maps/dir/?api=1&amp;destination=J%C3%A4gerstra%C3%9Fe+4%2C+49744+Geeste" target="_blank" rel="noopener"><span>Hinkommen</span><b>Route planen</b></a>
-  </div>
+<section class="end"><div class="wrap">
+  <span class="eyebrow" style="color:#ff6b72">Jägerstraße 4, Geeste-Dalum</span>
+  <h2>Bis bald in Dalum.</h2>
+  <p class="lead" style="margin:18px auto 0">Reservier dir deinen Platz in einer Minute, oder ruf einfach kurz an.</p>
+  <div class="acts"><a class="btn red lg" href="reservieren.html">Tisch reservieren<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></a><a class="btn glass dk lg" href="tel:+4915115584083"><svg style="width:18px;height:18px"><use href="#i-tel"/></svg>01511 558 4083</a></div>
 </div></section>
 <footer><div class="wrap">
   <div class="fgrid">
     <div><p>Früher Supermarkt. Heute euer Wohnzimmer.</p></div>
-    <div><b>Adresse</b>AR Haus<br>Jägerstraße 4<br>49744 Geeste-Dalum</div>
+    <div><b>Adresse</b>AR Haus<br>Jägerstraße 4<br>49744 Geeste-Dalum<a href="https://www.google.com/maps/dir/?api=1&amp;destination=J%C3%A4gerstra%C3%9Fe+4%2C+49744+Geeste" target="_blank" rel="noopener" style="margin-top:6px">Route planen</a></div>
     <div><b>Seiten</b><a href="index.html">Start</a><a href="buffet.html">Sonntagsbuffet</a><a href="termine.html">Termine</a><a href="raeume.html">Räume</a><a href="feiern.html">Feiern &amp; Catering</a><a href="kontakt.html">Kontakt</a><a href="reservieren.html">Reservieren</a></div>
-    <div><b>Anrufen</b><a href="tel:+4915115584083">Ralph: 01511 558 4083</a><a href="tel:+4915118142972">Astrid: 01511 814 2972</a><b style="margin-top:24px">Sonntag</b>ab 13 Uhr geöffnet<br>Buffet 16:30–19:30</div>
+    <div><b>Kontakt</b><a href="tel:+4915115584083">Ralph: 01511 558 4083</a><a href="tel:+4915118142972">Astrid: 01511 814 2972</a><b style="margin-top:18px">Sonntag</b>ab 13 Uhr geöffnet<br>Buffet 16:30–19:30 Uhr</div>
   </div>
-  <div class="fbase"><span>Impressum und Datenschutz folgen mit der fertigen Seite</span><span>Entwurf: <a href="https://www.web-hafen.de">Webhafen</a>, Haren</span></div>
-  <div class="wordmark" aria-hidden="true">AR Haus</div>
+  <div class="fbase"><span>Impressum und Datenschutz sind in diesem Entwurf bewusst nicht enthalten.</span><span>Entwurf: <a href="https://www.web-hafen.de">Webhafen</a>, Haren</span></div>
 </div></footer>
-<div class="bar">
+<div class="bar glass">
   <a href="tel:+4915115584083"><svg aria-hidden="true"><use href="#i-tel"/></svg>Anruf</a>
   <a class="w2" href="reservieren.html"><svg aria-hidden="true"><use href="#i-cal"/></svg>Reservieren</a>
   <a href="https://www.google.com/maps/dir/?api=1&amp;destination=J%C3%A4gerstra%C3%9Fe+4%2C+49744+Geeste" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Route</a>
 </div>
-<dialog id="dlg"><img id="dlg-img" alt=""><form method="dialog"><button class="btn sm"><span>Schließen</span><i><svg aria-hidden="true"><use href="#i-arr"/></svg></i></button></form></dialog>
-<button class="memo-toggle" type="button" aria-pressed="true">Notizen ausblenden</button>
+<button class="memo-toggle glass" type="button" aria-pressed="true">Notizen ausblenden</button>
+<dialog id="dlg"><img id="dlg-img" alt=""><form method="dialog"><button class="btn glass">Schließen</button></form></dialog>
 <script src="assets/site.js"></script>
 </body>
 </html>

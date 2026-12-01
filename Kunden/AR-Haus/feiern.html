@@ -6,12 +6,12 @@
 <title>Feiern & BBQ-Catering – AR Haus Geeste-Dalum</title>
 <meta name="description" content="Feiern im AR Haus oder BBQ-Catering ab 5 Personen: sieben BBQ-Menüs ab 27,50 € pro Person.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0f0d0c">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/logo.jpg">
-<script>document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js");try{if(localStorage.getItem("arh-memos")==="off")document.documentElement.classList.add("memos-off")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Big+Shoulders+Display:wght@700;800;900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
@@ -19,78 +19,76 @@
 <symbol id="i-tel" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 2.5 9.8 2l1.7 4.6-2.2 1.7a12 12 0 0 0 6.4 6.4l1.7-2.2L22 14.2l-.5 3.2c-.2 1.5-1.5 2.6-3 2.6C10.5 20 4 13.5 4 5.5c0-1.5 1.1-2.8 2.6-3z"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol>
-<symbol id="i-arr" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 12h17M14 5l7 7-7 7"/></symbol>
 </defs></svg>
 <div class="demo">Entwurf von <a href="https://www.web-hafen.de">Webhafen</a> für das AR Haus · nur zur Ansicht, nicht die offizielle Website</div>
-<header><i class="prog"></i><div class="wrap head">
+<header><div class="head glass">
   <a class="logo" href="index.html" aria-label="AR Haus, zur Startseite"><img src="img/logo.jpg" alt="AR Haus" width="346" height="326"></a>
   <nav class="main" aria-label="Hauptmenü"><a href="buffet.html">Sonntagsbuffet</a><a href="termine.html">Termine</a><a href="raeume.html">Räume</a><a href="feiern.html" aria-current="page">Feiern &amp; Catering</a><a href="kontakt.html">Kontakt</a></nav>
-  <a class="btn sm" href="reservieren.html"><span>Tisch reservieren</span><i><svg aria-hidden="true"><use href="#i-arr"/></svg></i></a>
+  <a class="btn red sm" href="reservieren.html">Reservieren<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></a>
   <button class="menu-btn" aria-expanded="false" aria-label="Menü öffnen">Menü</button>
 </div></header>
 <main>
-<section class="ph"><div class="wrap"><span class="lbl">Feiern &amp; Catering</span><div class="ph-grid">
-  <h1>Feiern bei uns<br>oder bei dir.</h1>
-  <p class="lead rv">Geburtstag, Verein, Klootschießer-Party oder Weihnachtsfeier: Wir stellen das Buffet mit dir zusammen. Mit AR BBQ kommen wir ab 5 Personen auch zu dir.</p>
-</div></div>
-<figure class="ph-img"><img src="img/laden-5.jpg" alt="Partyraum „Im Laden“ mit Stehtischen und Lichttechnik" style="object-position:50% 50%"><figcaption>Der Partyraum „Im Laden“</figcaption></figure></section>
-<section class="band paper"><div class="wrap feiern">
-  <div>
-    <span class="lbl">AR BBQ · Preise pro Person</span>
-    <h2>Unsere<br>BBQ-Menüs</h2>
-    <ul class="incl rv"><li>Astrid und Ralph grillen selbst</li><li>Alles fertig vorbereitet</li><li>Abwasch inklusive</li><li>Partyzelt, Stehtische, Hocker</li></ul>
-    <div class="menus" id="menus"></div>
-    <p class="sides"><b>Beilagen zur Wahl:</b> Nudelsalat, Kartoffelsalat, Bauernsalat, Kräutersalat, Tomaten-Gurken-Salat, Rindfleischsalat, Husarensalat, Eiersalat, Asje’s Salat, Folienkartoffel, Bratkartoffeln mit Speck und Zwiebeln.</p>
-    <p class="sides">Die Menüs sind ein Anhaltspunkt, alles geht in Absprache: Steak, Schinken am Knochen, T-Bone. Sag uns Sonderwünsche und Allergien einfach dazu. Die Details brauchen wir spätestens anderthalb Wochen vor deiner Feier.</p>
-  </div>
-  <div>
-  <form class="ask" id="ask">
-    <h2>Feier anfragen</h2>
-    <div class="row">
-      <div class="f"><label for="a-was">Anlass</label><select id="a-was"><option>Geburtstag</option><option>Vereinsfeier</option><option>Weihnachtsfeier</option><option>Firmenfeier</option><option>Boßel- oder Kohltour</option><option>Etwas anderes</option></select></div>
-      <div class="f"><label for="a-wo">Wo</label><select id="a-wo"><option>Große Kneipe</option><option>Partyraum „Im Laden“</option><option>Kleine Kneipe</option><option>Bei mir, mit AR BBQ</option><option>Weiß ich noch nicht</option></select></div>
-      <div class="f"><label for="a-dat">Datum</label><input id="a-dat" type="date"></div>
-      <div class="f"><label for="a-n">Personen</label><input id="a-n" type="number" min="5" max="300" value="20" inputmode="numeric"></div>
+<section class="ph"><div class="wrap">
+  <span class="eyebrow rv">Feiern &amp; Catering</span>
+  <h1 class="rv" style="--d:.05s">Feiern bei uns.<br>Oder bei dir.</h1>
+  <p class="lead rv" style="--d:.12s">Geburtstag, Verein, Klootschießer-Party oder Weihnachtsfeier: Wir stellen das Buffet mit dir zusammen. Mit AR BBQ kommen wir ab 5 Personen auch zu dir.</p>
+  
+</div>
+<figure class="ph-img rv" style="--d:.2s"><img src="img/laden-5.jpg" alt="Partyraum „Im Laden“ mit Stehtischen und Lichttechnik" style="object-position:50% 50%"><figcaption class="glass">Der Partyraum „Im Laden“</figcaption></figure></section>
+<section class="band bg"><div class="wrap">
+  <div class="sec-h"><span class="eyebrow">AR BBQ</span><h2>Sieben Menüs vom Grill.</h2><p class="lead">Preise pro Person. Alles geht in Absprache, auch Steak, Schinken am Knochen oder T-Bone.</p></div>
+  <ul class="incl"><li>Astrid und Ralph grillen selbst</li><li>Alles fertig vorbereitet</li><li>Abwasch inklusive</li><li>Partyzelt, Stehtische, Hocker</li></ul>
+  <div class="menus" id="menus"></div>
+  <p class="sides"><b style="color:var(--ink)">Beilagen zur Wahl:</b> Nudelsalat, Kartoffelsalat, Bauernsalat, Kräutersalat, Tomaten-Gurken-Salat, Rindfleischsalat, Husarensalat, Eiersalat, Asje’s Salat, Folienkartoffel, Bratkartoffeln. Sonderwünsche und Allergien sag uns einfach dazu, spätestens anderthalb Wochen vor deiner Feier.</p>
+</div></section>
+<section class="band" style="padding-top:clamp(60px,7vw,100px)"><div class="wrap">
+  <div class="sec-h"><h2>Feier anfragen.</h2><p class="lead">Ein paar Angaben, und Ralph meldet sich mit einem Angebot.</p></div>
+  <div class="form-grid">
+  <form class="card-f" id="ask" style="background:var(--bg)">
+    <div id="ask-in">
+    <div class="fields" style="margin-top:0">
+      <div class="fl"><select id="a-was"><option>Geburtstag</option><option>Vereinsfeier</option><option>Weihnachtsfeier</option><option>Firmenfeier</option><option>Boßel- oder Kohltour</option><option>Etwas anderes</option></select><label for="a-was">Anlass</label></div>
+      <div class="fl"><select id="a-wo"><option>Große Kneipe</option><option>Partyraum „Im Laden“</option><option>Kleine Kneipe</option><option>Bei mir, mit AR BBQ</option><option>Weiß ich noch nicht</option></select><label for="a-wo">Wo</label></div>
+      <div class="fl"><input id="a-dat" type="date" placeholder=" "><label for="a-dat">Datum</label></div>
+      <div class="fl"><input id="a-n" type="number" min="5" max="300" value="20" placeholder=" " inputmode="numeric"><label for="a-n">Personen</label></div>
+      <div class="fl full"><select id="a-menu"></select><label for="a-menu">BBQ-Menü</label></div>
+      <div class="fl"><input id="a-name" placeholder=" " autocomplete="name"><label for="a-name">Name</label></div>
+      <div class="fl"><input id="a-tel" type="tel" placeholder=" " autocomplete="tel"><label for="a-tel">Telefon</label></div>
+      <div class="fl full"><textarea id="a-msg" placeholder=" " rows="2"></textarea><label for="a-msg">Noch etwas? (freiwillig)</label></div>
     </div>
-    <div class="f"><label for="a-menu">BBQ-Menü</label><select id="a-menu"></select></div>
-    <div class="est" id="est" aria-live="polite"></div>
-    <div class="row">
-      <div class="f"><label for="a-name">Name</label><input id="a-name" autocomplete="name"></div>
-      <div class="f"><label for="a-tel">Telefon</label><input id="a-tel" type="tel" autocomplete="tel"></div>
+    <button type="submit" class="btn red lg">Anfrage schicken<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="f"><label for="a-msg">Noch etwas? (freiwillig)</label><textarea id="a-msg" rows="2"></textarea></div>
-    <button type="submit" class="btn"><span>Anfrage schicken</span><i><svg aria-hidden="true"><use href="#i-arr"/></svg></i></button>
-    <small>Ralph meldet sich mit einem Angebot bei dir.</small>
   </form>
-  <div class="memo-row"><aside class="memo" style="--mr:1deg;"><b>Für Astrid &amp; Ralph · Feier anfragen</b><p>Statt einer WhatsApp-Nachricht käme eine Feier-Anfrage hier gesammelt mit Anlass, Datum, Personen und gewähltem Menü samt Richtpreis an. Nur eine Idee, wie man euch Arbeit abnehmen könnte.</p><em>Viele Grüße, Webhafen</em></aside></div>
+  <aside class="summary"><img src="img/laden-5.jpg" alt=""><div class="glass dk">
+    <small>Richtwert für deine Feier</small><span class="what" id="est-what">BBQ-Menü wählen</span>
+    <div class="est" id="est" aria-live="polite"></div>
+  </div></aside>
   </div>
+  <div class="memo-row"><aside class="memo" style="--mr:1deg"><b>Für Astrid &amp; Ralph · Feier anfragen</b><p>Statt einer WhatsApp-Nachricht käme eine Feier-Anfrage hier gesammelt mit Anlass, Datum, Personen und gewähltem Menü samt Richtpreis an. Nur eine Idee, wie man euch Arbeit abnehmen könnte.</p><em>Viele Grüße, Webhafen</em></aside></div>
 </div></section>
 </main>
-<section class="band endcta"><div class="wrap endgrid">
-  <div><span class="lbl">Jägerstraße 4, Dalum</span><h2>Bis bald<br>in Dalum.</h2></div>
-  <div class="endlinks">
-    <a href="reservieren.html"><span>Tisch reservieren</span><b>Online anfragen</b></a>
-    <a href="tel:+4915115584083"><span>Oder kurz anrufen</span><b>01511 558 4083</b></a>
-    <a href="https://www.google.com/maps/dir/?api=1&amp;destination=J%C3%A4gerstra%C3%9Fe+4%2C+49744+Geeste" target="_blank" rel="noopener"><span>Hinkommen</span><b>Route planen</b></a>
-  </div>
+<section class="end"><div class="wrap">
+  <span class="eyebrow" style="color:#ff6b72">Jägerstraße 4, Geeste-Dalum</span>
+  <h2>Bis bald in Dalum.</h2>
+  <p class="lead" style="margin:18px auto 0">Reservier dir deinen Platz in einer Minute, oder ruf einfach kurz an.</p>
+  <div class="acts"><a class="btn red lg" href="reservieren.html">Tisch reservieren<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></a><a class="btn glass dk lg" href="tel:+4915115584083"><svg style="width:18px;height:18px"><use href="#i-tel"/></svg>01511 558 4083</a></div>
 </div></section>
 <footer><div class="wrap">
   <div class="fgrid">
     <div><p>Früher Supermarkt. Heute euer Wohnzimmer.</p></div>
-    <div><b>Adresse</b>AR Haus<br>Jägerstraße 4<br>49744 Geeste-Dalum</div>
+    <div><b>Adresse</b>AR Haus<br>Jägerstraße 4<br>49744 Geeste-Dalum<a href="https://www.google.com/maps/dir/?api=1&amp;destination=J%C3%A4gerstra%C3%9Fe+4%2C+49744+Geeste" target="_blank" rel="noopener" style="margin-top:6px">Route planen</a></div>
     <div><b>Seiten</b><a href="index.html">Start</a><a href="buffet.html">Sonntagsbuffet</a><a href="termine.html">Termine</a><a href="raeume.html">Räume</a><a href="feiern.html">Feiern &amp; Catering</a><a href="kontakt.html">Kontakt</a><a href="reservieren.html">Reservieren</a></div>
-    <div><b>Anrufen</b><a href="tel:+4915115584083">Ralph: 01511 558 4083</a><a href="tel:+4915118142972">Astrid: 01511 814 2972</a><b style="margin-top:24px">Sonntag</b>ab 13 Uhr geöffnet<br>Buffet 16:30–19:30</div>
+    <div><b>Kontakt</b><a href="tel:+4915115584083">Ralph: 01511 558 4083</a><a href="tel:+4915118142972">Astrid: 01511 814 2972</a><b style="margin-top:18px">Sonntag</b>ab 13 Uhr geöffnet<br>Buffet 16:30–19:30 Uhr</div>
   </div>
-  <div class="fbase"><span>Impressum und Datenschutz folgen mit der fertigen Seite</span><span>Entwurf: <a href="https://www.web-hafen.de">Webhafen</a>, Haren</span></div>
-  <div class="wordmark" aria-hidden="true">AR Haus</div>
+  <div class="fbase"><span>Impressum und Datenschutz sind in diesem Entwurf bewusst nicht enthalten.</span><span>Entwurf: <a href="https://www.web-hafen.de">Webhafen</a>, Haren</span></div>
 </div></footer>
-<div class="bar">
+<div class="bar glass">
   <a href="tel:+4915115584083"><svg aria-hidden="true"><use href="#i-tel"/></svg>Anruf</a>
   <a class="w2" href="reservieren.html"><svg aria-hidden="true"><use href="#i-cal"/></svg>Reservieren</a>
   <a href="https://www.google.com/maps/dir/?api=1&amp;destination=J%C3%A4gerstra%C3%9Fe+4%2C+49744+Geeste" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Route</a>
 </div>
-<dialog id="dlg"><img id="dlg-img" alt=""><form method="dialog"><button class="btn sm"><span>Schließen</span><i><svg aria-hidden="true"><use href="#i-arr"/></svg></i></button></form></dialog>
-<button class="memo-toggle" type="button" aria-pressed="true">Notizen ausblenden</button>
+<button class="memo-toggle glass" type="button" aria-pressed="true">Notizen ausblenden</button>
+<dialog id="dlg"><img id="dlg-img" alt=""><form method="dialog"><button class="btn glass">Schließen</button></form></dialog>
 <script src="assets/site.js"></script>
 </body>
 </html>
