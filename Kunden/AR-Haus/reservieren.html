@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tisch reservieren – AR Haus Geeste-Dalum</title>
+<meta name="description" content="Tisch im AR Haus reservieren: Sonntagsbuffet, Kneipe oder Veranstaltung.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f0d0c">
+<link rel="icon" href="img/logo.jpg">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Big+Shoulders+Display:wght@700;800;900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-tel" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 2.5 9.8 2l1.7 4.6-2.2 1.7a12 12 0 0 0 6.4 6.4l1.7-2.2L22 14.2l-.5 3.2c-.2 1.5-1.5 2.6-3 2.6C10.5 20 4 13.5 4 5.5c0-1.5 1.1-2.8 2.6-3z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol>
+<symbol id="i-arr" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 12h17M14 5l7 7-7 7"/></symbol>
+</defs></svg>
+<div class="demo">Entwurf von <a href="https://www.web-hafen.de">Webhafen</a> für das AR Haus · nur zur Ansicht, nicht die offizielle Website</div>
+<header><i class="prog"></i><div class="wrap head">
+  <a class="logo" href="index.html" aria-label="AR Haus, zur Startseite"><img src="img/logo.jpg" alt="AR Haus" width="346" height="326"></a>
+  <nav class="main" aria-label="Hauptmenü"><a href="buffet.html">Sonntagsbuffet</a><a href="termine.html">Termine</a><a href="raeume.html">Räume</a><a href="feiern.html">Feiern &amp; Catering</a><a href="kontakt.html">Kontakt</a></nav>
+  <a class="btn sm" href="reservieren.html"><span>Tisch reservieren</span><i><svg aria-hidden="true"><use href="#i-arr"/></svg></i></a>
+  <button class="menu-btn" aria-expanded="false" aria-label="Menü öffnen">Menü</button>
+</div></header>
+<main>
+
+<section class="band paper" style="padding-top:clamp(56px,7vw,110px)"><div class="wrap feiern">
+  <div>
+    <span class="lbl">Reservieren</span>
+    <h1 style="font-size:clamp(64px,9vw,160px)">Wir halten<br>dir einen<br>Platz frei.</h1>
+    <p class="lead" style="margin-top:28px">Sag uns, wann ihr kommt und wie viele ihr seid. Ralph bestätigt dir die Reservierung per E-Mail oder ruft kurz zurück.</p>
+    <p class="lead">Lieber direkt sprechen? <a href="tel:+4915115584083" style="font-weight:700">01511 558 4083</a></p>
+    <div class="memo-row"><aside class="memo" style="--mr:-1deg;"><b>Notiz an Ralph · So funktioniert das Formular</b><p>Statt WhatsApp kommt jede Anfrage bei dir als E-Mail an, immer im selben Aufbau: Anlass, Tag, Uhrzeit, Personen, Name und Telefon. Du bestätigst mit einer Antwort-Mail oder rufst kurz an.</p><p>Wenn ihr lieber einen Tischplan mit automatischer Bestätigung wollt, kann ich auch ein Buchungssystem wie resmio einbinden. Das kostet dann eine kleine Monatsgebühr.</p><em>Gruß, Webhafen</em></aside>
+    <aside class="memo" style="--mr:2deg;"><b>Notiz an Ralph · Im Entwurf</b><p>Hier wird noch nichts verschickt. Probier es gern aus, am Ende siehst du die Bestätigung, die der Gast bekommt.</p><em>Gruß, Webhafen</em></aside></div>
+  </div>
+  <div>
+  <form class="ask" id="resform" novalidate>
+    <h2>Reservierung</h2>
+    <div class="f"><label for="r-anlass">Wofür?</label><select id="r-anlass"></select></div>
+    <div class="row">
+      <div class="f"><label for="r-datum">Tag</label><select id="r-datum"></select></div>
+      <div class="f"><label for="r-zeit">Uhrzeit</label><select id="r-zeit"></select></div>
+    </div>
+    <div class="row">
+      <div class="f"><label for="r-n">Personen</label><input id="r-n" type="number" min="1" max="80" value="2" inputmode="numeric" required></div>
+      <div class="f"><label for="r-tel">Telefon</label><input id="r-tel" type="tel" autocomplete="tel" required></div>
+    </div>
+    <div class="f"><label for="r-name">Name</label><input id="r-name" autocomplete="name" required></div>
+    <div class="f"><label for="r-mail">E-Mail</label><input id="r-mail" type="email" autocomplete="email" required></div>
+    <div class="f"><label for="r-msg">Noch etwas? Kinderstuhl, Allergien … (freiwillig)</label><textarea id="r-msg" rows="2"></textarea></div>
+    <button type="submit" class="btn "><span>Reservierung anfragen</span><i><svg aria-hidden="true"><use href="#i-arr"/></svg></i></button>
+    <small>Die Reservierung gilt, sobald Ralph sie bestätigt hat.</small>
+  </form>
+  <div id="r-bon" class="bonbox in" hidden></div>
+  </div>
+</div></section>
+</main>
+<section class="band endcta"><div class="wrap endgrid">
+  <div><span class="lbl">Jägerstraße 4, Dalum</span><h2>Bis bald<br>in Dalum.</h2></div>
+  <div class="endlinks">
+    <a href="reservieren.html"><span>Tisch reservieren</span><b>Online anfragen</b></a>
+    <a href="tel:+4915115584083"><span>Oder kurz anrufen</span><b>01511 558 4083</b></a>
+    <a href="https://www.google.com/maps/dir/?api=1&amp;destination=J%C3%A4gerstra%C3%9Fe+4%2C+49744+Geeste" target="_blank" rel="noopener"><span>Hinkommen</span><b>Route planen</b></a>
+  </div>
+</div></section>
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div><p>Früher Supermarkt. Heute euer Wohnzimmer.</p></div>
+    <div><b>Adresse</b>AR Haus<br>Jägerstraße 4<br>49744 Geeste-Dalum</div>
+    <div><b>Seiten</b><a href="index.html">Start</a><a href="buffet.html">Sonntagsbuffet</a><a href="termine.html">Termine</a><a href="raeume.html">Räume</a><a href="feiern.html">Feiern &amp; Catering</a><a href="kontakt.html">Kontakt</a><a href="reservieren.html">Reservieren</a></div>
+    <div><b>Anrufen</b><a href="tel:+4915115584083">Ralph: 01511 558 4083</a><a href="tel:+4915118142972">Astrid: 01511 814 2972</a><b style="margin-top:24px">Sonntag</b>ab 13 Uhr geöffnet<br>Buffet 16:30–19:30</div>
+  </div>
+  <div class="fbase"><span>Impressum und Datenschutz folgen mit der fertigen Seite</span><span>Entwurf: <a href="https://www.web-hafen.de">Webhafen</a>, Haren</span></div>
+  <div class="wordmark" aria-hidden="true">AR Haus</div>
+</div></footer>
+<div class="bar">
+  <a href="tel:+4915115584083"><svg aria-hidden="true"><use href="#i-tel"/></svg>Anruf</a>
+  <a class="w2" href="reservieren.html"><svg aria-hidden="true"><use href="#i-cal"/></svg>Reservieren</a>
+  <a href="https://www.google.com/maps/dir/?api=1&amp;destination=J%C3%A4gerstra%C3%9Fe+4%2C+49744+Geeste" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Route</a>
+</div>
+<dialog id="dlg"><img id="dlg-img" alt=""><form method="dialog"><button class="btn sm"><span>Schließen</span><i><svg aria-hidden="true"><use href="#i-arr"/></svg></i></button></form></dialog>
+<script src="assets/site.js"></script>
+</body>
+</html>
