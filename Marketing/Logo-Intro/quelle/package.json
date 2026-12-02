@@ -1,0 +1,14 @@
+{
+  "name": "webhafen-logo-intro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "webhafen 3D-Logo-Intro (5 s, 4K, 24 fps) – Three.js-Szene + Render-Skript",
+  "scripts": {
+    "render": "node render.js frames 3840 2160 0-119",
+    "preview": "node render.js preview 1280 720 0-119"
+  },
+  "dependencies": {
+    "three": "0.187.0",
+    "playwright": "^1.48.0"
+  }
+}

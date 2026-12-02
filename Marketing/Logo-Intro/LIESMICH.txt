@@ -1,0 +1,64 @@
+WEBHAFEN – 3D-LOGO-INTRO (5 Sekunden)
+=====================================
+
+DATEIEN
+-------
+webhafen-intro-4k.mp4      Master: 3840 x 2160 (4K), 24 fps, 5,0 s, H.264, ohne Ton
+webhafen-intro-1080p.mp4   Web-Version: 1920 x 1080, deutlich kleiner – für die Website
+webhafen-intro-poster.jpg  Standbild (letztes Bild) – Vorschaubild, solange das Video lädt
+quelle/                    3D-Szene und Render-Skript (zum Ändern und neu Rendern)
+
+
+ABLAUF
+------
+0,0 – 1,0 s   Dunkles Navy, Blaulicht am Horizont, ein elektrisch-blauer
+              Lichtstrahl zieht über die ruhige, spiegelnde Wasserfläche.
+1,0 – 2,0 s   Die gläserne blaue Welle erscheint von links nach rechts,
+              ein Energieimpuls läuft hindurch. Die Chrom-Klammern
+              tauchen aus dem Dunkel auf.
+2,0 – 3,5 s   „webhafen" in gebürstetem Silber steigt Buchstabe für
+              Buchstabe auf (blaue Kantenlichter). Ab ca. 3,1 s steht
+              das komplette Logo still.
+3,5 – 4,5 s   Nur die Klammern drehen sich um ihre eigene senkrechte
+              Achse: erst nach rechts, dann nach links, dann exakt zurück.
+              Beide synchron, mit dezenten blauen Lichtspuren.
+              Welle und Schriftzug bewegen sich nicht.
+4,5 – 5,0 s   Ruhiges Schlussbild, Logo mittig, weich im Wasser gespiegelt.
+
+
+LOGO-TREUE
+----------
+Klammern, Welle und Schriftzug wurden direkt aus dem Original-Logo
+nachgezeichnet (Vektor), Proportionen und Abstände sind 1:1 übernommen.
+Die Klammern sind exakt spiegelgleich rekonstruiert.
+
+
+AUF DER WEBSITE EINBINDEN
+-------------------------
+Video und Poster in den Website-Ordner kopieren, dann:
+
+  <video autoplay muted playsinline preload="auto"
+         poster="webhafen-intro-poster.jpg"
+         style="width:100%;height:auto;display:block;background:#020814">
+    <source src="webhafen-intro-1080p.mp4" type="video/mp4">
+  </video>
+
+Hinweis: Browser spielen Videos nur automatisch ab, wenn sie
+stumm sind („muted") – das Intro hat ohnehin keinen Ton.
+Für eine Endlosschleife zusätzlich „loop" ergänzen.
+
+
+NEU RENDERN (nur bei Änderungen nötig)
+--------------------------------------
+Voraussetzung: Node.js, Playwright (Chromium), ffmpeg.
+
+  cd quelle
+  npm install
+  node render.js frames 3840 2160 0-119
+  ffmpeg -framerate 24 -i frames/f%04d.png -c:v libx264 -preset slow \
+         -crf 14 -pix_fmt yuv420p -movflags +faststart webhafen-intro-4k.mp4
+
+Wichtige Stellschrauben in quelle/scene.js:
+  ROT_A          Drehwinkel der Klammern (aktuell 58 Grad)
+  bracketAngle() Zeitpunkt und Kurve der Drehung (3,5 – 4,5 s)
+  setTime()      komplette Zeitachse aller Effekte
