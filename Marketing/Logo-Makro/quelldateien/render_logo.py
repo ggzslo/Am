@@ -1,6 +1,6 @@
 """Webhafen-Logo als hyperrealistische Makro-Aufnahme (Blender/Cycles, 1 BU = 1 mm).
 
-Aufruf:  python render_logo.py --res 4096x4096 --samples 128 --out roh.png  [--border x0,x1,y0,y1] [--blend szene.blend]
+Aufruf:  python render_logo.py [--fmt square|wide] --res 4096x4096 --samples 128 --out roh.png  [--border x0,x1,y0,y1] [--blend szene.blend]
 """
 import argparse, json, math, os, random, sys
 import numpy as np
@@ -19,7 +19,8 @@ ap.add_argument('--out', default=os.path.join(HERE, 'out.png'))
 ap.add_argument('--threads', type=int, default=0)
 ap.add_argument('--seed', type=int, default=7)
 ap.add_argument('--blend', default='')
-ap.add_argument('--border', default='')  # xmin,xmax,ymin,ymax (0..1)
+ap.add_argument('--border', default='')
+ap.add_argument('--fmt', default='square')  # square | wide (Querformat, Logo zentriert)  # xmin,xmax,ymin,ymax (0..1)
 args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
 RX, RY = map(int, args.res.split('x'))
 rng = random.Random(args.seed)
@@ -418,6 +419,12 @@ def emit_mat(name, col, strength):
 
 WAVE_SCALE, WAVE_BUMP = 0.012, 0.35
 KEY, FILL, RIM, KICK, GLOW, BOKEH_N, FSTOP = 3.0e5, 1.2e5, 1.6e6, 1.8e6, 0.35, 7, 13
+# Bildausschnitt: Sensorhoehe folgt dem Seitenverhaeltnis, Horizont-Lage als Anteil von oben
+SENSOR_H = 36 * RY / RX
+if args.fmt == 'wide':
+    HORIZON, FIELD_W, FSTOP, GLOW_ELEV = 0.20, 164.0, 10.0, 0.036   # Logo ~45 % der Bildhoehe
+else:
+    HORIZON, FIELD_W, GLOW_ELEV = 240 / 1080, 1080 * P, 0.035
 CORE = 11.0
 SPARK = 2.2e4
 DROP_SHADOW_PASS = 0.72
@@ -445,7 +452,7 @@ for ob in LOGO_OBS:
     logo.objects.link(ob)
 
 # Kamera-Neigung: Horizont wie in der Vorlage bei ca. 22 % von oben
-PITCH = math.atan((540 - 240) / 1080 * 36 / 100)
+PITCH = math.atan((0.5 - HORIZON) * SENSOR_H / 100)
 ZC = (BASE - 540) * P + LIFT          # Bildmitte (Hoehe) = Logomitte
 rig = bpy.data.objects.new('LogoRig', None)
 rig.location = (0, 0, ZC)
@@ -599,7 +606,7 @@ cr.elements[0].position, cr.elements[0].color = 0.0, srgb('#1D3A6E')
 cr.elements[1].position, cr.elements[1].color = 0.35, srgb('#071220')
 e = cr.elements.new(0.08); e.color = srgb('#12295A')
 wn.links.new(sep.outputs['Z'], ramp.inputs['Fac'])
-gdir = Vector((-0.045, 1.0, 0.035)).normalized()
+gdir = Vector((-0.045, 1.0, GLOW_ELEV)).normalized()
 nrm = wn.nodes.new('ShaderNodeVectorMath'); nrm.operation = 'NORMALIZE'
 wn.links.new(tc.outputs['Generated'], nrm.inputs[0])
 dot = wn.nodes.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'
@@ -681,7 +688,7 @@ cam_d.clip_end = 100000
 cam_d.dof.use_dof = True
 cam_d.dof.aperture_blades = 9
 cam_d.dof.aperture_ratio = 1.0
-DIST = 1080 * P / 0.36                 # Bildbreite = 1080 px der Vorlage
+DIST = FIELD_W / 0.36                  # Bildbreite in der Schaerfeebene (mm)
 target = Vector((0, -EX, ZC))
 cam.location = target + Vector((0, -DIST * math.cos(PITCH), DIST * math.sin(PITCH)))
 cam.rotation_euler = (target - cam.location).to_track_quat('-Z', 'Y').to_euler()
