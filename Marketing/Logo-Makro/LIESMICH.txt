@@ -22,9 +22,13 @@ HINWEISE
   dadurch stimmen Form, Proportionen und Schriftzug exakt mit dem Logo überein.
 - Für sehr kleine Größen (Favicon, Briefkopf) weiter das flache Logo verwenden;
   dieses Bild ist ein Schmuck-/Stimmungsmotiv.
+- Farben nach web-hafen.de (Stand 21.11.2026: #0B4AA0 / #6F9BE0 / #071220 / #FFC24A).
+  Das Webhafen-Wissen nennt noch #2F3DFF – bitte bei Gelegenheit abgleichen.
 
 NEU RENDERN (Linux, Python 3.13)
   python3 -m venv venv && ./venv/bin/pip install bpy==5.3.0 svg.path shapely pillow scipy
   ./venv/bin/python render_logo.py --res 4096x4096 --samples 128 --out roh.png
   ./venv/bin/python post.py roh.png webhafen-logo-makro.png --jpg webhafen-logo-makro.jpg
-  (Dauer auf 4 Kernen ca. 45–60 Minuten)
+  (Dauer auf 4 Kernen ca. 30–45 Minuten)
+  Alternativ fortsetzbar in 8 Streifen: render_strips.sh (Pfad oben im Skript anpassen),
+  danach stitch.py streifen-ordner roh.png und post.py wie oben.
