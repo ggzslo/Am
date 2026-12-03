@@ -74,8 +74,11 @@ Stand: 03.12.2026 · Quelle: www.taxi-rolfes.de (abgerufen am 03.12.2026)
 
 **Paket-Einordnung (Vorschlag, Entscheidung bei Maik):** Relaunch ab 1.250 € + Anfrageformular ab 225 €. Ab 8 Seiten wäre eher Website Business ab 2.450 € angemessen. Dazu Betreuung Basis 42 €/Monat oder Plus 89 €/Monat (inkl. Google-Profil).
 
-## Offene Fragen an Maik
-- Gab es schon ein Gespräch mit Familie Neehoff, oder ist das noch Akquise? Die jetzige Seite ist erst 2025 entstanden, sie haben also vor Kurzem dafür bezahlt.
-- Soll Werlte mit auf die neue Seite, oder bleibt taxirolfes.de getrennt?
-- Haben wir Zugriff auf Originalfotos und Logo in guter Auflösung?
-- Gibt es weitere Fahrzeuge oder Leistungen (z. B. Tragestuhl, Liegendtransport, Schülerfahrten)? `[bitte ergänzen]`
+## Geklärt (03.12.2026)
+- Kontakt mit Familie Neehoff besteht, Entwurf ist vereinbart.
+- Werlte bleibt eine eigene Seite (taxirolfes.de); auf der neuen Seite nur verlinkt.
+- Logo und Fotos vorerst von der jetzigen Seite.
+- Entwurf Startseite: `entwurf-startseite.html` (siehe `LIESMICH.txt`).
+
+## Noch offen
+- Weitere Fahrzeuge/Leistungen (Tragestuhl, Liegendtransport? Schülerfahrten und Clubfahrten laut Flyer noch aktuell?) `[bitte ergänzen]`

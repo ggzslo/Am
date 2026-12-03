@@ -1,0 +1,18 @@
+Bildquellen – Entwurf Taxi Rolfes Haren
+=======================================
+Alle Fotos und das Logo stammen von der bisherigen Website www.taxi-rolfes.de
+(Upload-Ordner 2025/03). Sie werden nur für diesen Entwurf verwendet.
+Vor dem Livegang: Rechte am Bildmaterial bei Familie Neehoff bestätigen lassen,
+Fotograf/in erfragen und hier eintragen.
+
+bilder/logo-taxi-rolfes*.webp      – logo-taxi-rolfes1-1.jpg, schwarzer Hintergrund freigestellt
+bilder/rollstuhlbus-*.webp          – 1-9691.jpg  (Rollstuhl-Kleinbus, Seitenansicht)
+bilder/rampe-*.webp                 – 1-9702.jpg  (Heck mit Hebebühne)
+bilder/flotte-hof-*.webp            – MG_8479.jpg (Flotte auf dem Hof)
+bilder/flotte-wald-1200.webp        – 1-9657.jpg  (drei Fahrzeuge am Waldrand)
+bilder/detail-beschriftung-900.webp – 1-9707.jpg  (Tür mit Logo)
+Fotograf/in: [bitte ergänzen]
+
+Schriften (lokal eingebunden, SIL Open Font License 1.1):
+schriften/archivo-var.woff2         – Archivo, Omnibus-Type
+schriften/atkinson-next-var.woff2   – Atkinson Hyperlegible Next, Braille Institute of America

@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Taxi Rolfes Haren – Krankenfahrten, Rollstuhlfahrten &amp; Taxi | Entwurf</title>
+<meta name="description" content="Taxi Rolfes aus Haren (Ems): Krankenfahrten zur Dialyse, Bestrahlung und zum Arzt, Rollstuhlfahrten mit DIN-gerechter Sicherung, Taxi, Flughafentransfer und Kurierdienst. Telefon 05932 3366.">
+<meta name="theme-color" content="#111111">
+<meta property="og:title" content="Taxi Rolfes Haren – Hier zählt noch der Mensch">
+<meta property="og:description" content="Krankenfahrten, Rollstuhlfahrten und Taxi aus Haren. Telefon und WhatsApp: 05932 3366.">
+<meta property="og:image" content="bilder/rollstuhlbus-1600.webp">
+<link rel="preload" href="schriften/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="schriften/atkinson-next-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="bilder/rollstuhlbus-900.webp" as="image" imagesrcset="bilder/rollstuhlbus-900.webp 900w, bilder/rollstuhlbus-1600.webp 1600w" imagesizes="(min-width: 980px) 55vw, 100vw">
+<style>
+/* Schriften lokal – keine Verbindung zu Google */
+@font-face{font-family:"Archivo";src:url("schriften/archivo-var.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+/* Ziffern aus Archivo: Atkinson hat eine durchgestrichene Null, die in Uhrzeiten und Telefonnummern irritiert */
+@font-face{font-family:"Ziffern";src:url("schriften/archivo-var.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0030-0039}
+@font-face{font-family:"Atkinson Next";src:url("schriften/atkinson-next-var.woff2") format("woff2");font-weight:400 700;font-display:swap}
+
+/*
+  Idee: die schwarze Flotte mit gelber Schrift ist das Markenzeichen.
+  Schwarz = Fahrzeug, Gelb = Leitsystem (Knöpfe, Nummern, Hinweise), Schachbrett = Taxi-Dachschild.
+  Große Schrift und starke Kontraste, weil viele Fahrgäste älter sind oder schlecht sehen.
+*/
+:root{
+  --schwarz:#111111;
+  --kohle:#1C1C1C;
+  --gelb:#FFE000;
+  --gelb-tief:#F5CF00;
+  --papier:#FAF8F2;
+  --weiss:#FFFFFF;
+  --grau:#55565A;
+  --grau-hell:#B9B9B4;
+  --linie:#E4E0D4;
+  --gruen:#1E8E4E;
+  --f-kopf:"Archivo","Arial Black","Segoe UI",system-ui,sans-serif;
+  --f-text:"Ziffern","Atkinson Next","Segoe UI",system-ui,sans-serif;
+  --radius:14px;
+  --schatten:0 1px 2px rgba(0,0,0,.06),0 12px 32px -12px rgba(0,0,0,.18);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--weiss);color:var(--schwarz);font:400 1.1875rem/1.6 var(--f-text)}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:3px;box-shadow:0 0 0 6px var(--schwarz)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-kopf);font-stretch:112%;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(2rem,4.2vw,3.25rem);font-weight:850;letter-spacing:-.015em}
+h3{font-size:1.45rem;font-weight:800;letter-spacing:-.005em;line-height:1.15}
+p{margin:0}
+.kicker{display:inline-flex;align-items:center;gap:10px;font:800 .8rem/1 var(--f-kopf);font-stretch:125%;letter-spacing:.14em;text-transform:uppercase}
+.kicker::before{content:"";width:22px;height:12px;background:var(--checker-klein);flex:none}
+.leise{color:var(--grau)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--gelb);color:var(--schwarz);padding:10px 16px;border-radius:8px;font-weight:700}
+.skip:focus{top:12px}
+
+/* Schachbrett wie auf dem Taxi-Dachschild */
+:root{
+  --checker-klein:repeating-conic-gradient(var(--schwarz) 0 25%,var(--gelb) 0 50%) 0 0/12px 12px;
+  --checker:repeating-conic-gradient(var(--schwarz) 0 25%,var(--gelb) 0 50%) 0 0/16px 16px;
+}
+.checker{height:16px;background:var(--checker)}
+.kicker.hell::before{background:repeating-conic-gradient(var(--gelb) 0 25%,transparent 0 50%) 0 0/12px 12px}
+
+/* Knöpfe */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:58px;padding:14px 24px;border-radius:12px;font:800 1.08rem/1.1 var(--f-kopf);font-stretch:108%;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .18s ease,background-color .18s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn svg{width:22px;height:22px;flex:none}
+.btn-gelb{background:var(--gelb);color:var(--schwarz)}
+.btn-gelb:hover{background:var(--gelb-tief)}
+.btn-rand{border-color:currentColor;color:inherit;background:transparent}
+.btn-schwarz{background:var(--schwarz);color:var(--weiss)}
+.btn .klein{display:block;font:700 .72rem/1 var(--f-text);letter-spacing:.04em;opacity:.8;margin-bottom:4px}
+
+/* Entwurfs-Hinweis */
+.entwurf{background:var(--gelb);color:var(--schwarz);font:800 .72rem/1.4 var(--f-kopf);font-stretch:120%;letter-spacing:.12em;text-align:center;padding:7px 16px;text-transform:uppercase}
+
+/* Info-Leiste */
+.leiste{background:var(--kohle);color:#E8E8E4;font-size:.95rem}
+.leiste .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between;padding-block:9px}
+.leiste span{display:inline-flex;align-items:center;gap:8px}
+.leiste svg{width:16px;height:16px;color:var(--gelb)}
+.leiste a{text-decoration:none;border-bottom:1px solid rgba(255,255,255,.3)}
+.leiste a:hover{color:var(--gelb);border-color:var(--gelb)}
+@media (max-width:760px){.leiste{display:none}.entwurf{font-size:.6rem;letter-spacing:.08em;padding:5px 10px}}
+
+/* Kopf */
+header{position:sticky;top:0;z-index:30;background:var(--schwarz);color:var(--weiss)}
+.kopf{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:12px}
+.logo img{height:58px;width:auto}
+nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0;font-weight:700;font-size:1.02rem}
+nav a{text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+nav a:hover{border-color:var(--gelb);color:var(--gelb)}
+.kopf .btn{min-height:52px;padding:10px 18px}
+@media (max-width:1080px){nav{display:none}}
+@media (max-width:560px){.logo img{height:44px}.kopf .btn .lang{display:none}}
+
+/* Bühne */
+.buehne{background:var(--schwarz);color:var(--weiss);position:relative;overflow:hidden}
+.buehne-raster{display:grid;grid-template-columns:minmax(0,48fr) minmax(0,52fr);min-height:min(600px,calc(100svh - 120px))}
+.buehne-text{padding:clamp(40px,6vw,88px) clamp(20px,4vw,56px) clamp(40px,6vw,80px) max(20px,calc((100vw - 1240px)/2 + 20px));display:flex;flex-direction:column;justify-content:center}
+.buehne .kicker{color:var(--gelb)}
+.buehne h1{font-size:clamp(2.7rem,5.4vw,4.9rem);font-weight:900;font-stretch:115%;letter-spacing:-.03em;line-height:.98;margin:22px 0 24px}
+.buehne h1 em{font-style:normal;color:var(--gelb);display:block}
+.buehne .einleitung{font-size:1.25rem;max-width:34ch;color:#E3E3DE}
+.motto{margin:26px 0 30px;font:italic 400 1.3rem/1.3 var(--f-text);color:var(--gelb)}
+.motto::before{content:"„"}.motto::after{content:"“"}
+.knoepfe{display:flex;flex-wrap:wrap;gap:12px}
+.buehne-bild{position:relative;min-height:340px}
+.buehne-bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:18% 62%}
+.buehne-bild::before{content:"";position:absolute;inset:0 auto 0 0;width:16px;background:var(--checker);z-index:1}
+.bild-karte{position:absolute;z-index:2;right:clamp(16px,3vw,40px);bottom:clamp(16px,3vw,40px);max-width:300px;background:var(--weiss);color:var(--schwarz);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--schatten);display:flex;gap:14px;align-items:flex-start;font-size:1rem;line-height:1.4}
+.bild-karte svg{width:34px;height:34px;flex:none;color:var(--schwarz);background:var(--gelb);border-radius:9px;padding:5px}
+.bild-karte strong{display:block;font-family:var(--f-kopf);font-stretch:108%;font-size:1.05rem}
+@media (max-width:980px){
+  .buehne-raster{grid-template-columns:1fr;min-height:0}
+  .buehne-text{padding:30px 20px 40px}
+  .buehne h1{margin:16px 0 18px}
+  .buehne-bild{order:-1;aspect-ratio:16/9;min-height:0}
+  .buehne-bild img{object-position:40% 62%}
+  .buehne-bild::before{inset:auto 0 0 0;width:auto;height:16px}
+  .bild-karte{display:none}
+}
+
+/* Fakten unter der Bühne */
+.fakten{background:var(--gelb);color:var(--schwarz)}
+.fakten ul{list-style:none;margin:0 auto;padding-block:22px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 28px}
+.fakten li{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.05rem;line-height:1.3}
+.fakten svg{width:28px;height:28px;flex:none}
+@media (max-width:980px){.fakten ul{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.fakten ul{grid-template-columns:1fr}}
+
+/* Abschnitte */
+section{padding-block:clamp(64px,9vw,120px)}
+.kopfzeile{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 64px;align-items:end;margin-bottom:48px}
+.kopfzeile h2{margin-top:16px}
+.kopfzeile p{font-size:1.2rem;max-width:46ch}
+@media (max-width:860px){.kopfzeile{grid-template-columns:1fr}}
+
+/* Leistungen */
+.leistungen{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+.karte{position:relative;background:var(--papier);border:1px solid var(--linie);border-radius:var(--radius);padding:30px;display:flex;flex-direction:column;gap:14px;transition:transform .2s,box-shadow .2s}
+.karte:hover{transform:translateY(-3px);box-shadow:var(--schatten)}
+.karte .symbol{width:58px;height:58px;border-radius:14px;background:var(--schwarz);color:var(--gelb);display:grid;place-items:center}
+.karte .symbol svg{width:30px;height:30px}
+.karte ul{margin:2px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.karte li{font-size:.9rem;font-weight:700;background:var(--weiss);border:1px solid var(--linie);border-radius:999px;padding:4px 12px}
+.karte .mehr{margin-top:auto;padding-top:8px;font-weight:700;text-decoration:none;display:inline-flex;gap:8px;align-items:center}
+.karte .mehr::after{content:"→";transition:transform .2s}
+.karte:hover .mehr::after{transform:translateX(4px)}
+.karte .mehr::before{content:"";position:absolute;inset:0;border-radius:var(--radius)}
+.k-gross{grid-column:span 7;background:var(--schwarz);color:var(--weiss);border-color:var(--schwarz);padding:38px}
+.k-gross .symbol{background:var(--gelb);color:var(--schwarz)}
+.k-gross li{background:transparent;border-color:#3A3A3A;color:#EDEDE8}
+.k-gross p{color:#D8D8D2;max-width:48ch}
+.k-gross h3{font-size:clamp(1.7rem,2.6vw,2.2rem)}
+.k-gross .mehr{color:var(--gelb)}
+.k-rolli{grid-column:span 5}
+.k-drei{grid-column:span 4}
+.auch{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:22px 26px;border:2px dashed var(--linie);border-radius:var(--radius);font-weight:700}
+.auch span{color:var(--grau);font-weight:400}
+@media (max-width:980px){.k-gross,.k-rolli{grid-column:1/-1}.k-drei{grid-column:span 6}}
+@media (max-width:640px){.k-drei{grid-column:1/-1}.karte,.k-gross{padding:26px}}
+
+/* Ablauf Krankenfahrt */
+.ablauf{background:var(--papier);border-block:1px solid var(--linie)}
+.schritte{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:s}
+.schritte li:not(:last-child)::after{content:"";position:absolute;top:34px;left:88px;right:-4px;height:4px;background:repeating-linear-gradient(90deg,var(--schwarz) 0 14px,transparent 14px 24px);z-index:-1}
+.schritte li{position:relative;z-index:1;counter-increment:s}
+.schritte li::before{content:counter(s);display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--gelb);color:var(--schwarz);font:900 2rem/1 var(--f-kopf);border:5px solid var(--papier);box-shadow:0 0 0 3px var(--schwarz);margin-bottom:22px}
+.schritte h3{margin-bottom:10px}
+.schritte p{color:#333;font-size:1.08rem}
+.gut-zu-wissen{margin-top:48px;display:grid;grid-template-columns:auto 1fr auto;gap:20px 28px;align-items:center;background:var(--weiss);border:1px solid var(--linie);border-left:8px solid var(--gelb);border-radius:var(--radius);padding:26px 30px}
+.gut-zu-wissen svg{width:40px;height:40px}
+.gut-zu-wissen strong{font-family:var(--f-kopf);font-stretch:108%}
+@media (max-width:980px){
+  .schritte{grid-template-columns:1fr 1fr;gap:36px 24px}
+  .schritte li::after{display:none}
+  .gut-zu-wissen{grid-template-columns:1fr}
+  .gut-zu-wissen svg{display:none}
+}
+@media (max-width:560px){.schritte{grid-template-columns:1fr}.schritte li{display:grid;grid-template-columns:72px 1fr;gap:0 18px}.schritte li::before{grid-row:span 2;margin:0}}
+
+/* Rollstuhl */
+.rolli{background:var(--schwarz);color:var(--weiss);padding:0}
+.rolli-raster{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+.rolli-bild{position:relative;min-height:520px}
+.rolli-bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 55%}
+.rolli-text{padding:clamp(56px,7vw,104px) max(20px,calc((100vw - 1240px)/2 + 20px)) clamp(56px,7vw,104px) clamp(28px,5vw,72px)}
+.rolli .kicker{color:var(--gelb)}
+.rolli h2{margin:18px 0 22px}
+.rolli p{color:#DADAD4;max-width:44ch}
+.haken{list-style:none;margin:28px 0 34px;padding:0;display:grid;gap:14px}
+.haken li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start}
+.haken svg{width:30px;height:30px;color:var(--gelb)}
+@media (max-width:900px){.rolli-raster{grid-template-columns:1fr}.rolli-bild{min-height:0;aspect-ratio:4/3}.rolli-text{padding:48px 20px 60px}}
+
+/* Einsatzgebiet */
+.gebiet{position:relative;color:var(--weiss);background:var(--schwarz);overflow:hidden}
+.gebiet>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;opacity:.42}
+.gebiet::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,17,17,.2),rgba(17,17,17,.85))}
+.gebiet .wrap{position:relative;z-index:1}
+.gebiet .kicker{color:var(--gelb)}
+.gebiet h2{margin:16px 0 30px;max-width:16ch}
+.orte{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px}
+.orte li{font:800 clamp(1.15rem,2.2vw,1.6rem)/1 var(--f-kopf);font-stretch:112%;padding:14px 20px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(4px)}
+.orte li.start{background:var(--gelb);color:var(--schwarz);border-color:var(--gelb)}
+.orte li.weit{background:transparent;border-style:dashed}
+.gebiet p{margin-top:28px;font-size:1.2rem;max-width:52ch;color:#E6E6E1}
+
+/* Über uns */
+.ueber-raster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,6vw,88px);align-items:center}
+.foto-stapel{position:relative;padding:0 0 60px 0}
+.foto-stapel img{border-radius:var(--radius);box-shadow:var(--schatten)}
+.foto-stapel .zweit{position:absolute;right:-12px;bottom:0;width:46%;border:6px solid var(--weiss)}
+.brief h2{margin:16px 0 24px}
+.brief p+p{margin-top:16px}
+.unterschrift{margin-top:26px;font:italic 400 1.5rem/1.2 var(--f-text)}
+.unterschrift small{display:block;font:400 .95rem/1.4 var(--f-text);color:var(--grau);font-style:normal;margin-top:6px}
+.qualitaet{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+.qualitaet div{border-top:4px solid var(--schwarz);padding-top:14px;font-weight:700;line-height:1.35;font-size:1.02rem}
+.qualitaet span{display:block;color:var(--grau);font-weight:400;font-size:.95rem;margin-top:4px}
+.werlte-box{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:var(--papier);border:1px solid var(--linie);border-radius:var(--radius);padding:18px 22px}
+.werlte-box a{font-weight:700}
+@media (max-width:900px){.ueber-raster{grid-template-columns:1fr}.foto-stapel{max-width:640px}}
+@media (max-width:560px){.qualitaet{grid-template-columns:1fr}}
+
+/* Fragen */
+.fragen{background:var(--papier);border-top:1px solid var(--linie)}
+.fragen-raster{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px 72px}
+.fragen-raster h2{margin-top:16px}
+.fragen-raster aside p{margin-top:18px}
+details{border-bottom:2px solid var(--schwarz)}
+details:first-child{border-top:2px solid var(--schwarz)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:22px 0;font:800 1.25rem/1.25 var(--f-kopf);font-stretch:106%}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:36px;height:36px;border-radius:50%;background:var(--gelb) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center/18px no-repeat;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details .antwort{padding:0 0 24px;max-width:62ch;color:#2A2A2A}
+details .antwort p+p{margin-top:12px}
+@media (max-width:900px){.fragen-raster{grid-template-columns:1fr}}
+
+/* Kontakt */
+.kontakt-raster{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,5vw,72px);align-items:start}
+.kontakt-raster h2{margin:16px 0 24px}
+.wege{display:grid;gap:12px;margin-top:28px}
+.weg{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:center;padding:16px 18px;border:1px solid var(--linie);border-radius:var(--radius);text-decoration:none;background:var(--weiss);transition:border-color .2s,transform .2s}
+a.weg:hover{border-color:var(--schwarz);transform:translateX(3px)}
+.weg .symbol{width:56px;height:56px;border-radius:12px;background:var(--schwarz);color:var(--gelb);display:grid;place-items:center}
+.weg .symbol svg{width:26px;height:26px}
+.weg.wa .symbol{background:var(--gruen);color:#fff}
+.weg strong{display:block;font:850 1.45rem/1.15 var(--f-kopf);font-stretch:108%;overflow-wrap:anywhere}
+.weg>span:last-child{min-width:0}
+.weg strong+span{display:block;color:var(--grau);font-size:.98rem;margin-top:2px}
+.zeiten{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px 24px;color:var(--grau);font-size:1rem}
+.formular{background:var(--papier);border:1px solid var(--linie);border-radius:calc(var(--radius) + 4px);padding:clamp(24px,3.5vw,40px)}
+.formular h3{font-size:1.7rem}
+.formular>p{margin:8px 0 24px;color:var(--grau)}
+.felder{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.feld{display:grid;gap:6px}
+.feld.voll{grid-column:1/-1}
+label,legend{font-weight:700;font-size:1rem}
+input,select,textarea{font:inherit;font-size:1.06rem;color:var(--schwarz);background:var(--weiss);border:2px solid #CFCBBE;border-radius:10px;padding:12px 14px;min-height:54px;width:100%}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--schwarz);box-shadow:0 0 0 4px var(--gelb)}
+fieldset{grid-column:1/-1;border:0;margin:4px 0 0;padding:0}
+.optionen{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.optionen label{display:inline-flex;align-items:center;gap:10px;font-weight:400;background:var(--weiss);border:2px solid #CFCBBE;border-radius:10px;padding:10px 14px;cursor:pointer;min-height:50px}
+.optionen input{width:22px;height:22px;min-height:0;accent-color:var(--schwarz);margin:0}
+.optionen label:has(input:checked){border-color:var(--schwarz);background:#FFF9CC}
+.zustimmung{grid-column:1/-1;display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:.98rem}
+.zustimmung input{width:22px;height:22px;min-height:0;margin-top:3px;accent-color:var(--schwarz);flex:none}
+.formular .btn{width:100%;margin-top:8px}
+.hinweis-eilig{grid-column:1/-1;font-size:.95rem;color:var(--grau)}
+.meldung{grid-column:1/-1;display:none;background:var(--schwarz);color:var(--weiss);border-radius:10px;padding:14px 16px}
+.meldung.an{display:block}
+@media (max-width:980px){.kontakt-raster{grid-template-columns:1fr}}
+@media (max-width:560px){.felder{grid-template-columns:1fr}}
+
+/* Fuß */
+footer{background:var(--schwarz);color:#CFCFCA;font-size:1rem}
+.fuss{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;padding-block:56px 40px}
+.fuss img{height:52px;width:auto;margin-bottom:16px}
+.fuss h4{margin:0 0 12px;color:var(--weiss);font:800 .85rem/1 var(--f-kopf);font-stretch:120%;letter-spacing:.12em;text-transform:uppercase}
+.fuss ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fuss a{text-decoration:none}
+.fuss a:hover{color:var(--gelb)}
+.unten{border-top:1px solid #2C2C2C;padding-block:18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:.9rem;color:#9A9A95}
+@media (max-width:900px){.fuss{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.fuss{grid-template-columns:1fr}}
+
+/* Handy: feste Leiste unten */
+.schnell{display:none}
+@media (max-width:760px){
+  .schnell{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;position:fixed;z-index:40;left:0;right:0;bottom:0;padding:10px max(10px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--schwarz);box-shadow:0 -8px 24px rgba(0,0,0,.25)}
+  .schnell a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:12px;text-decoration:none;font:850 1.08rem/1 var(--f-kopf);font-stretch:108%}
+  .schnell svg{width:22px;height:22px}
+  .schnell .tel{background:var(--gelb);color:var(--schwarz)}
+  .schnell .wa{background:var(--gruen);color:#fff}
+  body{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+  .kopf .btn{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"TaxiService",
+  "name":"Taxi Rolfes Haren",
+  "provider":{
+    "@type":"LocalBusiness",
+    "name":"Taxi-Rolfes GmbH",
+    "telephone":"+49 5932 3366",
+    "email":"neehoff.haren@freenet.de",
+    "address":{"@type":"PostalAddress","streetAddress":"Neulande 4","postalCode":"49733","addressLocality":"Haren (Ems)","addressCountry":"DE"},
+    "openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"06:00","closes":"18:00"}],
+    "slogan":"Hier zählt noch der Mensch"
+  },
+  "areaServed":["Haren (Ems)","Meppen","Lingen","Lathen","Papenburg","Emsland"]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<div class="entwurf">Entwurf von Webhafen · nur zur Vorstellung · Fotos und Logo von der bisherigen Website</div>
+
+<!-- Symbole (einmal definiert, mehrfach genutzt) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></symbol>
+    <symbol id="i-uhr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-kreuz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol>
+    <symbol id="i-rolli" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="4" r="1.8"/><path d="M10 7v6h6l3 6"/><path d="M10 10h5"/><path d="M7.5 10.5a5.5 5.5 0 1 0 7.6 7"/></symbol>
+    <symbol id="i-flug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M2 13.5 22 6l-3 3-6 6-1 6-3-5-4 2 1-4z"/></symbol>
+    <symbol id="i-paket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9M7.5 5.2l9 4.6"/></symbol>
+    <symbol id="i-haken" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none" opacity=".16"/><path d="m7 12.5 3.2 3L17 8.5"/></symbol>
+    <symbol id="i-karte" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6 8.5 7 8.5-7"/></symbol>
+    <symbol id="i-schild" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.1"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></symbol>
+  </defs>
+</svg>
+
+<div class="leiste">
+  <div class="wrap">
+    <span><svg aria-hidden="true"><use href="#i-uhr"/></svg>Büro: Mo–Fr 06:00–18:00 Uhr</span>
+    <span><svg aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp rund um die Uhr für Vorbestellungen</span>
+    <span class="werlte">Auch in Werlte: <a href="https://www.taxirolfes.de/" rel="noopener">Taxi Rolfes Werlte</a></span>
+  </div>
+</div>
+
+<header>
+  <div class="wrap kopf">
+    <a class="logo" href="#" aria-label="Taxi Rolfes – zur Startseite"><img src="bilder/logo-taxi-rolfes-klein.webp" alt="Taxi Rolfes" width="451" height="157"></a>
+    <nav aria-label="Hauptmenü">
+      <ul>
+        <li><a href="#leistungen">Leistungen</a></li>
+        <li><a href="#krankenfahrt">Krankenfahrten</a></li>
+        <li><a href="#rollstuhl">Rollstuhlfahrten</a></li>
+        <li><a href="#ueber-uns">Über uns</a></li>
+        <li><a href="#kontakt">Kontakt</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-gelb" href="tel:+4959323366"><svg aria-hidden="true"><use href="#i-tel"/></svg><span><span class="klein lang">Jetzt anrufen</span>05932 3366</span></a>
+  </div>
+</header>
+
+<main id="inhalt">
+
+<!-- Bühne -->
+<div class="buehne">
+  <div class="buehne-raster">
+    <div class="buehne-text">
+      <span class="kicker">Taxi Rolfes · Haren (Ems)</span>
+      <h1>Sicher hin. <em>Gut zurück.</em></h1>
+      <p class="einleitung">Krankenfahrten, Rollstuhlfahrten und Taxi aus Haren – mit geschulten Fahrerinnen und Fahrern, sauberen Fahrzeugen und Zeit für Sie.</p>
+      <p class="motto">Hier zählt noch der Mensch.</p>
+      <div class="knoepfe">
+        <a class="btn btn-gelb" href="tel:+4959323366"><svg aria-hidden="true"><use href="#i-tel"/></svg>05932 3366 anrufen</a>
+        <a class="btn btn-rand" href="https://wa.me/4959323366" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp schreiben</a>
+      </div>
+    </div>
+    <div class="buehne-bild">
+      <img src="bilder/rollstuhlbus-900.webp" srcset="bilder/rollstuhlbus-900.webp 900w, bilder/rollstuhlbus-1600.webp 1600w" sizes="(min-width: 980px) 55vw, 100vw" width="1600" height="1067" alt="Schwarzer Rollstuhl-Kleinbus von Taxi Rolfes mit gelber Beschriftung und Telefonnummer 05932 3366" fetchpriority="high">
+      <div class="bild-karte">
+        <svg aria-hidden="true"><use href="#i-rolli"/></svg>
+        <p><strong>Im eigenen Rollstuhl sitzen bleiben</strong>Befestigung nach DIN-Norm, Begleitpersonen fahren mit.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="fakten">
+  <ul class="wrap">
+    <li><svg aria-hidden="true"><use href="#i-kreuz"/></svg>Krankenfahrten für alle Krankenkassen</li>
+    <li><svg aria-hidden="true"><use href="#i-rolli"/></svg>Rollstuhlgerechte Fahrzeuge</li>
+    <li><svg aria-hidden="true"><use href="#i-schild"/></svg>Geprüfte und geschulte Fahrer/innen</li>
+    <li><svg aria-hidden="true"><use href="#i-wa"/></svg>Vorbestellen per WhatsApp – 24/7</li>
+  </ul>
+</div>
+
+<!-- Leistungen -->
+<section id="leistungen">
+  <div class="wrap">
+    <div class="kopfzeile">
+      <div>
+        <span class="kicker">Unsere Leistungen</span>
+        <h2>Ob Dialyse, Flughafen oder Paket – wir fahren.</h2>
+      </div>
+      <p class="leise">Unser Schwerpunkt sind Kranken- und Rollstuhlfahrten. Und natürlich sind wir auch ganz normal Ihr Taxi in Haren.</p>
+    </div>
+
+    <div class="leistungen">
+      <article class="karte k-gross">
+        <div class="symbol"><svg aria-hidden="true"><use href="#i-kreuz"/></svg></div>
+        <h3>Krankenfahrten</h3>
+        <p>Wir bringen Sie zuverlässig zur Behandlung und wieder nach Hause – egal, bei welcher Krankenkasse Sie versichert sind. Was Sie dafür brauchen, erklären wir Ihnen gern, auch am Telefon.</p>
+        <ul>
+          <li>Dialyse</li><li>Bestrahlung</li><li>Chemotherapie</li><li>Tagesklinik</li><li>OP</li><li>Kur &amp; Reha</li><li>Arzt &amp; Krankenhaus</li>
+        </ul>
+        <a class="mehr" href="#krankenfahrt">So läuft eine Krankenfahrt ab</a>
+      </article>
+
+      <article class="karte k-rolli">
+        <div class="symbol"><svg aria-hidden="true"><use href="#i-rolli"/></svg></div>
+        <h3>Rollstuhlfahrten</h3>
+        <p>Darauf haben wir uns spezialisiert: Sie bleiben im Rollstuhl sitzen, wir sichern ihn nach DIN-Norm. Begleitpersonen können mitfahren.</p>
+        <a class="mehr" href="#rollstuhl">Mehr zu Rollstuhlfahrten</a>
+      </article>
+
+      <article class="karte k-drei">
+        <div class="symbol"><svg aria-hidden="true"><use href="#i-tel"/></svg></div>
+        <h3>Taxi</h3>
+        <p>Zum Einkauf, zum Termin, zur Feier – in Haren und im ganzen Emsland. Gern auch mit Vorbestellung.</p>
+        <a class="mehr" href="#kontakt">Taxi bestellen</a>
+      </article>
+
+      <article class="karte k-drei">
+        <div class="symbol"><svg aria-hidden="true"><use href="#i-flug"/></svg></div>
+        <h3>Flughafen &amp; Bahnhof</h3>
+        <p>Pünktlich und mit Gepäck zum Flughafen oder Bahnhof – und nach dem Urlaub holen wir Sie wieder ab.</p>
+        <a class="mehr" href="#kontakt">Transfer anfragen</a>
+      </article>
+
+      <article class="karte k-drei">
+        <div class="symbol"><svg aria-hidden="true"><use href="#i-paket"/></svg></div>
+        <h3>Kurier, Boten &amp; Anhänger</h3>
+        <p>Wichtige Sendungen auf dem schnellsten Weg ans Ziel. Außerdem vermieten wir Anhänger.</p>
+        <a class="mehr" href="#kontakt">Angebot anfordern</a>
+      </article>
+
+      <p class="auch">Außerdem: <span>Schülerbeförderung · Clubfahrten · Chauffeurdienst · Fahrten bis nach Berlin</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- Ablauf Krankenfahrt -->
+<section class="ablauf" id="krankenfahrt">
+  <div class="wrap">
+    <div class="kopfzeile">
+      <div>
+        <span class="kicker">Krankenfahrt</span>
+        <h2>In vier Schritten zu Ihrer Krankenfahrt.</h2>
+      </div>
+      <p class="leise">Bei Krankenfahrten gibt es Regeln der Krankenkassen. Keine Sorge: Wir kennen sie und helfen Ihnen durch.</p>
+    </div>
+
+    <ol class="schritte">
+      <li>
+        <h3>Verordnung holen</h3>
+        <p>Ihre Ärztin oder Ihr Arzt stellt eine Verordnung für die Krankenbeförderung aus.</p>
+      </li>
+      <li>
+        <h3>Bei uns melden</h3>
+        <p>Rufen Sie an oder schreiben Sie per WhatsApp. Wir klären, ob Ihre Krankenkasse die Fahrt vorher genehmigen muss.</p>
+      </li>
+      <li>
+        <h3>Termine abstimmen</h3>
+        <p>Wir planen Hin- und Rückfahrt passend zu Ihrem Termin – auch regelmäßig, zum Beispiel zur Dialyse.</p>
+      </li>
+      <li>
+        <h3>Abholung zu Hause</h3>
+        <p>Wir holen Sie pünktlich zu Hause ab und bringen Sie nach der Behandlung wieder zurück.</p>
+      </li>
+    </ol>
+
+    <div class="gut-zu-wissen">
+      <svg aria-hidden="true"><use href="#i-info"/></svg>
+      <p><strong>Gut zu wissen:</strong> Bei Pflegegrad 4 oder 5, bei Pflegegrad 3 mit dauerhafter Einschränkung der Mobilität oder mit den Merkzeichen aG, Bl oder H gilt die Fahrt zur ambulanten Behandlung mit der ärztlichen Verordnung als genehmigt.</p>
+      <a class="btn btn-schwarz" href="tel:+4959323366"><svg aria-hidden="true"><use href="#i-tel"/></svg>Wir beraten Sie</a>
+    </div>
+  </div>
+</section>
+
+<!-- Rollstuhl -->
+<section class="rolli" id="rollstuhl">
+  <div class="rolli-raster">
+    <div class="rolli-bild">
+      <img src="bilder/rampe-900.webp" srcset="bilder/rampe-900.webp 900w, bilder/rampe-1600.webp 1600w" sizes="(min-width: 900px) 50vw, 100vw" width="1600" height="1067" loading="lazy" alt="Geöffnetes Heck eines Rollstuhlfahrzeugs von Taxi Rolfes mit ausgefahrener Hebebühne">
+    </div>
+    <div class="rolli-text">
+      <span class="kicker">Rollstuhlfahrten</span>
+      <h2>Sie bleiben in Ihrem Rollstuhl sitzen.</h2>
+      <p>Mit unseren rollstuhlgerechten Fahrzeugen fahren wir regelmäßig Menschen zu ihren Terminen. Umsteigen ist nicht nötig – Sie fahren sicher und bequem in Ihrem eigenen Rollstuhl.</p>
+      <ul class="haken">
+        <li><svg aria-hidden="true"><use href="#i-haken"/></svg><span>Der Rollstuhl wird <strong>nach DIN-Norm</strong> befestigt.</span></li>
+        <li><svg aria-hidden="true"><use href="#i-haken"/></svg><span>Variable Gurte halten Sie während der Fahrt sicher.</span></li>
+        <li><svg aria-hidden="true"><use href="#i-haken"/></svg><span>Angehörige oder Begleitpersonen können mitfahren.</span></li>
+        <li><svg aria-hidden="true"><use href="#i-haken"/></svg><span>Unsere Fahrer/innen werden regelmäßig für Rollstuhl- und Krankenfahrten geschult.</span></li>
+        <li><svg aria-hidden="true"><use href="#i-haken"/></svg><span>Auch als ganz normale Taxifahrt mit Vorbestellung.</span></li>
+      </ul>
+      <a class="btn btn-gelb" href="#kontakt">Rollstuhlfahrt anfragen</a>
+    </div>
+  </div>
+</section>
+
+<!-- Einsatzgebiet -->
+<section class="gebiet" aria-labelledby="gebiet-titel">
+  <img src="bilder/flotte-hof-1600.webp" srcset="bilder/flotte-hof-900.webp 900w, bilder/flotte-hof-1600.webp 1600w" sizes="100vw" width="1600" height="917" loading="lazy" alt="">
+  <div class="wrap">
+    <span class="kicker">Einsatzgebiet</span>
+    <h2 id="gebiet-titel">Von Haren aus – überall hin.</h2>
+    <ul class="orte">
+      <li class="start">Haren (Ems)</li>
+      <li>Meppen</li>
+      <li>Lingen</li>
+      <li>Lathen</li>
+      <li>Papenburg</li>
+      <li>ganzes Emsland</li>
+      <li class="weit">… bis nach Berlin</li>
+    </ul>
+    <p>Ob kurze Strecke zum Hausarzt oder lange Fahrt zur Spezialklinik: Sagen Sie uns, wohin Sie möchten.</p>
+  </div>
+</section>
+
+<!-- Über uns -->
+<section id="ueber-uns">
+  <div class="wrap ueber-raster">
+    <div class="foto-stapel">
+      <img src="bilder/flotte-wald-1200.webp" width="1200" height="800" loading="lazy" alt="Drei schwarze Fahrzeuge von Taxi Rolfes nebeneinander am Waldrand">
+      <img class="zweit" src="bilder/detail-beschriftung-900.webp" width="900" height="600" loading="lazy" alt="Nahaufnahme der Fahrzeugtür mit Taxi-Rolfes-Logo und Rollstuhl-Symbol">
+    </div>
+    <div class="brief">
+      <span class="kicker">Über uns</span>
+      <h2>Herzlich willkommen beim Team Rolfes.</h2>
+      <p>Wir haben uns auf Rollstuhl- und Krankenfahrten spezialisiert – und wissen, dass es dabei um mehr geht als um die Strecke. Wer zur Dialyse oder zur Bestrahlung fährt, braucht Pünktlichkeit, Ruhe und Menschen, auf die man sich verlassen kann.</p>
+      <p>Deshalb fahren bei uns nur Fahrerinnen und Fahrer mit geprüftem Personenbeförderungsschein, die regelmäßig geschult werden. Und unsere Fahrzeuge sind sauber und bequem. Melden Sie sich gern – telefonisch, per E-Mail oder einfach per WhatsApp.</p>
+      <p class="unterschrift">Heike &amp; Jens Neehoff<small>Taxi-Rolfes GmbH, Haren</small></p>
+
+      <div class="qualitaet">
+        <div>Personenbeförderungsschein<span>bei allen Fahrer/innen geprüft</span></div>
+        <div>Regelmäßige Schulungen<span>für Rollstuhl- und Krankenfahrten</span></div>
+        <div>Gepflegte Flotte<span>sauber, bequem, rollstuhlgerecht</span></div>
+      </div>
+
+      <div class="werlte-box">
+        <span>Sie sind in der Region Werlte unterwegs?</span>
+        <a href="https://www.taxirolfes.de/" rel="noopener">Zu Taxi Rolfes Werlte →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Häufige Fragen -->
+<section class="fragen" aria-labelledby="fragen-titel">
+  <div class="wrap fragen-raster">
+    <aside>
+      <span class="kicker">Häufige Fragen</span>
+      <h2 id="fragen-titel">Was viele vor der ersten Fahrt wissen möchten.</h2>
+      <p class="leise">Ihre Frage ist nicht dabei? Rufen Sie uns an: <a href="tel:+4959323366"><strong>05932 3366</strong></a></p>
+    </aside>
+    <div>
+      <details open>
+        <summary>Übernimmt meine Krankenkasse die Fahrt?</summary>
+        <div class="antwort">
+          <p>In vielen Fällen ja – zum Beispiel bei Dialyse, Strahlen- oder Chemotherapie oder wenn Sie in Ihrer Mobilität stark eingeschränkt sind. Sie brauchen dafür eine ärztliche Verordnung, manchmal zusätzlich eine Genehmigung der Krankenkasse.</p>
+          <p>Wir sagen Ihnen gern am Telefon, was in Ihrem Fall nötig ist.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Muss ich aus dem Rollstuhl umsteigen?</summary>
+        <div class="antwort"><p>Nein. Sie bleiben in Ihrem Rollstuhl sitzen. Wir befestigen ihn nach DIN-Norm und sichern Sie mit variablen Gurten.</p></div>
+      </details>
+      <details>
+        <summary>Darf eine Begleitperson mitfahren?</summary>
+        <div class="antwort"><p>Ja. Neben dem Fahrgast können weitere Personen mitfahren. Sagen Sie uns bei der Bestellung einfach Bescheid, wie viele Sie sind.</p></div>
+      </details>
+      <details>
+        <summary>Wie bestelle ich eine Fahrt?</summary>
+        <div class="antwort"><p>Am schnellsten telefonisch unter 05932 3366 (Mo–Fr 06:00–18:00 Uhr). Vorbestellungen nehmen wir rund um die Uhr per WhatsApp an – oder Sie nutzen unser Formular unten auf dieser Seite.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- Kontakt -->
+<section id="kontakt">
+  <div class="wrap kontakt-raster">
+    <div>
+      <span class="kicker">Kontakt</span>
+      <h2>Ein Anruf genügt.</h2>
+      <p class="leise">Für kurzfristige Fahrten rufen Sie uns bitte an. Für Vorbestellungen können Sie auch WhatsApp oder das Formular nutzen.</p>
+      <div class="wege">
+        <a class="weg" href="tel:+4959323366">
+          <span class="symbol"><svg aria-hidden="true"><use href="#i-tel"/></svg></span>
+          <span><strong>05932 3366</strong><span>Telefon · Mo–Fr 06:00–18:00 Uhr</span></span>
+        </a>
+        <a class="weg wa" href="https://wa.me/4959323366" rel="noopener">
+          <span class="symbol"><svg aria-hidden="true"><use href="#i-wa"/></svg></span>
+          <span><strong>WhatsApp</strong><span>rund um die Uhr für Vorbestellungen</span></span>
+        </a>
+        <a class="weg" href="mailto:neehoff.haren@freenet.de">
+          <span class="symbol"><svg aria-hidden="true"><use href="#i-mail"/></svg></span>
+          <span><strong style="font-size:1.15rem">neehoff.haren@<wbr>freenet.de</strong><span>E-Mail</span></span>
+        </a>
+        <div class="weg">
+          <span class="symbol"><svg aria-hidden="true"><use href="#i-karte"/></svg></span>
+          <span><strong style="font-size:1.15rem">Neulande 4 · 49733 Haren</strong><span>Taxi-Rolfes GmbH</span></span>
+        </div>
+      </div>
+    </div>
+
+    <form class="formular" id="anfrage" novalidate>
+      <h3>Fahrt anfragen</h3>
+      <p>Wir melden uns so schnell wie möglich bei Ihnen zurück.</p>
+      <div class="felder">
+        <div class="feld"><label for="f-name">Ihr Name</label><input id="f-name" name="name" autocomplete="name" required></div>
+        <div class="feld"><label for="f-tel">Telefon für Rückfragen</label><input id="f-tel" name="telefon" type="tel" autocomplete="tel" inputmode="tel" required></div>
+        <div class="feld voll"><label for="f-art">Art der Fahrt</label>
+          <select id="f-art" name="art">
+            <option>Krankenfahrt</option><option>Rollstuhlfahrt</option><option>Taxifahrt</option><option>Flughafen / Bahnhof</option><option>Kurier oder Anhänger</option><option>Sonstiges</option>
+          </select>
+        </div>
+        <div class="feld"><label for="f-datum">Datum</label><input id="f-datum" name="datum" type="date"></div>
+        <div class="feld"><label for="f-zeit">Uhrzeit</label><input id="f-zeit" name="uhrzeit" type="time"></div>
+        <div class="feld"><label for="f-von">Abholung (Adresse)</label><input id="f-von" name="von" autocomplete="street-address"></div>
+        <div class="feld"><label for="f-nach">Ziel</label><input id="f-nach" name="nach"></div>
+        <fieldset>
+          <legend>Bitte ankreuzen, was zutrifft</legend>
+          <div class="optionen">
+            <label><input type="checkbox" name="rollstuhl"> Fahrt im Rollstuhl</label>
+            <label><input type="checkbox" name="rueckfahrt"> Rückfahrt gewünscht</label>
+            <label><input type="checkbox" name="verordnung"> Verordnung liegt vor</label>
+            <label><input type="checkbox" name="begleitung"> mit Begleitperson</label>
+          </div>
+        </fieldset>
+        <div class="feld voll"><label for="f-nachricht">Nachricht (freiwillig)</label><textarea id="f-nachricht" name="nachricht"></textarea></div>
+        <label class="zustimmung"><input type="checkbox" required> <span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage gespeichert werden. Mehr in der <a href="#">Datenschutzerklärung</a>.</span></label>
+        <p class="hinweis-eilig">Eilige Fahrt? Bitte rufen Sie direkt an: <a href="tel:+4959323366"><strong>05932 3366</strong></a></p>
+        <button class="btn btn-gelb" type="submit">Anfrage senden</button>
+        <p class="meldung" role="status" aria-live="polite">Im Entwurf ist das Formular noch ohne Funktion – auf der fertigen Website kommt die Anfrage direkt per E-Mail bei Taxi Rolfes an.</p>
+      </div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="checker" aria-hidden="true"></div>
+  <div class="wrap fuss">
+    <div>
+      <img src="bilder/logo-taxi-rolfes-klein.webp" alt="Taxi Rolfes" width="451" height="157" loading="lazy">
+      <p>Taxi-Rolfes GmbH<br>Neulande 4 · 49733 Haren (Ems)</p>
+    </div>
+    <div>
+      <h4>Kontakt</h4>
+      <ul>
+        <li><a href="tel:+4959323366">05932 3366</a></li>
+        <li><a href="https://wa.me/4959323366" rel="noopener">WhatsApp</a></li>
+        <li><a href="mailto:neehoff.haren@freenet.de">E-Mail schreiben</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Leistungen</h4>
+      <ul>
+        <li><a href="#krankenfahrt">Krankenfahrten</a></li>
+        <li><a href="#rollstuhl">Rollstuhlfahrten</a></li>
+        <li><a href="#leistungen">Taxi &amp; Flughafen</a></li>
+        <li><a href="#leistungen">Kurier &amp; Anhänger</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Weiteres</h4>
+      <ul>
+        <li><a href="https://www.taxirolfes.de/" rel="noopener">Taxi Rolfes Werlte</a></li>
+        <li><a href="#">Impressum</a></li>
+        <li><a href="#">Datenschutz</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap unten">
+    <span>© 2026 Taxi-Rolfes GmbH · Hier zählt noch der Mensch.</span>
+    <span>Diese Website verwendet keine Cookies und keine Tracker.</span>
+  </div>
+</footer>
+
+<nav class="schnell" aria-label="Schnellkontakt">
+  <a class="tel" href="tel:+4959323366"><svg aria-hidden="true"><use href="#i-tel"/></svg>Anrufen</a>
+  <a class="wa" href="https://wa.me/4959323366" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</a>
+</nav>
+
+<script>
+// Nur im Entwurf: Formular zeigt einen Hinweis statt zu senden
+document.getElementById('anfrage').addEventListener('submit', function (e) {
+  e.preventDefault();
+  this.querySelector('.meldung').classList.add('an');
+});
+</script>
+</body>
+</html>

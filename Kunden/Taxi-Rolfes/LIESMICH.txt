@@ -1,0 +1,39 @@
+Entwurf Startseite – Taxi Rolfes Haren
+======================================
+Stand: 03.12.2026 · Webhafen
+
+ÖFFNEN
+  Ordner entpacken und "entwurf-startseite.html" doppelklicken.
+  Funktioniert ohne Internet. Fürs Handy-Bild: im Browser F12 drücken, dann
+  Strg+Umschalt+M (Gerätemodus) und z. B. "iPhone 12 Pro" wählen.
+  Fertige Ansichten liegen auch als Bild bei: vorschau-*.png / *.jpg
+
+WAS DIE SEITE ZEIGT (von oben nach unten)
+  1. Kopf mit großem Anruf-Knopf, auf dem Handy feste Leiste "Anrufen / WhatsApp"
+  2. "Sicher hin. Gut zurück." mit Foto des Rollstuhlbusses
+  3. Leistungen: Krankenfahrten (Schwerpunkt), Rollstuhl, Taxi, Flughafen, Kurier/Anhänger
+  4. Krankenfahrt in 4 Schritten + Hinweis zur Genehmigung
+  5. Rollstuhlfahrten (DIN-Befestigung, Begleitpersonen, Schulungen)
+  6. Einsatzgebiet Haren, Meppen, Lingen, Lathen, Papenburg … bis Berlin
+  7. Über uns – Heike & Jens Neehoff, Hinweis auf Taxi Rolfes Werlte
+  8. Häufige Fragen
+  9. Kontakt + Formular "Fahrt anfragen" (im Entwurf ohne Funktion)
+
+GESTALTUNG
+  Schwarz und Gelb wie Flotte und Logo, Schachbrett-Muster wie auf dem Taxi-Dachschild.
+  Textschrift "Atkinson Hyperlegible" – entwickelt für Menschen mit Sehschwäche.
+  Grundschrift 19 px, große Knöpfe, starke Kontraste. Keine Cookies, kein Banner.
+
+BITTE VOR DEM TERMIN PRÜFEN (Maik)
+  - Hinweis zur Genehmigung (Pflegegrad 3/4/5, Merkzeichen aG, Bl, H) fachlich gegenlesen
+  - WhatsApp-Link geht auf +49 5932 3366 – ist das wirklich die WhatsApp-Nummer?
+  - Flyer nennt noch Fax 05932 71779 und "Fahrradanhänger" – aktuell? Im Entwurf nicht genutzt
+  - "Schülerbeförderung" und "Clubfahrten" stammen vom Flyer – noch im Angebot?
+
+FRAGEN AN FAMILIE NEEHOFF
+  - Wie viele Fahrzeuge, wie viele davon rollstuhlgerecht? (als Zahl auf die Seite)
+  - Welche Flughäfen werden typischerweise angefahren?
+  - Gibt es ein Foto vom Team / von Heike & Jens Neehoff?
+  - Originaldateien von Logo und Fotos, Name der Fotografin / des Fotografen
+
+Hinweis: Entwurf nur zur Vorstellung – nicht an den Kunden weitergeben (Webhafen-Regel).
