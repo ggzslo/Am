@@ -3,8 +3,8 @@ Brief an Taxi-Rolfes GmbH – Hinweise zur Website
 Stand: 03.12.2026 · Webhafen
 
 DATEIEN
-  Brief-Taxi-Rolfes-Website-Hinweise.docx – zum Bearbeiten in Word / LibreOffice
-  Brief-Taxi-Rolfes-Website-Hinweise.pdf  – zum Drucken (so sieht er gedruckt aus)
+  Brief-Taxi-Rolfes-Website-Hinweise-du.docx – zum Bearbeiten in Word / LibreOffice
+  Brief-Taxi-Rolfes-Website-Hinweise-du.pdf  – zum Drucken (so sieht er gedruckt aus)
 
 DRUCKEN
   - PDF drucken, Größe "Tatsächliche Größe" bzw. 100 % (NICHT "An Seite anpassen"),
@@ -14,7 +14,10 @@ DRUCKEN
   - Kuvert DIN lang mit Fenster links (Brief zweimal falten).
 
 VOR DEM ABSCHICKEN PRÜFEN
-  - Sie/du: Der Brief siezt Frau Neehoff. Falls ihr euch aus Facebook duzt, Bescheid sagen.
+  - Fassung von Maik in Du-Form (Heike kennt Maik aus Chats und der Facebook-Gruppe).
+    Die frühere Sie-Fassung liegt nur noch in der Git-Historie.
+  - Punkt 1 geprüft: Kopf-Nummer ist ein leerer Link (href="#"); im Kontaktbereich
+    macht nur das iPhone die Nummer antippbar (automatische Erkennung).
   - Die Schrift "Mona Sans" muss in Word installiert sein, sonst ersetzt Word sie.
     Das PDF ist davon nicht betroffen.
 
