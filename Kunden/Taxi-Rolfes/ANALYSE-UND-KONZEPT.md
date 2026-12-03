@@ -24,7 +24,7 @@ Stand: 03.12.2026 · Quelle: www.taxi-rolfes.de (abgerufen am 03.12.2026)
 3. **Keine Weiterleitung von http auf https.** Wer `http://taxi-rolfes.de` aufruft, landet unverschlüsselt auf der Seite.
 4. **Das Impressum ist veraltet.** Es nennt noch „§ 5 TMG“, gilt aber seit Mai 2024 nach § 5 DDG. Außerdem verlinkt es die EU-Streitschlichtungsplattform, die im Juli 2025 eingestellt wurde.
 5. **Die Datenschutzerklärung ist unvollständig.** Es fehlen Cookiebot, Contact Form 7 und das Statistik-Plugin „wp-stats-manager“. WooCommerce (Shop-Plugin) ist geladen, aber ungenutzt.
-6. **Eine inhaltliche Aussage ist so nicht richtig:** „Ab Pflegestufe 3 werden Krankenfahrten immer von der Krankenkasse übernommen.“ Den Begriff Pflegestufe gibt es seit 2017 nicht mehr. Die Regel gilt außerdem nur mit Verordnung, und bei Pflegegrad 3 nur, wenn zusätzlich eine dauerhafte Mobilitätseinschränkung vorliegt. Weitere Fälle sind Pflegegrad 4 und 5 sowie die Merkzeichen aG, Bl und H. *(Maik, bitte fachlich gegenprüfen.)*
+6. **Eine inhaltliche Aussage ist so nicht richtig:** „Ab Pflegestufe 3 werden Krankenfahrten immer von der Krankenkasse übernommen.“ Den Begriff Pflegestufe gibt es seit 2017 nicht mehr. Die Regel gilt außerdem nur mit Verordnung, und bei Pflegegrad 3 nur, wenn zusätzlich eine dauerhafte Mobilitätseinschränkung vorliegt. Weitere Fälle sind Pflegegrad 4 und 5 sowie die Merkzeichen aG, Bl und H. *(Neue Formulierung im Entwurf von Maik fachlich geprüft, 03.12.2026.)*
 
 ### Sichtbarkeit bei Google
 - Der Seitentitel lautet nur „Startseite“. Es fehlen also „Taxi“, „Haren“ und „Krankenfahrten“.
