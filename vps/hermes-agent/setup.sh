@@ -30,7 +30,7 @@ cat <<EOF
 
 Fertig mit Teil 1.
 Weiter mit:   su - $AGENT_USER
-dann:         hermes model           (Anbieter + unzensiertes Modell wählen)
+dann:         hermes model           (Custom endpoint: https://api.venice.ai/api/v1 + Venice-Key + Modell)
               hermes gateway setup   (Telegram-Bot-Token + deine User-ID)
               hermes gateway install && hermes gateway start
 EOF

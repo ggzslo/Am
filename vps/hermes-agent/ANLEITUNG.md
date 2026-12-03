@@ -16,18 +16,23 @@ Der Agent bekommt eine **Shell auf dem Server** und führt dort Befehle aus. Ein
 - **Am besten:** ein eigener, kleiner VPS nur für den Agenten. Im Video ist das ein Hostinger KVM 2.
 - **Wenn es der VPS mit den Kunden-Websites sein soll:** Der Agent läuft unten als eigener Benutzer `hermes` **ohne sudo**. Dann kann er die Websites nicht verändern. Gib ihm trotzdem kein sudo, und keine Zugangsdaten zu Datenbanken oder Hosting.
 
-## 1. API-Key für das unzensierte Modell holen
+## 1. API-Key bei Venice.ai holen
 
-Im Video wird ein Anbieter mit Pay-per-Token genutzt. Beim Erstellen des Keys stellt man dort „private models only“ und ein **Ausgabenlimit (Spending Limit)** ein.
+1. Auf **venice.ai** ein Konto anlegen und unter *Settings → API* etwas Guthaben aufladen.
+2. Einen neuen API-Key erstellen:
+   - **„Private models only“** auswählen, wie im Video.
+   - Ein **Spending Limit** setzen, zum Beispiel 10 $ pro Monat.
+3. Den Key kopieren. Er wird nur einmal angezeigt.
 
-Mögliche Anbieter:
+Base-URL (OpenAI-kompatibel): `https://api.venice.ai/api/v1`
 
-| Anbieter | Base-URL (OpenAI-kompatibel) | Hinweis |
-|---|---|---|
-| Venice.ai | `https://api.venice.ai/api/v1` | hat eigene unzensierte Modelle, Key mit Limit möglich |
-| OpenRouter | (in Hermes eingebaut, Provider `openrouter`) | nach „uncensored“ / „abliterated“ suchen |
+Welche Modelle es gerade gibt und wie sie genau heißen, zeigt dieser Befehl auf dem VPS:
 
-➡ **Unbedingt ein monatliches Ausgabenlimit setzen**, zum Beispiel 10 €.
+```bash
+curl -s https://api.venice.ai/api/v1/models -H "Authorization: Bearer DEIN_VENICE_KEY" | grep -o '"id":"[^"]*"'
+```
+
+Daraus das unzensierte Modell aus dem Video nehmen, also die „uncensored“-Variante von GLM Flash.
 
 ## 2. Telegram-Bot anlegen (am Handy oder in Telegram Desktop)
 
@@ -55,8 +60,10 @@ Das Skript legt den Benutzer `hermes` an, installiert Hermes Agent und sorgt daf
 su - hermes
 
 hermes model
-#  -> "Custom endpoint" wählen (bei Venice) bzw. "OpenRouter"
-#  -> Base-URL und API-Key eintragen, das unzensierte Modell auswählen
+#  -> "Custom endpoint" wählen
+#  -> Base-URL:  https://api.venice.ai/api/v1
+#  -> API-Key:   dein Venice-Key
+#  -> Modell:    die ID aus Schritt 1
 
 hermes gateway setup
 #  -> Bot-Token aus Schritt 2 einfügen
@@ -69,9 +76,17 @@ hermes gateway status
 
 Die Einstellungen landen hier:
 
-- `~/.hermes/config.yaml`: Modell, Provider, Base-URL
+- `~/.hermes/config.yaml`: Modell, Provider und Base-URL. Von Hand eingetragen sieht das so aus:
+  ```yaml
+  model:
+    provider: custom
+    base_url: https://api.venice.ai/api/v1
+    default: MODELL-ID-AUS-SCHRITT-1
+    key_env: VENICE_API_KEY
+  ```
 - `~/.hermes/.env`: geheime Werte, zum Beispiel:
   ```
+  VENICE_API_KEY=...
   TELEGRAM_BOT_TOKEN=...
   TELEGRAM_ALLOWED_USERS=123456789
   ```
@@ -95,6 +110,6 @@ tail -f ~/.hermes/logs/errors.log
 
 - [ ] Agent läuft als `hermes`, **nicht als root**, und hat **kein sudo**.
 - [ ] `TELEGRAM_ALLOWED_USERS` enthält nur eure eigenen IDs.
-- [ ] Beim Modell-Anbieter ist ein Ausgabenlimit gesetzt.
+- [ ] Beim Venice-Key ist ein Spending Limit gesetzt.
 - [ ] API-Key und Bot-Token sind nur in `~/.hermes/.env` gespeichert, nicht in Git oder im Chat.
 - [ ] Sicherheitstests nur gegen **eigene** Systeme bzw. die von Kunden mit deren schriftlicher Erlaubnis. Fremde Systeme zu scannen ist strafbar (§ 202a ff. StGB).
