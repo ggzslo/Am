@@ -1,0 +1,68 @@
+Webhafen-Visitenkarte – Design "Klar"
+=====================================
+Stand: 05.12.2026
+
+Komplett als Vektorgrafik gebaut: keine Fotos, keine Unschärfe, keine Verläufe.
+Schrift, Logo und Symbole sind so scharf, wie der Drucker drucken kann.
+
+  Vorderseite: dunkles Marineblau, Logo (Klammern mit Welle über "webhafen")
+  Rückseite:   weiß, dunkle Schrift, blaue Akzente, Symbole für Telefon, E-Mail,
+               Website und Adresse
+               Variante A "Kontakt"     – nur Kontaktdaten, groß und luftig
+               Variante B "Leistungen"  – Kontaktdaten links, Leistungen rechts
+
+DATEIEN
+Für die Druckerei (Saxoprint o. ä.):
+- webhafen-visitenkarte_druck.pdf              Variante A
+- webhafen-visitenkarte-leistungen_druck.pdf   Variante B
+    Seite 1 = Vorderseite, Seite 2 = Rückseite
+    Endformat 85 x 55 mm, Datenformat 89 x 59 mm (2 mm Beschnitt umlaufend),
+    Schriften eingebettet, keine Schnittmarken, Endformat als TrimBox hinterlegt
+
+Zum Selbstdrucken (A4-Bogen mit 10 Karten, Seite 1 Vorderseiten, Seite 2 Rückseiten):
+- webhafen-visitenkarten-a4-bogen.pdf             10 x Variante A
+- webhafen-visitenkarten-a4-bogen-leistungen.pdf  10 x Variante B
+- webhafen-visitenkarten-a4-bogen-gemischt.pdf    5 x A (linke Spalte) + 5 x B (rechte Spalte)
+
+Vorschau (so sieht die Karte nach dem Schneiden aus):
+- vorschau_vorne.png, vorschau_hinten_kontakt.png, vorschau_hinten_leistungen.png
+
+INHALT RÜCKSEITE
+  webhafen (Logo) · Maik Tusch · Webdesign & Entwicklung
+  0160 43 23 105 · info@web-hafen.de · web-hafen.de
+  Waldstraße 38 · 49733 Haren (Ems)
+  „Websites, die Kunden begeistern.“
+  Variante B zusätzlich: Website-Erstellung · Website-Relaunch ·
+  SEO & Google-Profil · Hosting & Betreuung
+
+A4-BOGEN SELBST DRUCKEN
+1. PDF in Adobe Reader (oder einem anderen PDF-Programm) öffnen.
+2. Größe: „Tatsächliche Größe“ bzw. 100 % – NICHT „An Seite anpassen“.
+3. Druckqualität auf „Hoch“ / „Beste“ stellen und die passende Papierart wählen
+   (z. B. „Karton“ oder „Mattes Fotopapier“) – das macht viel für die Schärfe aus.
+4. Beidseitig drucken, Wenden an der LANGEN Kante.
+5. Papier: 250–300 g/m², matt. Vorher prüfen, ob der Drucker diese Stärke schafft.
+6. Tipp: erst ein Probeblatt auf normalem Papier drucken und gegen das Licht halten.
+7. Schneiden: Schneidemaschine oder Cutter + Lineal, von Schnittmarke zu Schnittmarke.
+   Die Karten liegen ohne Abstand aneinander – ein Schnitt trennt immer zwei Karten.
+   Die blaue Vorderseite geht außen 2 mm über die Schnittlinie hinaus (kein weißer Rand).
+   Auf der Rückseite reicht nichts bis an den Rand – leichter Versatz beim
+   beidseitigen Druck fällt deshalb nicht auf.
+
+BESTELLEN BEI SAXOPRINT
+- Produkt: Visitenkarten, 85 x 55 mm, beidseitig farbig (4/4)
+- Papier-Empfehlung: 350 g Bilderdruck matt
+- Die Datei mit "_druck" im Namen hochladen (nicht den A4-Bogen!).
+  Eine Warnung zum Randanschnitt ist ein Fehlalarm (Beschnitt ist enthalten).
+- Tipp: erst eine kleine Auflage (z. B. 100 Stück) bestellen und prüfen.
+
+FARBEN
+  Marineblau #0B1E3B · Hellblau (Welle) #6F9BE0 · Schrift #071220 ·
+  Akzent-Blau #0B4AA0 · Welle auf Weiß #2F6BD6 · Adresse grau #4F5A6A
+
+ÄNDERN / NEU ERZEUGEN
+  Texte (Name, Kontakt, Leistungen, Slogan) stehen oben in quelldateien/make_card_klar.py.
+  python make_card_klar.py ausgabe/
+  (benötigt: reportlab, shapely, svg.path, numpy; für Vorschaubilder zusätzlich pymupdf)
+  Symbole: Lucide Icons (ISC-Lizenz, frei auch für gewerbliche Nutzung), siehe
+  quelldateien/icons/LICENSE-lucide.txt
