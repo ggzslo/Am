@@ -1,6 +1,6 @@
 """Webhafen-Logo als hyperrealistische Makro-Aufnahme (Blender/Cycles, 1 BU = 1 mm).
 
-Aufruf:  python render_logo.py [--fmt square|wide] --res 4096x4096 --samples 128 --out roh.png  [--border x0,x1,y0,y1] [--blend szene.blend]
+Aufruf:  python render_logo.py [--fmt square|wide|card] [--nologo] --res 4096x4096 --samples 128 --out roh.png  [--border x0,x1,y0,y1] [--blend szene.blend]
 """
 import argparse, json, math, os, random, sys
 import numpy as np
@@ -20,7 +20,8 @@ ap.add_argument('--threads', type=int, default=0)
 ap.add_argument('--seed', type=int, default=7)
 ap.add_argument('--blend', default='')
 ap.add_argument('--border', default='')
-ap.add_argument('--fmt', default='square')  # square | wide (Querformat, Logo zentriert)  # xmin,xmax,ymin,ymax (0..1)
+ap.add_argument('--fmt', default='square')  # square | wide (Querformat) | card (Visitenkarte 89x59 mm)
+ap.add_argument('--nologo', action='store_true')  # leere Hafenszene (z. B. Kartenrueckseite)
 args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
 RX, RY = map(int, args.res.split('x'))
 rng = random.Random(args.seed)
@@ -423,6 +424,8 @@ KEY, FILL, RIM, KICK, GLOW, BOKEH_N, FSTOP = 3.0e5, 1.2e5, 1.6e6, 1.8e6, 0.35, 7
 SENSOR_H = 36 * RY / RX
 if args.fmt == 'wide':
     HORIZON, FIELD_W, FSTOP, GLOW_ELEV = 0.20, 164.0, 10.0, 0.036   # Logo ~45 % der Bildhoehe
+elif args.fmt == 'card':
+    HORIZON, FIELD_W, FSTOP, GLOW_ELEV = 0.19, 120.0, 10.0, 0.036   # Wortmarke ~50 % der Kartenbreite
 else:
     HORIZON, FIELD_W, GLOW_ELEV = 240 / 1080, 1080 * P, 0.035
 CORE = 11.0
@@ -699,6 +702,10 @@ cam_d.dof.focus_object = focus
 # Cycles rechnet die Blende in Szeneneinheiten ohne scale_length -> umrechnen, damit f/FSTOP bei 1 BU = 1 mm stimmt
 cam_d.dof.aperture_fstop = FSTOP * scene.unit_settings.scale_length
 print('Kamera', tuple(round(v, 1) for v in cam.location), 'Abstand', round(DIST, 1))
+
+if args.nologo:
+    for ob in list(logo.objects):
+        ob.hide_render = True
 
 # ---------------------------------------------------------------- Render
 r = scene.render

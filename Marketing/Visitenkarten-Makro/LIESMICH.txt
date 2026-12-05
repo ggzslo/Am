@@ -1,0 +1,37 @@
+Webhafen-Visitenkarte – Makro-Design
+====================================
+Stand: 05.12.2026
+
+DATEIEN
+- webhafen-visitenkarte-makro_druck.pdf  Druckdaten für Saxoprint
+    Seite 1 = Vorderseite (Logo), Seite 2 = Rückseite (Kontakt)
+    Endformat 85 x 55 mm, Datenformat 89 x 59 mm (2 mm Beschnitt umlaufend),
+    Bilder 600 dpi, Schriften eingebettet, keine Schnittmarken, Endformat als TrimBox hinterlegt
+- vorschau_vorne.jpg / vorschau_hinten.jpg  So sieht die Karte nach dem Schneiden aus
+- quelldateien/  Layout-Skript, Schriften (Mona Sans, Young Serif, Geist Mono – wie web-hafen.de)
+
+INHALT RÜCKSEITE
+  webhafen (Logo) · Maik Tusch · Webdesign & Entwicklung
+  0160 43 23 105 · info@web-hafen.de · web-hafen.de
+  Waldstraße 38 · 49733 Haren (Ems)
+  „Websites, die Kunden begeistern.“
+  (ohne QR-Code, auf Wunsch)
+
+BESTELLEN BEI SAXOPRINT
+- Produkt: Visitenkarten, 85 x 55 mm, beidseitig farbig (4/4)
+- Papier-Empfehlung: 350 g Bilderdruck matt oder Softtouch-Kaschierung
+  (dunkle Motive wirken edel, Fingerabdrücke fallen weniger auf)
+- PDF hochladen; eine Warnung zum Randanschnitt ist ein Fehlalarm (Beschnitt ist enthalten)
+
+FARBEN – BITTE BEACHTEN
+- Die Bilder sind in RGB angelegt. Saxoprint wandelt automatisch in CMYK um.
+  Das leuchtende Blau der Glaswelle und die Hafenlichter werden im Druck etwas
+  weniger knallig als am Bildschirm – das ist bei Offsetdruck normal.
+- Tipp: erst eine kleine Auflage (z. B. 100 Stück) bestellen und prüfen.
+
+NEU ERZEUGEN
+  Bilder:  ../Logo-Makro/quelldateien/render_logo.py --fmt card --res 2102x1394 --samples 128 --out vorne.png
+           ../Logo-Makro/quelldateien/render_logo.py --fmt card --nologo --res 2102x1394 --samples 128 --out hinten.png
+           post.py (Nachbearbeitung) auf beide Bilder
+  PDF:     python make_card.py vorne_post.png hinten_post.png ausgabe/
+           (benötigt: reportlab, shapely, svg.path, pillow, numpy)
