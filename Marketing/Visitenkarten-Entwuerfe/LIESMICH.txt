@@ -1,0 +1,14 @@
+Webhafen-Visitenkarten – Entwürfe (Stand 05.12.2026)
+====================================================
+webhafen-visitenkarten-entwuerfe.png  Übersicht: drei Richtungen, je Vorder- und Rückseite
+
+A  Seide       – Seidenband aus feinen Linien fließt durch die Code-Klammern, ein Goldfaden
+B  Startseite  – die Karte als Mini-Website: Navigation, Hero-Satz von web-hafen.de,
+                 Buttons und Leistungs-Kacheln
+C  Plakat      – riesige, angeschnittene Klammern, goldene Welle, große Typo
+
+Alles reine Vektorgrafik (keine Fotos) – druckt gestochen scharf.
+Nach der Auswahl entstehen daraus Druck-PDF, Kontakt-Variante und A4-Bögen.
+
+Neu erzeugen: cd quelldateien && python entwurf.py ausgabe/ [A B C]
+(benötigt: reportlab, shapely, svg.path, numpy, pymupdf)
