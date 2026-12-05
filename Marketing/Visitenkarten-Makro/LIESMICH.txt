@@ -2,26 +2,75 @@ Webhafen-Visitenkarte – Makro-Design
 ====================================
 Stand: 05.12.2026
 
+Es gibt zwei Varianten. Die Vorderseite (Makro-Logo) ist bei beiden gleich,
+nur die Rückseite unterscheidet sich:
+  A) "Kontakt"     – Kontaktdaten, ruhig und luftig
+  B) "Leistungen"  – Kontaktdaten links, Leistungen rechts
+
 DATEIEN
-- webhafen-visitenkarte-makro_druck.pdf  Druckdaten für Saxoprint
-    Seite 1 = Vorderseite (Logo), Seite 2 = Rückseite (Kontakt)
+Für die Druckerei (Saxoprint o. ä.):
+- webhafen-visitenkarte-makro_druck.pdf             Variante A
+- webhafen-visitenkarte-makro-leistungen_druck.pdf  Variante B
+    Seite 1 = Vorderseite, Seite 2 = Rückseite
     Endformat 85 x 55 mm, Datenformat 89 x 59 mm (2 mm Beschnitt umlaufend),
-    Bilder 600 dpi, Schriften eingebettet, keine Schnittmarken, Endformat als TrimBox hinterlegt
-- vorschau_vorne.jpg / vorschau_hinten.jpg  So sieht die Karte nach dem Schneiden aus
-- quelldateien/  Layout-Skript, Schriften (Mona Sans, Young Serif, Geist Mono – wie web-hafen.de)
+    Bilder 600 dpi, Schriften eingebettet, keine Schnittmarken,
+    Endformat als TrimBox hinterlegt
+
+Zum Selbstdrucken (A4-Bogen mit 10 Karten):
+- webhafen-visitenkarten-a4-bogen.pdf                Variante A
+- webhafen-visitenkarten-a4-bogen-leistungen.pdf     Variante B
+    Seite 1 = 10 Vorderseiten, Seite 2 = 10 Rückseiten
+    Schnittmarken außen am Rand
+
+Vorschau (so sieht die Karte nach dem Schneiden aus):
+- vorschau_vorne.jpg
+- vorschau_hinten.jpg              Rückseite Variante A
+- vorschau_hinten_leistungen.jpg   Rückseite Variante B
+
+quelldateien/  Layout-Skript, Schriften (Mona Sans, Young Serif, Geist Mono – wie web-hafen.de)
 
 INHALT RÜCKSEITE
-  webhafen (Logo) · Maik Tusch · Webdesign & Entwicklung
-  0160 43 23 105 · info@web-hafen.de · web-hafen.de
-  Waldstraße 38 · 49733 Haren (Ems)
-  „Websites, die Kunden begeistern.“
-  (ohne QR-Code, auf Wunsch)
+  Variante A:
+    webhafen (Logo) · Maik Tusch · Webdesign & Entwicklung
+    0160 43 23 105 · info@web-hafen.de · web-hafen.de
+    Waldstraße 38 · 49733 Haren (Ems)
+    „Websites, die Kunden begeistern.“
+  Variante B: wie A, dazu rechts unter „LEISTUNGEN“:
+    ~ Website-Erstellung
+    ~ Website-Relaunch
+    ~ SEO & Google-Profil
+    ~ Hosting & Betreuung
+    (Als Aufzählungszeichen dient die Welle aus dem Logo.)
+  Beide ohne QR-Code (auf Wunsch).
+
+A4-BOGEN SELBST DRUCKEN
+1. PDF in Adobe Reader (oder einem anderen PDF-Programm) öffnen.
+2. Größe: „Tatsächliche Größe“ bzw. 100 % – NICHT „An Seite anpassen“,
+   sonst stimmt das Format nicht mehr.
+3. Beidseitig drucken, Wenden an der LANGEN Kante.
+   (Da alle Karten gleich sind und der Bogen symmetrisch ist, passen
+   Vorder- und Rückseite auch dann, wenn der Drucker leicht versetzt.)
+4. Papier: 250–300 g/m², matt. Vorher prüfen, ob der Drucker diese
+   Papierstärke schafft (oft nur über den Einzelblatteinzug).
+5. Tipp: zuerst einen Probedruck auf normalem Papier machen und gegen
+   das Licht halten – dann sieht man, ob Vorder- und Rückseite übereinander liegen.
+6. Schneiden: mit Schneidemaschine oder Cutter + Lineal, genau von
+   Schnittmarke zu Schnittmarke. Die Karten liegen ohne Abstand aneinander –
+   ein Schnitt trennt also immer zwei Karten. Der dunkle Hintergrund geht
+   an den Außenkanten 2 mm über die Schnittlinie hinaus, damit kein
+   weißer Rand entsteht.
+
+Hinweis: Tintenstrahl-/Laserdrucker drucken dunkle Flächen oft etwas
+streifig oder heller als eine Druckerei. Für Kundentermine ist der
+Druck bei Saxoprint die schönere Lösung, für kleine Mengen zwischendurch
+reicht der Bogen.
 
 BESTELLEN BEI SAXOPRINT
 - Produkt: Visitenkarten, 85 x 55 mm, beidseitig farbig (4/4)
 - Papier-Empfehlung: 350 g Bilderdruck matt oder Softtouch-Kaschierung
   (dunkle Motive wirken edel, Fingerabdrücke fallen weniger auf)
-- PDF hochladen; eine Warnung zum Randanschnitt ist ein Fehlalarm (Beschnitt ist enthalten)
+- Die Datei mit "_druck" im Namen hochladen (nicht den A4-Bogen!).
+  Eine Warnung zum Randanschnitt ist ein Fehlalarm (Beschnitt ist enthalten).
 
 FARBEN – BITTE BEACHTEN
 - Die Bilder sind in RGB angelegt. Saxoprint wandelt automatisch in CMYK um.
@@ -29,9 +78,11 @@ FARBEN – BITTE BEACHTEN
   weniger knallig als am Bildschirm – das ist bei Offsetdruck normal.
 - Tipp: erst eine kleine Auflage (z. B. 100 Stück) bestellen und prüfen.
 
-NEU ERZEUGEN
+ÄNDERN / NEU ERZEUGEN
+  Texte (Name, Kontakt, Leistungen, Slogan) stehen oben in quelldateien/make_card.py.
   Bilder:  ../Logo-Makro/quelldateien/render_logo.py --fmt card --res 2102x1394 --samples 128 --out vorne.png
            ../Logo-Makro/quelldateien/render_logo.py --fmt card --nologo --res 2102x1394 --samples 128 --out hinten.png
            post.py (Nachbearbeitung) auf beide Bilder
-  PDF:     python make_card.py vorne_post.png hinten_post.png ausgabe/
-           (benötigt: reportlab, shapely, svg.path, pillow, numpy)
+  PDFs:    python make_card.py vorne_post.png hinten_post.png ausgabe/
+           (erzeugt alle vier PDFs: Einzelkarte + A4-Bogen, je Variante A und B;
+            benötigt: reportlab, shapely, svg.path, pillow, numpy)
