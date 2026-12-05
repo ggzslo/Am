@@ -226,16 +226,20 @@ def card_pdf(path, front_jpg, back_jpg, back_fn, title):
     c.save()
 
 
-def sheet_pdf(path, front_jpg, back_jpg, back_fn, title):
-    """A4 hoch, 2 x 5 Karten Kante an Kante, zentriert (passt bei beidseitigem Druck deckungsgleich)."""
+def sheet_pdf(path, front_jpg, backs, title):
+    """A4 hoch, 2 x 5 Karten Kante an Kante, zentriert (passt bei beidseitigem Druck deckungsgleich).
+
+    backs: je Spalte ein Paar (Rueckseitenbild, Layoutfunktion) – gleich fuer beide Spalten
+    oder gemischt (linke Spalte eine Variante, rechte Spalte die andere)."""
     PW, PH = A4
     cols, rows = 2, 5
     mx = (PW / mm - cols * CW) / 2           # 20 mm
     my = (PH / mm - rows * CH) / 2           # 11 mm
     c = new_canvas(path, A4, title)
-    for img, fn in ((front_jpg, None), (back_jpg, back_fn)):
+    for side in ([(front_jpg, None)] * cols, backs):
         for r in range(rows):
             for col in range(cols):
+                img, fn = side[col]
                 ORIGIN[:] = [(mx + col * CW) * mm, (my + (rows - 1 - r) * CH) * mm]
                 # Beschnitt nur an den Aussenkanten des Bogens
                 clip = (BLEED if col == 0 else 0, BLEED if r == rows - 1 else 0,
@@ -262,12 +266,19 @@ def sheet_pdf(path, front_jpg, back_jpg, back_fn, title):
 fj = os.path.join(OUT, '_vorne.jpg')
 Image.open(FRONT).convert('RGB').save(fj, quality=95, subsampling=0)
 VARIANTS = {'kontakt': back_kontakt, 'leistungen': back_leistungen}
+BACKS = {}
 for v, fn in VARIANTS.items():
     bj = os.path.join(OUT, f'_hinten_{v}.jpg')
     prep_back(BACK, bj, v)
     suffix = '' if v == 'kontakt' else '-leistungen'
     card_pdf(os.path.join(OUT, f'webhafen-visitenkarte-makro{suffix}_druck.pdf'), fj, bj, fn,
              f'Webhafen Visitenkarte – Makro-Design ({v})')
-    sheet_pdf(os.path.join(OUT, f'webhafen-visitenkarten-a4-bogen{suffix}.pdf'), fj, bj, fn,
+    sheet_pdf(os.path.join(OUT, f'webhafen-visitenkarten-a4-bogen{suffix}.pdf'), fj, [(bj, fn)] * 2,
               f'Webhafen Visitenkarten – A4-Bogen 10 Stück ({v})')
+    BACKS[v] = (bj, fn)
     print('ok', v)
+# Gemischter Bogen: linke Spalte 5 x Kontakt, rechte Spalte 5 x Leistungen
+sheet_pdf(os.path.join(OUT, 'webhafen-visitenkarten-a4-bogen-gemischt.pdf'), fj,
+          [BACKS['kontakt'], BACKS['leistungen']],
+          'Webhafen Visitenkarten – A4-Bogen gemischt (5 x Kontakt, 5 x Leistungen)')
+print('ok gemischt')

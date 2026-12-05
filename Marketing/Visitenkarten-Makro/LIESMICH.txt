@@ -19,6 +19,10 @@ Für die Druckerei (Saxoprint o. ä.):
 Zum Selbstdrucken (A4-Bogen mit 10 Karten):
 - webhafen-visitenkarten-a4-bogen.pdf                Variante A
 - webhafen-visitenkarten-a4-bogen-leistungen.pdf     Variante B
+- webhafen-visitenkarten-a4-bogen-gemischt.pdf       5 x A und 5 x B
+    (Rückseite: linke Spalte Kontakt, rechte Spalte Leistungen –
+     nach dem Wenden liegen sie unter den Vorderseiten der jeweils
+     anderen Spalte; das ist egal, weil alle Vorderseiten gleich sind)
     Seite 1 = 10 Vorderseiten, Seite 2 = 10 Rückseiten
     Schnittmarken außen am Rand
 
@@ -84,5 +88,6 @@ FARBEN – BITTE BEACHTEN
            ../Logo-Makro/quelldateien/render_logo.py --fmt card --nologo --res 2102x1394 --samples 128 --out hinten.png
            post.py (Nachbearbeitung) auf beide Bilder
   PDFs:    python make_card.py vorne_post.png hinten_post.png ausgabe/
-           (erzeugt alle vier PDFs: Einzelkarte + A4-Bogen, je Variante A und B;
+           (erzeugt alle PDFs: Einzelkarte + A4-Bogen je Variante A und B
+            sowie den gemischten Bogen;
             benötigt: reportlab, shapely, svg.path, pillow, numpy)
