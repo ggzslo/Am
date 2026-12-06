@@ -10,5 +10,16 @@ C  Plakat      – riesige, angeschnittene Klammern, goldene Welle, große Typo
 Alles reine Vektorgrafik (keine Fotos) – druckt gestochen scharf.
 Nach der Auswahl entstehen daraus Druck-PDF, Kontakt-Variante und A4-Bögen.
 
+webhafen-visitenkarten-entwuerfe-2.png  Runde 2 – mit mehr Effekt:
+D  Aurora         – leuchtendes Farbband (Blau, Cyan, Violett, Gold), 3D-Logo mit Glanz,
+                    Rückseite dunkel mit Symbol-Kreisen und Glas-Kacheln
+E  Design & Code  – vorne das Logo wie in einem Design-Programm (Auswahlrahmen,
+                    Zeichenstift-Kurve, Mauszeiger "Maik"), hinten ein Code-Editor
+                    mit den Kontaktdaten
+Je Richtung: Vorderseite, Rückseite mit Leistungen, Rückseite nur Kontakt.
+Schrift, Logo, Symbole und Linien sind Vektor (scharf); nur das weiche
+Farbleuchten bei D ist ein Bild (600 dpi).
+
 Neu erzeugen: cd quelldateien && python entwurf.py ausgabe/ [A B C]
+              python entwurf2.py ausgabe/ [D E] --variant leistungen|kontakt
 (benötigt: reportlab, shapely, svg.path, numpy, pymupdf)
