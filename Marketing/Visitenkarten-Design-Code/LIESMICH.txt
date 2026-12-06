@@ -1,0 +1,57 @@
+Webhafen-Visitenkarte "Design & Code"
+====================================
+Stand: 06.12.2026
+
+Vorderseite: das Logo wie gerade im Design-Programm bearbeitet – Auswahlrahmen mit
+             Anfassern, Maße, goldene Zeichenstift-Kurve, Mauszeiger "Maik".
+             (Die Maße stimmen wirklich: 21 mm vom Rand, Rahmen 43 x 25 mm.)
+Rückseite:   Code-Editor "kontakt.html" mit den Kontaktdaten.
+             Variante "Kontakt" (mit Slogan) oder "Leistungen".
+
+SCHÄRFE
+Alle Dateien sind 100 % Vektorgrafik – kein einziges Bild, Schriften eingebettet.
+Es gibt keine feste Auflösung: gedruckt wird so scharf, wie Drucker bzw. Druckerei können.
+Die Vorschaubilder haben 1200 dpi (4017 x 2599 Pixel).
+
+DATEIEN
+Probedruck (1 Karte mittig auf A4, mit Schnittmarken und 50-mm-Kontrollmaß):
+- probedruck-1-karte-leistungen.pdf   Rückseite mit Leistungen
+- probedruck-1-karte.pdf              Rückseite nur Kontakt
+
+Zum Selbstdrucken (A4-Bogen mit 10 Karten, Seite 1 Vorderseiten, Seite 2 Rückseiten):
+- webhafen-visitenkarten-a4-bogen.pdf             10 x Kontakt
+- webhafen-visitenkarten-a4-bogen-leistungen.pdf  10 x Leistungen
+- webhafen-visitenkarten-a4-bogen-gemischt.pdf    5 x Kontakt (links) + 5 x Leistungen (rechts)
+
+Für die Druckerei (Saxoprint o. ä.):
+- webhafen-visitenkarte-design-code_druck.pdf              Kontakt
+- webhafen-visitenkarte-design-code-leistungen_druck.pdf   Leistungen
+    Seite 1 = Vorderseite, Seite 2 = Rückseite, 85 x 55 mm Endformat,
+    89 x 59 mm mit 2 mm Beschnitt, Endformat als TrimBox hinterlegt
+
+Vorschau: vorschau_vorne.png, vorschau_hinten_kontakt.png, vorschau_hinten_leistungen.png
+
+SELBST DRUCKEN (Probedruck und Bögen)
+1. PDF in Adobe Reader (oder anderem PDF-Programm) öffnen.
+2. Größe: „Tatsächliche Größe“ bzw. 100 % – NICHT „An Seite anpassen“.
+   Kontrolle beim Probedruck: Die Linie unten auf Seite 1 muss genau 50 mm lang sein.
+3. Druckqualität „Hoch“ / „Beste“, Papierart passend einstellen (z. B. „Karton“
+   oder „Mattes Fotopapier“) – wichtig für die dunkle Fläche.
+4. Beidseitig drucken, Wenden an der LANGEN Kante.
+5. Papier 250–300 g/m², matt (vorher prüfen, ob der Drucker das schafft).
+6. An den Schnittmarken schneiden (Schneidemaschine oder Cutter + Lineal).
+   Auf den Bögen liegen die Karten ohne Abstand aneinander.
+   Das Editor-Fenster auf der Rückseite hält 3 mm Abstand zum Rand –
+   ein leichter Versatz beim beidseitigen Druck fällt deshalb nicht auf.
+
+BESTELLEN BEI SAXOPRINT
+- Visitenkarten 85 x 55 mm, beidseitig farbig (4/4), 350 g Bilderdruck matt
+- Datei mit "_druck" im Namen hochladen (nicht Bogen oder Probedruck).
+  Eine Warnung zum Randanschnitt ist ein Fehlalarm (Beschnitt ist enthalten).
+- Die Farben sind RGB; die Druckerei rechnet sie in CMYK um. Leuchtendes Blau und
+  Gold werden dabei etwas weniger knallig als am Bildschirm – normal im Offsetdruck.
+
+ÄNDERN / NEU ERZEUGEN
+  Texte stehen oben in quelldateien/make_card_design_code.py.
+  cd quelldateien && python make_card_design_code.py ausgabe/
+  (benötigt: reportlab, shapely, svg.path, numpy; für Vorschaubilder pymupdf)
