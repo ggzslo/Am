@@ -58,7 +58,7 @@ SCHÄRFE
 NEU ERZEUGEN
   cd quelldateien
   python render_logo.py --fmt phone --nodrops --res 1735x3581 --samples 64 \
-         --bbox motiv.json --out motiv_roh.png        (Blender als Python-Modul „bpy“)
+         --bbox motiv_iphone17.json --out motiv_roh.png        (Blender als Python-Modul „bpy“)
   python to8bit.py motiv_roh.png motiv_iphone17.png     (16 -> 8 bit mit Dithering, benötigt opencv)
   python make_iphone_einleger.py ausgabe/
   (benötigt: reportlab, shapely, svg.path, numpy, pillow; für die Vorschau pymupdf)
