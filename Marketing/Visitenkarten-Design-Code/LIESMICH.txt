@@ -1,37 +1,39 @@
 Webhafen-Visitenkarte "Design & Code"
 ====================================
-Stand: 07.12.2026 (aufgeräumte Fassung)
+Stand: 07.12.2026 (mit 3D-Logo)
 
-Vorderseite: das Logo im Design-Programm ausgewählt – Rahmen mit vier Anfassern,
-             Maiks Mauszeiger am Anfasser, dunkle Arbeitsfläche mit feinem Punktraster.
-Rückseite:   Kontaktdaten als aufgeräumter Code (webhafen.js), alle Werte bündig
-             in einer Spalte, Name in Gold.
-             Variante "Kontakt" oder "Leistungen" (Website-Erstellung · SEO · Hosting).
+Vorderseite: unser 3D-Logo (Porzellan-Klammern + Glaswelle) im Design-Programm
+             ausgewählt – Rahmen mit vier Anfassern, Maiks Mauszeiger am Anfasser,
+             dunkle Arbeitsfläche mit feinem Punktraster.
+Rückseite:   Kontaktdaten und Leistungen als aufgeräumter Code (webhafen.js), alle
+             Werte bündig in einer Spalte, Name in Gold:
+               name:       "Maik Tusch"
+               leistungen: "Website-Erstellung · SEO · Hosting"
+               tel / mail / web / ort
+             (Die Zeile "rolle:" ist entfallen; die frühere Variante "Kontakt" ohne
+             Leistungen gibt es nicht mehr – es gibt nur noch diese eine Rückseite.)
 
 SCHÄRFE
-Alle Dateien sind 100 % Vektorgrafik – kein einziges Bild, Schriften eingebettet.
-Es gibt keine feste Auflösung: gedruckt wird so scharf, wie Drucker bzw. Druckerei können.
-Die Vorschaubilder haben 1200 dpi (4017 x 2599 Pixel).
+- Text, Rahmen, Anfasser, Mauszeiger, Punktraster und die ganze Rückseite sind
+  Vektorgrafik, Schriften eingebettet – gedruckt so scharf, wie Drucker/Druckerei können.
+- Das 3D-Logo ist das einzige Bild: 2175 x 1537 Pixel auf 40 mm Breite = ca. 1380 dpi
+  (Druckereien verlangen 300 dpi). Verlustfrei eingebettet (keine JPEG-Artefakte),
+  freigestellt mit Transparenz, ohne Tiefenunschärfe gerendert – Kanten gestochen scharf.
+  Die Wassertropfen der Makro-Aufnahme sind bewusst weggelassen, damit das Logo auf
+  Kartengröße klar und ruhig bleibt.
+- Vorschaubilder: 1200 dpi (4017 x 2599 Pixel).
 
 DATEIEN
-Probedruck (1 Karte mittig auf A4, mit Schnittmarken und 50-mm-Kontrollmaß):
-- probedruck-1-karte-leistungen.pdf   Rückseite mit Leistungen
-- probedruck-1-karte.pdf              Rückseite nur Kontakt
+- probedruck-1-karte.pdf
+    1 Karte mittig auf A4, mit Schnittmarken und 50-mm-Kontrollmaß
+- webhafen-visitenkarten-a4-bogen.pdf
+    A4-Bogen mit 10 Karten zum Selbstdrucken (Seite 1 Vorderseiten, Seite 2 Rückseiten)
+- webhafen-visitenkarte-design-code_druck.pdf
+    für die Druckerei (Saxoprint o. ä.): Seite 1 = Vorderseite, Seite 2 = Rückseite,
+    85 x 55 mm Endformat, 89 x 59 mm mit 2 mm Beschnitt, Endformat als TrimBox hinterlegt
+- vorschau_vorne.png, vorschau_hinten.png
 
-Zum Selbstdrucken (A4-Bogen mit 10 Karten, Seite 1 Vorderseiten, Seite 2 Rückseiten):
-- webhafen-visitenkarten-a4-bogen.pdf             10 x Kontakt
-- webhafen-visitenkarten-a4-bogen-leistungen.pdf  10 x Leistungen
-- webhafen-visitenkarten-a4-bogen-gemischt.pdf    5 x Kontakt (links) + 5 x Leistungen (rechts)
-
-Für die Druckerei (Saxoprint o. ä.):
-- webhafen-visitenkarte-design-code_druck.pdf              Kontakt
-- webhafen-visitenkarte-design-code-leistungen_druck.pdf   Leistungen
-    Seite 1 = Vorderseite, Seite 2 = Rückseite, 85 x 55 mm Endformat,
-    89 x 59 mm mit 2 mm Beschnitt, Endformat als TrimBox hinterlegt
-
-Vorschau: vorschau_vorne.png, vorschau_hinten_kontakt.png, vorschau_hinten_leistungen.png
-
-SELBST DRUCKEN (Probedruck und Bögen)
+SELBST DRUCKEN (Probedruck und Bogen)
 1. PDF in Adobe Reader (oder anderem PDF-Programm) öffnen.
 2. Größe: „Tatsächliche Größe“ bzw. 100 % – NICHT „An Seite anpassen“.
    Kontrolle beim Probedruck: Die Linie unten auf Seite 1 muss genau 50 mm lang sein.
@@ -40,7 +42,7 @@ SELBST DRUCKEN (Probedruck und Bögen)
 4. Beidseitig drucken, Wenden an der LANGEN Kante.
 5. Papier 250–300 g/m², matt (vorher prüfen, ob der Drucker das schafft).
 6. An den Schnittmarken schneiden (Schneidemaschine oder Cutter + Lineal).
-   Auf den Bögen liegen die Karten ohne Abstand aneinander.
+   Auf dem Bogen liegen die Karten ohne Abstand aneinander.
    Beide Seiten sind randlos dunkel; ein leichter Versatz beim beidseitigen
    Druck fällt deshalb nicht auf.
 
@@ -54,4 +56,12 @@ BESTELLEN BEI SAXOPRINT
 ÄNDERN / NEU ERZEUGEN
   Texte stehen oben in quelldateien/make_card_design_code.py.
   cd quelldateien && python make_card_design_code.py ausgabe/
-  (benötigt: reportlab, shapely, svg.path, numpy; für Vorschaubilder pymupdf)
+  (benötigt: reportlab, shapely, svg.path, numpy, pillow; für Vorschaubilder pymupdf)
+
+  Das 3D-Logo (quelldateien/logo3d.png) neu rendern – nur nötig, wenn sich das Logo ändert
+  (benötigt Blender als Python-Modul "bpy", Laufzeit ca. 6 Minuten auf 4 Kernen):
+  python render_logo.py --fmt card --transparent --nodof --nodrops --res 4374x2901 \
+         --border 0.22,0.78,0.20,0.80 --samples 160 --out logo3d_roh.png
+  python prep_logo3d.py logo3d_roh.png logo3d.png
+  (render_logo.py ist die Makro-Logo-Szene aus Marketing/Logo-Makro, ergänzt um
+   --transparent, --nodof und --nodrops.)

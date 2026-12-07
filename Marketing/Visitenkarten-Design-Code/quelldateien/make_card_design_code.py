@@ -1,30 +1,32 @@
 """Webhafen-Visitenkarte "Design & Code" – Druckdaten.
 
-Vorderseite: das Logo im Design-Programm ausgewählt (Rahmen mit Anfassern), Maiks
-             Mauszeiger am Anfasser – auf dunkler Arbeitsfläche mit Punktraster.
-Rückseite:   Kontaktdaten als aufgeräumter Code (Werte bündig in einer Spalte).
-             Variante "kontakt" oder "leistungen".
-Alles Vektor (keine Bilder): Schrift und Linien so scharf, wie der Drucker kann.
+Vorderseite: das 3D-Logo (Porzellan + Glaswelle, freigestellt gerendert, ohne Unschärfe)
+             im Design-Programm ausgewählt: Rahmen mit Anfassern, Maiks Mauszeiger am
+             Anfasser – auf dunkler Arbeitsfläche mit Punktraster.
+Rückseite:   Kontaktdaten und Leistungen als aufgeräumter Code (Werte bündig in einer Spalte).
+Text, Rahmen, Raster und Code sind Vektor; das 3D-Logo ist ein Bild mit ca. 1380 dpi.
 
-Aufruf: python make_card_design_code.py ausgabe-ordner
-Erzeugt: Druck-PDFs (Druckerei), A4-Bögen (10 Stück, auch 5 + 5 gemischt),
-         Probedruck (1 Karte auf A4), Vorschaubilder.
+Aufruf: python make_card_design_code.py ausgabe-ordner [logo3d.png]
+Erzeugt: Druck-PDF (Druckerei), A4-Bogen (10 Stück), Probedruck (1 Karte auf A4), Vorschaubilder.
 """
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cardlib import *          # noqa
 from reportlab.lib.colors import Color
+from reportlab import rl_config
+rl_config.useA85 = 0          # Bilddaten binär (Flate) statt ASCII85 -> kleinere Dateien
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
+HERE = os.path.dirname(os.path.abspath(__file__))
+LOGO3D = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'logo3d.png')   # freigestellt, RGBA
 
 # ------------------------------------------------------------------ Daten (Webhafen-Wissen)
 NAME = 'Maik Tusch'
 TELEFON, MAIL, WEB = '0160 43 23 105', 'info@web-hafen.de', 'web-hafen.de'
 ORT = 'Waldstraße 38, 49733 Haren (Ems)'
-SLOGAN = 'Websites, die Kunden begeistern.'
-LEISTUNGEN_Z = ['Website-Erstellung · Website-Relaunch ·', 'SEO & Google-Profil · Hosting & Betreuung']
+LEISTUNGEN = 'Website-Erstellung · SEO · Hosting'
 
 # ------------------------------------------------------------------ Farben
 CANVAS = HexColor('#0C1424')      # Arbeitsfläche
@@ -126,24 +128,23 @@ def cursor(c, x, y, color, name):
 
 # ------------------------------------------------------------------ Vorderseite
 def front(c, clip):
-    """Arbeitsfläche mit Punktraster, Logo ausgewählt, Maiks Mauszeiger am Anfasser – sonst nichts."""
+    """Arbeitsfläche mit Punktraster, 3D-Logo ausgewählt, Maiks Mauszeiger am Anfasser."""
     canvas_bg(c, clip)
-    br, wave, letters = logo_parts_stacked(CW / 2, 26.0, 40.0)
-    for g in br + [letters]:
-        draw_geom(c, g, white)
-    wb = wave.bounds
-    fill_gradient(c, wave, wb[0], wb[3], wb[2], wb[1], [CYAN, ELEKTRO])
-    ab = unary_union(br + [wave, letters]).bounds
-    pad = 2.2 * mm
-    x0, y0, x1, y1 = ab[0] - pad, ab[1] - pad, ab[2] + pad, ab[3] + pad
+    from PIL import Image as _I
+    w_px, h_px = _I.open(LOGO3D).size
+    lw = 40.0                                   # Breite des 3D-Logos auf der Karte (mm)
+    lh = lw * h_px / w_px
+    lx, ly = (CW - lw) / 2, 25.6 - lh / 2       # oben links (Karten-mm)
+    c.drawImage(LOGO3D, *T(lx, ly + lh), lw * mm, lh * mm, mask='auto')
+    pad = 2.2
+    X0, X1, Y0, Y1 = lx - pad, lx + lw + pad, ly - pad, ly + lh + pad
     c.setStrokeColor(SEL); c.setLineWidth(0.5)
-    c.rect(x0, y0, x1 - x0, y1 - y0, stroke=1, fill=0)
-    X0, X1 = (x0 - ORIGIN[0]) / mm, (x1 - ORIGIN[0]) / mm
-    Y0, Y1 = CH - (y1 - ORIGIN[1]) / mm, CH - (y0 - ORIGIN[1]) / mm
+    c.rect(*T(X0, Y1), (X1 - X0) * mm, (Y1 - Y0) * mm, stroke=1, fill=0)
     for hx in (X0, X1):
         for hy in (Y0, Y1):
             handle(c, hx, hy, 1.4)
     cursor(c, X1 + 0.5, Y1 + 0.5, GOLD, 'Maik')
+    assert Y1 + 0.5 + 4.8 + 3.3 <= CH - 3.0 and X1 + 0.5 + 3.2 + 9 <= CW - 3.0, 'Mauszeiger zu nah am Rand'
 
 
 # ------------------------------------------------------------------ Rückseite
@@ -157,48 +158,36 @@ def code_line(c, x, y, parts, size):
     return x
 
 
-def make_back(variant):
-    felder = [('name', NAME), ('rolle', 'Webdesign & Entwicklung'), ('tel', TELEFON),
+def back(c, clip):
+    felder = [('name', NAME), ('leistungen', LEISTUNGEN), ('tel', TELEFON),
               ('mail', MAIL), ('web', WEB), ('ort', ORT)]
-    if variant == 'leistungen':
-        felder.append(('leistungen', 'Website-Erstellung · SEO · Hosting'))
-        size, lh = 6.3, 4.0
-    else:
-        size, lh = 7.0, 4.4
+    size, lh = 6.3, 4.4
     breite = max(len(k) for k, _ in felder) + 1          # Werte bündig in einer Spalte
-
-    def back(c, clip):
-        full_bleed(c, clip, EDITOR)
-        L = 6.0
-        # Titelzeile: drei Punkte + Dateiname, darunter feine Linie über die ganze Breite
-        for i in range(3):
-            c.setFillColor(HexColor('#2B3A55'))
-            c.circle(*T(L + 0.75 + i * 2.6, 6.6), 0.75 * mm, stroke=0, fill=1)
-        text(c, L + 9.0, 7.6, 'webhafen.js', 'Geist', 5.6, MUTE)
-        clip_card(c, clip)
-        c.setStrokeColor(HexColor('#1B2840')); c.setLineWidth(0.4)
-        c.line(*T(-BLEED, 10.8), *T(CW + BLEED, 10.8))
-        c.restoreState()
-        # Code
-        zeilen = [[('const ', KEY), ('webhafen', STR), (' = {', PUNKT)]]
-        for k, v in felder:
-            zeilen.append([('  ' + k, KEY), (':' + ' ' * (breite - len(k)), PUNKT), ('"', PUNKT),
-                           (v, GOLD if k == 'name' else STR), ('",', PUNKT)])
-        zeilen.append([('};', PUNKT)])
-        y = 17.0
-        for i, parts in enumerate(zeilen):
-            text(c, L, y, f'{i + 1:>2}', 'Geist', size, NUM)
-            xe = code_line(c, L + 5.2, y, parts, size)
-            assert xe <= CW - 4.5, f'Code-Zeile zu lang: {xe:.1f} mm'
-            last = (xe, y)
-            y += lh
-        assert last[1] <= CH - 5.0, f'Code zu hoch: {last[1]:.1f} mm'
-        ch = cap_mm('Geist', size)
-        rect(c, last[0] + 0.6, last[1] - ch - 0.3, 1.3, ch + 0.9, GOLD)   # Text-Cursor
-    return back
-
-
-BACKS = {'kontakt': make_back('kontakt'), 'leistungen': make_back('leistungen')}
+    full_bleed(c, clip, EDITOR)
+    L = 6.0
+    for i in range(3):
+        c.setFillColor(HexColor('#2B3A55'))
+        c.circle(*T(L + 0.75 + i * 2.6, 6.6), 0.75 * mm, stroke=0, fill=1)
+    text(c, L + 9.0, 7.6, 'webhafen.js', 'Geist', 5.6, MUTE)
+    clip_card(c, clip)
+    c.setStrokeColor(HexColor('#1B2840')); c.setLineWidth(0.4)
+    c.line(*T(-BLEED, 10.8), *T(CW + BLEED, 10.8))
+    c.restoreState()
+    zeilen = [[('const ', KEY), ('webhafen', STR), (' = {', PUNKT)]]
+    for k, v in felder:
+        zeilen.append([('  ' + k, KEY), (':' + ' ' * (breite - len(k)), PUNKT), ('"', PUNKT),
+                       (v, GOLD if k == 'name' else STR), ('",', PUNKT)])
+    zeilen.append([('};', PUNKT)])
+    y = 17.4
+    for i, parts in enumerate(zeilen):
+        text(c, L, y, f'{i + 1:>2}', 'Geist', size, NUM)
+        xe = code_line(c, L + 5.2, y, parts, size)
+        assert xe <= CW - 4.5, f'Code-Zeile zu lang: {xe:.1f} mm'
+        last = (xe, y)
+        y += lh
+    assert last[1] <= CH - 5.0, f'Code zu hoch: {last[1]:.1f} mm'
+    ch = cap_mm('Geist', size)
+    rect(c, last[0] + 0.6, last[1] - ch - 0.3, 1.3, ch + 0.9, GOLD)   # Text-Cursor
 
 
 # ------------------------------------------------------------------ Probedruck: 1 Karte mittig auf A4
@@ -238,24 +227,15 @@ def probe_pdf(path, back, title):
 
 
 # ------------------------------------------------------------------ Ausgabe
-for v, back in BACKS.items():
-    suf = '' if v == 'kontakt' else '-leistungen'
-    card_pdf(os.path.join(OUT, f'webhafen-visitenkarte-design-code{suf}_druck.pdf'), front, back,
-             f'Webhafen Visitenkarte Design & Code ({v})')
-    sheet_pdf(os.path.join(OUT, f'webhafen-visitenkarten-a4-bogen{suf}.pdf'), [front, front], [back, back],
-              f'Webhafen Visitenkarten Design & Code – A4-Bogen 10 Stück ({v})', front_bg=CANVAS, back_bg=EDITOR)
-    probe_pdf(os.path.join(OUT, f'probedruck-1-karte{suf}.pdf'), back, f'Webhafen Probedruck ({v})')
-    print('ok', v)
-sheet_pdf(os.path.join(OUT, 'webhafen-visitenkarten-a4-bogen-gemischt.pdf'), [front, front],
-          [BACKS['kontakt'], BACKS['leistungen']],
-          'Webhafen Visitenkarten Design & Code – A4-Bogen gemischt (5 x Kontakt, 5 x Leistungen)',
-          front_bg=CANVAS, back_bg=EDITOR)
-print('ok gemischt')
+card_pdf(os.path.join(OUT, 'webhafen-visitenkarte-design-code_druck.pdf'), front, back,
+         'Webhafen Visitenkarte Design & Code')
+sheet_pdf(os.path.join(OUT, 'webhafen-visitenkarten-a4-bogen.pdf'), [front, front], [back, back],
+          'Webhafen Visitenkarten Design & Code – A4-Bogen 10 Stück', front_bg=CANVAS, back_bg=EDITOR)
+probe_pdf(os.path.join(OUT, 'probedruck-1-karte.pdf'), back, 'Webhafen Probedruck Visitenkarte')
+print('ok pdf')
 try:
-    preview(os.path.join(OUT, 'webhafen-visitenkarte-design-code_druck.pdf'), 0, os.path.join(OUT, 'vorschau_vorne.png'))
-    preview(os.path.join(OUT, 'webhafen-visitenkarte-design-code_druck.pdf'), 1, os.path.join(OUT, 'vorschau_hinten_kontakt.png'))
-    preview(os.path.join(OUT, 'webhafen-visitenkarte-design-code-leistungen_druck.pdf'), 1,
-            os.path.join(OUT, 'vorschau_hinten_leistungen.png'))
+    preview(os.path.join(OUT, 'webhafen-visitenkarte-design-code_druck.pdf'), 0, os.path.join(OUT, 'vorschau_vorne.png'), dpi=1200)
+    preview(os.path.join(OUT, 'webhafen-visitenkarte-design-code_druck.pdf'), 1, os.path.join(OUT, 'vorschau_hinten.png'), dpi=1200)
     print('ok vorschau')
 except ImportError:
     pass
