@@ -1,27 +1,25 @@
 Webhafen-Visitenkarte "Design & Code"
 ====================================
-Stand: 07.12.2026 (mit 3D-Logo)
+Stand: 07.12.2026 (Vorderseite: 3D-Logo mit Wasser)
 
-Vorderseite: unser 3D-Logo (Porzellan-Klammern + Glaswelle) im Design-Programm
-             ausgewählt – Rahmen mit vier Anfassern, Maiks Mauszeiger am Anfasser,
-             dunkle Arbeitsfläche mit feinem Punktraster.
+Vorderseite: unser 3D-Logo (Porzellan-Klammern + Glaswelle) über nächtlichem Hafenwasser
+             mit Spiegelung und unscharfen Hafenlichtern, randlos – nur das Logo, ohne
+             Rahmen und Mauszeiger (gleiches Motiv wie der iPhone-17-Einleger).
 Rückseite:   Kontaktdaten und Leistungen als aufgeräumter Code (webhafen.js), alle
              Werte bündig in einer Spalte, Name in Gold:
                name:       "Maik Tusch"
                leistungen: "Website-Erstellung · SEO · Hosting"
                tel / mail / web / ort
-             (Die Zeile "rolle:" ist entfallen; die frühere Variante "Kontakt" ohne
-             Leistungen gibt es nicht mehr – es gibt nur noch diese eine Rückseite.)
 
 SCHÄRFE
-- Text, Rahmen, Anfasser, Mauszeiger, Punktraster und die ganze Rückseite sind
-  Vektorgrafik, Schriften eingebettet – gedruckt so scharf, wie Drucker/Druckerei können.
-- Das 3D-Logo ist das einzige Bild: 2175 x 1537 Pixel auf 40 mm Breite = ca. 1380 dpi
-  (Druckereien verlangen 300 dpi). Verlustfrei eingebettet (keine JPEG-Artefakte),
-  freigestellt mit Transparenz, ohne Tiefenunschärfe gerendert – Kanten gestochen scharf.
-  Die Wassertropfen der Makro-Aufnahme sind bewusst weggelassen, damit das Logo auf
-  Kartengröße klar und ruhig bleibt.
+- Vorderseite: 3D-Rendering mit 1200 dpi (4205 x 2787 Pixel für 89 x 59 mm inkl.
+  Beschnitt), verlustfrei eingebettet (keine JPEG-Artefakte). Das Logo steht in der
+  Schärfeebene, ohne Wassertropfen und ohne Weichzeichner/Körnung – die Kanten sind
+  gestochen scharf. Unscharf sind nur die Hafenlichter im Hintergrund (gewollt, wie
+  bei einem Foto). Druckereien verlangen 300 dpi.
+- Rückseite: komplett Vektorgrafik, Schriften eingebettet.
 - Vorschaubilder: 1200 dpi (4017 x 2599 Pixel).
+- Die PDFs sind wegen des verlustfreien Bildes je ca. 13 MB groß.
 
 DATEIEN
 - probedruck-1-karte.pdf
@@ -38,7 +36,7 @@ SELBST DRUCKEN (Probedruck und Bogen)
 2. Größe: „Tatsächliche Größe“ bzw. 100 % – NICHT „An Seite anpassen“.
    Kontrolle beim Probedruck: Die Linie unten auf Seite 1 muss genau 50 mm lang sein.
 3. Druckqualität „Hoch“ / „Beste“, Papierart passend einstellen (z. B. „Karton“
-   oder „Mattes Fotopapier“) – wichtig für die dunkle Fläche.
+   oder „Mattes Fotopapier“) – wichtig für die dunklen Flächen.
 4. Beidseitig drucken, Wenden an der LANGEN Kante.
 5. Papier 250–300 g/m², matt (vorher prüfen, ob der Drucker das schafft).
 6. An den Schnittmarken schneiden (Schneidemaschine oder Cutter + Lineal).
@@ -57,11 +55,14 @@ BESTELLEN BEI SAXOPRINT
   Texte stehen oben in quelldateien/make_card_design_code.py.
   cd quelldateien && python make_card_design_code.py ausgabe/
   (benötigt: reportlab, shapely, svg.path, numpy, pillow; für Vorschaubilder pymupdf)
+  Varianten: --mit-rahmen  zusätzlich Auswahlrahmen + Maiks Mauszeiger
+             --raster      frühere Fassung: freigestelltes Logo auf Punktraster (logo3d.png)
 
-  Das 3D-Logo (quelldateien/logo3d.png) neu rendern – nur nötig, wenn sich das Logo ändert
-  (benötigt Blender als Python-Modul "bpy", Laufzeit ca. 6 Minuten auf 4 Kernen):
-  python render_logo.py --fmt card --transparent --nodof --nodrops --res 4374x2901 \
-         --border 0.22,0.78,0.20,0.80 --samples 160 --out logo3d_roh.png
-  python prep_logo3d.py logo3d_roh.png logo3d.png
-  (render_logo.py ist die Makro-Logo-Szene aus Marketing/Logo-Makro, ergänzt um
-   --transparent, --nodof und --nodrops.)
+  Wasserbild neu rendern – nur nötig, wenn sich Logo oder Bildaufteilung ändern
+  (benötigt Blender als Python-Modul "bpy" und opencv; Laufzeit ca. 30–40 Minuten auf 4 Kernen):
+  python render_logo.py --fmt card --nodrops --fstop 16 --field 132 --shifty -0.0213 \
+         --res 4205x2787 --samples 96 --bbox vorderseite_wasser.json --out roh.png
+  python to8bit.py roh.png vorderseite_wasser.png
+  (--bbox schreibt die Lage des Logos im Bild; daraus setzt --mit-rahmen den Rahmen.
+   render_logo.py ist die Makro-Logo-Szene aus Marketing/Logo-Makro, ergänzt um
+   --transparent, --nodof, --nodrops, --field, --fstop, --shifty, --bbox und --fmt phone.)

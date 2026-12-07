@@ -1,12 +1,13 @@
 """Webhafen-Visitenkarte "Design & Code" – Druckdaten.
 
-Vorderseite: das 3D-Logo (Porzellan + Glaswelle, freigestellt gerendert, ohne Unschärfe)
-             im Design-Programm ausgewählt: Rahmen mit Anfassern, Maiks Mauszeiger am
-             Anfasser – auf dunkler Arbeitsfläche mit Punktraster.
+Vorderseite: unser 3D-Logo (Porzellan + Glaswelle) über nächtlichem Hafenwasser mit Spiegelung
+             und Hafenlichtern, randlos (Rendering 1200 dpi, vorderseite_wasser.png).
+             Optional: --mit-rahmen (Auswahlrahmen + Maiks Mauszeiger) oder --raster
+             (freigestelltes Logo auf Arbeitsfläche mit Punktraster, logo3d.png).
 Rückseite:   Kontaktdaten und Leistungen als aufgeräumter Code (Werte bündig in einer Spalte).
-Text, Rahmen, Raster und Code sind Vektor; das 3D-Logo ist ein Bild mit ca. 1380 dpi.
+Rückseite, Texte und Rahmen sind Vektor.
 
-Aufruf: python make_card_design_code.py ausgabe-ordner [logo3d.png]
+Aufruf: python make_card_design_code.py ausgabe-ordner [--wasser bild.png] [--mit-rahmen] [--raster]
 Erzeugt: Druck-PDF (Druckerei), A4-Bogen (10 Stück), Probedruck (1 Karte auf A4), Vorschaubilder.
 """
 import os, sys
@@ -17,10 +18,18 @@ from reportlab.lib.colors import Color
 from reportlab import rl_config
 rl_config.useA85 = 0          # Bilddaten binär (Flate) statt ASCII85 -> kleinere Dateien
 
-OUT = sys.argv[1]
-os.makedirs(OUT, exist_ok=True)
+import argparse, json
 HERE = os.path.dirname(os.path.abspath(__file__))
-LOGO3D = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'logo3d.png')   # freigestellt, RGBA
+ap = argparse.ArgumentParser()
+ap.add_argument('out')
+ap.add_argument('--wasser', default=os.path.join(HERE, 'vorderseite_wasser.png'))  # Hafenwasser-Szene, 89 x 59 mm (+ .json mit Logo-Umriss)
+ap.add_argument('--raster', action='store_true')    # statt Wasser: Arbeitsfläche mit Punktraster + freigestelltes Logo
+ap.add_argument('--mit-rahmen', dest='mit_rahmen', action='store_true')     # Wasser-Vorderseite zusätzlich mit Auswahlrahmen + Mauszeiger
+ap.add_argument('--logo3d', default=os.path.join(HERE, 'logo3d.png'))             # freigestellt, RGBA (nur mit --raster)
+A = ap.parse_args()
+OUT = A.out
+os.makedirs(OUT, exist_ok=True)
+LOGO3D, WASSER = A.logo3d, A.wasser
 
 # ------------------------------------------------------------------ Daten (Webhafen-Wissen)
 NAME = 'Maik Tusch'
@@ -32,6 +41,7 @@ LEISTUNGEN = 'Website-Erstellung · SEO · Hosting'
 CANVAS = HexColor('#0C1424')      # Arbeitsfläche
 DOT = HexColor('#22314B')         # Punktraster
 SEL = HexColor('#4C8DFF')         # Auswahl
+SEL_W = HexColor('#8CB8FF')       # Auswahl auf dem Wasserbild (heller, damit sie sich vom Blau abhebt)
 PINK = HexColor('#FF5C8A')        # Maß-Linie
 CYAN, ELEKTRO = HexColor('#39C6FF'), HexColor('#2F6BFF')
 EDITOR = HexColor('#0A101C')
@@ -109,9 +119,9 @@ def label_pill(c, x, y, s, font, size, fill, ink, center=False, pad=1.2, h=3.0):
     return w
 
 
-def handle(c, x, y, s=1.2):
+def handle(c, x, y, s=1.2, col=None):
     px, py = T(x - s / 2, y + s / 2)
-    c.setFillColor(white); c.setStrokeColor(SEL); c.setLineWidth(0.45)
+    c.setFillColor(white); c.setStrokeColor(col or SEL); c.setLineWidth(0.45)
     c.rect(px, py, s * mm, s * mm, stroke=1, fill=1)
 
 
@@ -137,14 +147,38 @@ def front(c, clip):
     lx, ly = (CW - lw) / 2, 25.6 - lh / 2       # oben links (Karten-mm)
     c.drawImage(LOGO3D, *T(lx, ly + lh), lw * mm, lh * mm, mask='auto')
     pad = 2.2
-    X0, X1, Y0, Y1 = lx - pad, lx + lw + pad, ly - pad, ly + lh + pad
-    c.setStrokeColor(SEL); c.setLineWidth(0.5)
+    selection(c, lx - pad, ly - pad, lx + lw + pad, ly + lh + pad)
+
+
+def selection(c, X0, Y0, X1, Y1, sel=None, lw=0.5):
+    """Auswahlrahmen mit vier Anfassern und Maiks Mauszeiger unten rechts."""
+    sel = sel or SEL
+    c.setStrokeColor(sel); c.setLineWidth(lw)
     c.rect(*T(X0, Y1), (X1 - X0) * mm, (Y1 - Y0) * mm, stroke=1, fill=0)
     for hx in (X0, X1):
         for hy in (Y0, Y1):
-            handle(c, hx, hy, 1.4)
+            handle(c, hx, hy, 1.4, sel)
     cursor(c, X1 + 0.5, Y1 + 0.5, GOLD, 'Maik')
     assert Y1 + 0.5 + 4.8 + 3.3 <= CH - 3.0 and X1 + 0.5 + 3.2 + 9 <= CW - 3.0, 'Mauszeiger zu nah am Rand'
+    assert X0 - 0.7 >= 3.0 and Y0 - 0.7 >= 3.0, 'Rahmen zu nah am Rand'
+
+
+def front_wasser(c, clip):
+    """3D-Logo über nächtlichem Hafenwasser (randlos); mit --mit-rahmen zusätzlich ausgewählt wie im Design-Programm."""
+    bb = json.load(open(os.path.splitext(WASSER)[0] + '.json'))
+    clip_card(c, clip)
+    c.drawImage(WASSER, *T(-BLEED, CH + BLEED), (CW + 2 * BLEED) * mm, (CH + 2 * BLEED) * mm)
+    c.restoreState()
+    FW, FH = CW + 2 * BLEED, CH + 2 * BLEED           # Bild = Karte inkl. Beschnitt
+    lx0, lx1 = bb['x0'] * FW - BLEED, bb['x1'] * FW - BLEED
+    ly0, ly1 = bb['y0'] * FH - BLEED, bb['y1'] * FH - BLEED
+    if not A.mit_rahmen:
+        return
+    pad = 2.2
+    selection(c, lx0 - pad, ly0 - pad, lx1 + pad, ly1 + pad, sel=SEL_W, lw=0.55)
+
+
+FRONT = front if A.raster else front_wasser
 
 
 # ------------------------------------------------------------------ Rückseite
@@ -195,7 +229,7 @@ def probe_pdf(path, back, title):
     PW, PH = A4
     ox, oy = (PW / mm - CW) / 2, (PH / mm - CH) / 2
     c = new_canvas(path, A4, title)
-    for n, fn in enumerate((front, back)):
+    for n, fn in enumerate((FRONT, back)):
         ORIGIN[:] = [ox * mm, oy * mm]
         fn(c, (BLEED,) * 4)
         # Schnittmarken
@@ -227,10 +261,11 @@ def probe_pdf(path, back, title):
 
 
 # ------------------------------------------------------------------ Ausgabe
-card_pdf(os.path.join(OUT, 'webhafen-visitenkarte-design-code_druck.pdf'), front, back,
+card_pdf(os.path.join(OUT, 'webhafen-visitenkarte-design-code_druck.pdf'), FRONT, back,
          'Webhafen Visitenkarte Design & Code')
-sheet_pdf(os.path.join(OUT, 'webhafen-visitenkarten-a4-bogen.pdf'), [front, front], [back, back],
-          'Webhafen Visitenkarten Design & Code – A4-Bogen 10 Stück', front_bg=CANVAS, back_bg=EDITOR)
+sheet_pdf(os.path.join(OUT, 'webhafen-visitenkarten-a4-bogen.pdf'), [FRONT, FRONT], [back, back],
+          'Webhafen Visitenkarten Design & Code – A4-Bogen 10 Stück',
+          front_bg=(HexColor('#081428') if FRONT is front_wasser else CANVAS), back_bg=EDITOR)
 probe_pdf(os.path.join(OUT, 'probedruck-1-karte.pdf'), back, 'Webhafen Probedruck Visitenkarte')
 print('ok pdf')
 try:

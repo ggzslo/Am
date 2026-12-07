@@ -21,11 +21,15 @@ ap.add_argument('--threads', type=int, default=0)
 ap.add_argument('--seed', type=int, default=7)
 ap.add_argument('--blend', default='')
 ap.add_argument('--border', default='')
-ap.add_argument('--fmt', default='square')  # square | wide (Querformat) | card (Visitenkarte 89x59 mm)
+ap.add_argument('--fmt', default='square')  # square | wide (Querformat) | card (Visitenkarte 89x59 mm) | phone (Hochformat)
 ap.add_argument('--nologo', action='store_true')  # leere Hafenszene (z. B. Kartenrueckseite)
 ap.add_argument('--transparent', action='store_true')  # nur das Logo, Hintergrund transparent (freigestellt)
 ap.add_argument('--nodof', action='store_true')        # keine Tiefenunschaerfe -> alles gestochen scharf
 ap.add_argument('--nodrops', action='store_true')      # ohne Wassertropfen
+ap.add_argument('--field', type=float, default=0)    # Bildbreite in der Schaerfeebene (mm) ueberschreiben -> Logogroesse
+ap.add_argument('--fstop', type=float, default=0)    # Blende ueberschreiben (groesser = Logo sicher scharf)
+ap.add_argument('--shifty', type=float, default=0)   # Objektiv-Shift vertikal (Anteil der Bildbreite), verschiebt Logo ohne Perspektivwechsel
+ap.add_argument('--bbox', default='')                # JSON: Umriss des Logos im Bild (0..1, von oben links)
 args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
 RX, RY = map(int, args.res.split('x'))
 rng = random.Random(args.seed)
@@ -430,12 +434,20 @@ if args.fmt == 'wide':
     HORIZON, FIELD_W, FSTOP, GLOW_ELEV = 0.20, 164.0, 10.0, 0.036   # Logo ~45 % der Bildhoehe
 elif args.fmt == 'card':
     HORIZON, FIELD_W, FSTOP, GLOW_ELEV = 0.19, 120.0, 10.0, 0.036   # Wortmarke ~50 % der Kartenbreite
+elif args.fmt == 'phone':
+    HORIZON, FIELD_W, FSTOP, GLOW_ELEV = 0.41, 141.0, 16.0, 0.036   # Hochformat (Handy-Rueckseite): Logo ~31 mm, passt in den MagSafe-Ring
 else:
     HORIZON, FIELD_W, GLOW_ELEV = 240 / 1080, 1080 * P, 0.035
+if args.field:
+    FIELD_W = args.field
+if args.fstop:
+    FSTOP = args.fstop
 CORE = 11.0
 SPARK = 2.2e4
 DROP_SHADOW_PASS = 0.72
 BEV_WM, BEV_BF, BEV_WF, TILT, YAW = 0.36, 0.24, 0.22, 0.5, -7.0
+if args.fmt == 'phone':
+    TILT = 1.0                 # Logo genau senkrecht zur Blickachse -> von oben bis unten in der Schaerfeebene
 GLASS_EMIT, GLASS_GLOW = '#2F66FF', 0.25
 M_WHITE, M_GLASS, M_WATER, M_SEA = porcelain_mat(), glass_mat(), water_mat(), sea_mat()
 M_CORE = emit_mat('Leuchtkern', srgb('#7FA8FF'), CORE)
@@ -713,6 +725,7 @@ cam_d.dof.focus_object = focus
 cam_d.dof.aperture_fstop = FSTOP * scene.unit_settings.scale_length
 if args.nodof:
     cam_d.dof.use_dof = False
+cam_d.shift_y = args.shifty
 print('Kamera', tuple(round(v, 1) for v in cam.location), 'Abstand', round(DIST, 1))
 
 if args.nologo:
@@ -761,6 +774,20 @@ except Exception as ex:
     print('look:', ex)
 scene.view_settings.exposure = 0.0
 
+if args.bbox:
+    from bpy_extras.object_utils import world_to_camera_view
+    dg = bpy.context.evaluated_depsgraph_get()
+    xs, ys = [], []
+    for ob in [wm, wf] + bfs:
+        ev = ob.evaluated_get(dg)
+        me = ev.to_mesh()
+        for v in me.vertices:
+            p = world_to_camera_view(scene, cam, ev.matrix_world @ v.co)
+            xs.append(p.x); ys.append(1 - p.y)
+        ev.to_mesh_clear()
+    bb = dict(x0=min(xs), x1=max(xs), y0=min(ys), y1=max(ys), res=[RX, RY])
+    json.dump(bb, open(args.bbox, 'w'), indent=1)
+    print('Logo-Umriss', {k: (round(v, 4) if isinstance(v, float) else v) for k, v in bb.items()})
 if args.blend:
     bpy.ops.wm.save_as_mainfile(filepath=args.blend)
 bpy.ops.render.render(write_still=True)
