@@ -1,15 +1,20 @@
 Webhafen-Visitenkarte "Design & Code"
 ====================================
-Stand: 07.12.2026 (Vorderseite: 3D-Logo mit Wasser)
+Stand: 07.12.2026 (Vorderseite 3D-Logo mit Wasser, Rückseite Code-Editor mit Wasser)
 
 Vorderseite: unser 3D-Logo (Porzellan-Klammern + Glaswelle) über nächtlichem Hafenwasser
              mit Spiegelung und unscharfen Hafenlichtern, randlos – nur das Logo, ohne
              Rahmen und Mauszeiger (gleiches Motiv wie der iPhone-17-Einleger).
-Rückseite:   Kontaktdaten und Leistungen als aufgeräumter Code (webhafen.js), alle
-             Werte bündig in einer Spalte, Name in Gold:
-               name:       "Maik Tusch"
-               leistungen: "Website-Erstellung · SEO · Hosting"
-               tel / mail / web / ort
+Rückseite:   Code-Editor: Fensterleiste mit roten/gelben/grünen Punkten und Tab
+             "webhafen.js", darunter randlos dunkelblau; unten schimmert das Hafenwasser
+             mit Lichtspiegelungen (verbindet die Rückseite mit der Vorderseite).
+               1  // Websites, die Kunden begeistern.
+               2  const webhafen = {
+               3    name:       "Maik Tusch",          <- aktive Zeile, Name in Gold, Cursor
+               4    leistungen: "Website-Erstellung · SEO · Hosting",
+               5–8  tel / mail / web / ort
+               9  };
+             Alle Werte bündig in einer Spalte. Kein QR-Code.
 
 SCHÄRFE
 - Vorderseite: 3D-Rendering mit 1200 dpi (4205 x 2787 Pixel für 89 x 59 mm inkl.
@@ -17,9 +22,11 @@ SCHÄRFE
   Schärfeebene, ohne Wassertropfen und ohne Weichzeichner/Körnung – die Kanten sind
   gestochen scharf. Unscharf sind nur die Hafenlichter im Hintergrund (gewollt, wie
   bei einem Foto). Druckereien verlangen 300 dpi.
-- Rückseite: komplett Vektorgrafik, Schriften eingebettet.
+- Rückseite: Texte, Fensterleiste und Cursor sind Vektorgrafik, Schriften eingebettet.
+  Das Wasser unten ist ein Bild (Hafenszene ohne Logo, 600 dpi, aufgehellt); es ist von
+  Natur aus weich und liegt nur unter der letzten Zeile.
 - Vorschaubilder: 1200 dpi (4017 x 2599 Pixel).
-- Die PDFs sind wegen des verlustfreien Bildes je ca. 13 MB groß.
+- Die PDFs sind wegen der verlustfreien Bilder je ca. 14 MB groß.
 
 DATEIEN
 - probedruck-1-karte.pdf
@@ -52,7 +59,9 @@ BESTELLEN BEI SAXOPRINT
   Gold werden dabei etwas weniger knallig als am Bildschirm – normal im Offsetdruck.
 
 ÄNDERN / NEU ERZEUGEN
-  Texte stehen oben in quelldateien/make_card_design_code.py.
+  Texte stehen oben in quelldateien/make_card_design_code.py (Slogan in cardlib.py).
+  Farben der Rückseite: Tabelle R im Abschnitt "Rückseite" (Helligkeit des Wassers:
+  rueckseite_hintergrund(..., hell=1.30)).
   cd quelldateien && python make_card_design_code.py ausgabe/
   (benötigt: reportlab, shapely, svg.path, numpy, pillow; für Vorschaubilder pymupdf)
   Varianten: --mit-rahmen  zusätzlich Auswahlrahmen + Maiks Mauszeiger

@@ -4,8 +4,9 @@ Vorderseite: unser 3D-Logo (Porzellan + Glaswelle) über nächtlichem Hafenwasse
              und Hafenlichtern, randlos (Rendering 1200 dpi, vorderseite_wasser.png).
              Optional: --mit-rahmen (Auswahlrahmen + Maiks Mauszeiger) oder --raster
              (freigestelltes Logo auf Arbeitsfläche mit Punktraster, logo3d.png).
-Rückseite:   Kontaktdaten und Leistungen als aufgeräumter Code (Werte bündig in einer Spalte).
-Rückseite, Texte und Rahmen sind Vektor.
+Rückseite:   Code-Editor (webhafen.js) mit Slogan als Kommentar, Kontakt + Leistungen als JS-Objekt,
+             Namenszeile als aktive Zeile; unten Hafenwasser (hafen_ohne_logo.png).
+Texte, Fensterleiste und Rahmen sind Vektor.
 
 Aufruf: python make_card_design_code.py ausgabe-ordner [--wasser bild.png] [--mit-rahmen] [--raster]
 Erzeugt: Druck-PDF (Druckerei), A4-Bogen (10 Stück), Probedruck (1 Karte auf A4), Vorschaubilder.
@@ -24,6 +25,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('out')
 ap.add_argument('--wasser', default=os.path.join(HERE, 'vorderseite_wasser.png'))  # Hafenwasser-Szene, 89 x 59 mm (+ .json mit Logo-Umriss)
 ap.add_argument('--raster', action='store_true')    # statt Wasser: Arbeitsfläche mit Punktraster + freigestelltes Logo
+ap.add_argument('--hafen', default=os.path.join(HERE, 'hafen_ohne_logo.png'))     # Hafenszene ohne Logo (Rückseite unten)
 ap.add_argument('--mit-rahmen', dest='mit_rahmen', action='store_true')     # Wasser-Vorderseite zusätzlich mit Auswahlrahmen + Mauszeiger
 ap.add_argument('--logo3d', default=os.path.join(HERE, 'logo3d.png'))             # freigestellt, RGBA (nur mit --raster)
 A = ap.parse_args()
@@ -182,7 +184,15 @@ FRONT = front if A.raster else front_wasser
 
 
 # ------------------------------------------------------------------ Rückseite
-KEY, STR, PUNKT = HexColor('#8DB0E8'), HexColor('#F3F6FA'), HexColor('#55688A')
+# Code-Editor (webhafen.js), unten Hafenwasser mit Lichtspiegelungen wie auf der Vorderseite
+R = dict(bg=HexColor('#101A2D'), bar=HexColor('#0C1424'), tab=HexColor('#18253D'), line=HexColor('#22324F'),
+         tabtext=HexColor('#C9D4E5'), kw=HexColor('#C3A6FF'), var=HexColor('#FFFFFF'), key=HexColor('#9BBCF0'),
+         pun=HexColor('#7A8EB0'), brace=HexColor('#D6DFEC'), str=HexColor('#E9EEF6'), name=GOLD,
+         com=HexColor('#7F94B6'), num=HexColor('#4E6386'), num_akt=HexColor('#C2D0E4'),
+         akt=Color(1, 1, 1, alpha=0.065), cursor=GOLD)
+AMPEL = [HexColor('#FF5F57'), HexColor('#FEBC2E'), HexColor('#28C840')]
+SLOGAN_CODE = '// ' + SLOGAN                    # "Websites, die Kunden begeistern."
+BAR_H = 8.6                                     # Fensterleiste (mm)
 
 
 def code_line(c, x, y, parts, size):
@@ -192,36 +202,77 @@ def code_line(c, x, y, parts, size):
     return x
 
 
+def rueckseite_hintergrund(src, dst, hell=1.30, anteil=0.40):
+    """Editor-Hintergrund mit Hafenwasser im unteren Teil (aus der Hafenszene ohne Logo, 89 x 59 mm).
+    Wasser aufgehellt, weich in die Editorfläche überblendet."""
+    from PIL import Image as _I
+    im = _I.open(src).convert('RGB')
+    W, H = im.size
+    a = np.asarray(im).astype(np.float32) / 255.0
+    a = np.clip(a * hell, 0, 1) ** 0.92 * 255.0
+    bg = np.array([R['bg'].red, R['bg'].green, R['bg'].blue], np.float32) * 255
+    h = int(anteil * H)
+    out = np.tile(bg, (H, W, 1))
+    out[H - h:] = a[H - h:]
+    yy = np.arange(H)[:, None, None].astype(np.float32)
+    t = np.clip((yy - (H - h)) / (0.62 * h), 0, 1)
+    t = t * t * (3 - 2 * t)
+    out = bg * (1 - t) + out * t
+    _I.fromarray(np.clip(np.rint(out), 0, 255).astype(np.uint8)).save(dst)
+
+
 def back(c, clip):
+    """Code-Editor: Fensterleiste mit Ampel und Tab, Slogan als Kommentar, Kontakt als JS-Objekt,
+    Namenszeile als aktive Zeile mit Cursor; unten Hafenwasser."""
+    clip_card(c, clip)
+    c.drawImage(RUECK_BG, *T(-BLEED, CH + BLEED), (CW + 2 * BLEED) * mm, (CH + 2 * BLEED) * mm)
+    rect(c, -BLEED, -BLEED, CW + 2 * BLEED, BAR_H + BLEED, R['bar'])
+    c.restoreState()
+    # Fensterleiste
+    cy = BAR_H / 2
+    for i, col in enumerate(AMPEL):
+        c.setFillColor(col)
+        c.circle(*T(4.2 + i * 2.5, cy), 0.8 * mm, stroke=0, fill=1)       # >= 3 mm vom Schnittrand
+    tab_x = 14.0
+    tw = width_mm('webhafen.js', 'Geist', 5.4) + 7.0
+    rect(c, tab_x, 1.6, tw, BAR_H - 1.6, R['tab'], r=0.9)
+    rect(c, tab_x, BAR_H - 1.0, tw, 1.0, R['tab'])
+    c.setFillColor(GOLD); c.circle(*T(tab_x + 2.3, cy + 0.6), 0.55 * mm, stroke=0, fill=1)
+    text(c, tab_x + 4.0, cy + 1.45, 'webhafen.js', 'Geist', 5.4, R['tabtext'])
+    clip_card(c, clip)
+    c.setStrokeColor(R['line']); c.setLineWidth(0.35)
+    c.line(*T(-BLEED, BAR_H), *T(tab_x, BAR_H))
+    c.line(*T(tab_x + tw, BAR_H), *T(CW + BLEED, BAR_H))
+    c.restoreState()
+    # Code
     felder = [('name', NAME), ('leistungen', LEISTUNGEN), ('tel', TELEFON),
               ('mail', MAIL), ('web', WEB), ('ort', ORT)]
-    size, lh = 6.3, 4.4
     breite = max(len(k) for k, _ in felder) + 1          # Werte bündig in einer Spalte
-    full_bleed(c, clip, EDITOR)
-    L = 6.0
-    for i in range(3):
-        c.setFillColor(HexColor('#2B3A55'))
-        c.circle(*T(L + 0.75 + i * 2.6, 6.6), 0.75 * mm, stroke=0, fill=1)
-    text(c, L + 9.0, 7.6, 'webhafen.js', 'Geist', 5.6, MUTE)
-    clip_card(c, clip)
-    c.setStrokeColor(HexColor('#1B2840')); c.setLineWidth(0.4)
-    c.line(*T(-BLEED, 10.8), *T(CW + BLEED, 10.8))
-    c.restoreState()
-    zeilen = [[('const ', KEY), ('webhafen', STR), (' = {', PUNKT)]]
+    zeilen = [[(SLOGAN_CODE, R['com'])],
+              [('const ', R['kw']), ('webhafen', R['var']), (' = ', R['pun']), ('{', R['brace'])]]
     for k, v in felder:
-        zeilen.append([('  ' + k, KEY), (':' + ' ' * (breite - len(k)), PUNKT), ('"', PUNKT),
-                       (v, GOLD if k == 'name' else STR), ('",', PUNKT)])
-    zeilen.append([('};', PUNKT)])
-    y = 17.4
-    for i, parts in enumerate(zeilen):
-        text(c, L, y, f'{i + 1:>2}', 'Geist', size, NUM)
-        xe = code_line(c, L + 5.2, y, parts, size)
-        assert xe <= CW - 4.5, f'Code-Zeile zu lang: {xe:.1f} mm'
-        last = (xe, y)
-        y += lh
-    assert last[1] <= CH - 5.0, f'Code zu hoch: {last[1]:.1f} mm'
+        zeilen.append([('  ' + k, R['key']), (':' + ' ' * (breite - len(k)), R['pun']), ('"', R['pun']),
+                       (v, R['name'] if k == 'name' else R['str']), ('",', R['pun'])])
+    zeilen.append([('};', R['brace'])])
+    size, lh, L, y = 6.0, 3.85, 5.0, 13.9
+    AKT = 2                                              # Namenszeile = aktive Zeile
     ch = cap_mm('Geist', size)
-    rect(c, last[0] + 0.6, last[1] - ch - 0.3, 1.3, ch + 0.9, GOLD)   # Text-Cursor
+    clip_card(c, clip)
+    for i, parts in enumerate(zeilen):
+        if i == AKT:
+            c.setFillColor(R['akt'])
+            px, py = T(-BLEED, y + (lh - ch) / 2)
+            c.rect(px, py, (CW + 2 * BLEED) * mm, lh * mm, stroke=0, fill=1)
+        text(c, L, y, f'{i + 1:>2}', 'Geist', size, R['num_akt'] if i == AKT else R['num'])
+        xe = code_line(c, L + 5.0, y, parts, size)
+        assert xe <= CW - 4.0, f'Code-Zeile {i + 1} zu lang: {xe:.1f} mm'
+        if i == AKT:
+            cur = (xe, y)
+        last = y
+        y += lh
+    c.restoreState()
+    assert last <= CH - 5.0, f'Code zu hoch: {last:.1f} mm'
+    rect(c, cur[0] + 0.5, cur[1] - ch - 0.3, 0.45, ch + 0.9, R['cursor'])   # Text-Cursor in der Namenszeile
 
 
 # ------------------------------------------------------------------ Probedruck: 1 Karte mittig auf A4
@@ -261,11 +312,13 @@ def probe_pdf(path, back, title):
 
 
 # ------------------------------------------------------------------ Ausgabe
+RUECK_BG = os.path.join(OUT, '_rueckseite_hintergrund.png')
+rueckseite_hintergrund(A.hafen, RUECK_BG)
 card_pdf(os.path.join(OUT, 'webhafen-visitenkarte-design-code_druck.pdf'), FRONT, back,
          'Webhafen Visitenkarte Design & Code')
 sheet_pdf(os.path.join(OUT, 'webhafen-visitenkarten-a4-bogen.pdf'), [FRONT, FRONT], [back, back],
           'Webhafen Visitenkarten Design & Code – A4-Bogen 10 Stück',
-          front_bg=(HexColor('#081428') if FRONT is front_wasser else CANVAS), back_bg=EDITOR)
+          front_bg=(HexColor('#081428') if FRONT is front_wasser else CANVAS), back_bg=R['bg'])
 probe_pdf(os.path.join(OUT, 'probedruck-1-karte.pdf'), back, 'Webhafen Probedruck Visitenkarte')
 print('ok pdf')
 try:
@@ -274,3 +327,4 @@ try:
     print('ok vorschau')
 except ImportError:
     pass
+os.remove(RUECK_BG)
