@@ -9,13 +9,15 @@ Rückseite:   Code-Editor (webhafen.js) mit Slogan als Kommentar, Kontakt + Leis
 Texte, Fensterleiste und Rahmen sind Vektor.
 
 Aufruf: python make_card_design_code.py ausgabe-ordner [--wasser bild.png] [--mit-rahmen] [--raster]
-Erzeugt: Druck-PDF (Druckerei), A4-Bogen (10 Stück), Probedruck (1 Karte auf A4), Vorschaubilder.
+Erzeugt: Druck-PDF (Druckerei), A4-Bogen (10 Stück), Probedruck (1 Karte auf A4), Vorschaubilder,
+         dazu (wenn lackform_logo.json vorhanden) Druck-PDF für Onlineprinters mit partiellem UV-Lack
+         auf dem Signet: Volltonfarbe "coating" (100 % Cyan), auf Überdrucken.
 """
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cardlib import *          # noqa
-from reportlab.lib.colors import Color
+from reportlab.lib.colors import Color, CMYKColorSep
 from reportlab import rl_config
 rl_config.useA85 = 0          # Bilddaten binär (Flate) statt ASCII85 -> kleinere Dateien
 
@@ -28,6 +30,7 @@ ap.add_argument('--raster', action='store_true')    # statt Wasser: Arbeitsfläc
 ap.add_argument('--hafen', default=os.path.join(HERE, 'hafen_ohne_logo.png'))     # Hafenszene ohne Logo (Rückseite unten)
 ap.add_argument('--mit-rahmen', dest='mit_rahmen', action='store_true')     # Wasser-Vorderseite zusätzlich mit Auswahlrahmen + Mauszeiger
 ap.add_argument('--logo3d', default=os.path.join(HERE, 'logo3d.png'))             # freigestellt, RGBA (nur mit --raster)
+ap.add_argument('--lackform', default=os.path.join(HERE, 'lackform_logo.json'))   # partieller UV-Lack (make_lackform.py)
 A = ap.parse_args()
 OUT = A.out
 os.makedirs(OUT, exist_ok=True)
@@ -182,6 +185,57 @@ def front_wasser(c, clip):
 
 FRONT = front if A.raster else front_wasser
 
+# ------------------------------------------------------------------ Partieller UV-Lack (Onlineprinters)
+# Vorgabe Onlineprinters: zusätzliches Farbfeld "coating", Farbtyp Vollton, Farbwert 100 % Cyan,
+# Lackelemente auf Überdrucken. Im PDF-Betrachter erscheint die Fläche daher cyan – gedruckt wird
+# sie als farbloser Glanzlack.
+COATING = CMYKColorSep(1, 0, 0, 0, spotName='coating', density=1)
+
+
+def lack_geom():
+    from shapely.geometry import shape
+    from shapely.ops import unary_union
+    d = json.load(open(A.lackform))
+    return unary_union([shape(dict(type='Polygon', coordinates=co)) for co in d['polygons']])
+
+
+def front_lack(c, clip):
+    """Vorderseite wie front_wasser, dazu die Lackform auf dem Signet (Klammern + Glaswelle)."""
+    front_wasser(c, clip)
+    from shapely import affinity
+    g = affinity.affine_transform(lack_geom(), [mm, 0, 0, mm, ORIGIN[0] - BLEED * mm, ORIGIN[1] - BLEED * mm])
+    c.saveState()
+    c.setFillOverprint(True)
+    c.setStrokeOverprint(True)
+    c.setOverprintMask(1)
+    c.setFillColor(COATING)
+    c.drawPath(geom_path(c, g), stroke=0, fill=1, fillMode=0)
+    c.restoreState()
+
+
+def vorschau_lack(png, scale=0.5):
+    """Zeigt, wo der Lack hinkommt: Vorderseite abgedunkelt, Lackfläche hell markiert (Endformat)."""
+    from PIL import Image, ImageDraw
+    im = Image.open(WASSER).convert('RGB')
+    W, H = im.size
+    k = W / (CW + 2 * BLEED)
+    dark = Image.blend(im, Image.new('RGB', im.size, (0, 0, 0)), 0.55)
+    mask = Image.new('L', im.size, 0)
+    d = ImageDraw.Draw(mask)
+    T_ = lambda co: [(x * k, H - y * k) for x, y in co]
+    g = lack_geom()
+    for pg in getattr(g, 'geoms', [g]):
+        d.polygon(T_(pg.exterior.coords), fill=255)
+        for h in pg.interiors:
+            d.polygon(T_(h.coords), fill=0)
+    hell = Image.blend(im, Image.new('RGB', im.size, (0, 200, 255)), 0.55)
+    out = Image.composite(hell, dark, mask)
+    edge = mask.filter(__import__('PIL.ImageFilter', fromlist=['x']).FIND_EDGES)
+    out.paste((0, 230, 255), mask=edge)
+    b = round(BLEED * k)
+    out = out.crop((b, b, W - b, H - b))
+    out.resize((round(out.width * scale), round(out.height * scale)), Image.LANCZOS).save(png)
+
 
 # ------------------------------------------------------------------ Rückseite
 # Code-Editor (webhafen.js), unten Hafenwasser mit Lichtspiegelungen wie auf der Vorderseite
@@ -320,6 +374,10 @@ sheet_pdf(os.path.join(OUT, 'webhafen-visitenkarten-a4-bogen.pdf'), [FRONT, FRON
           'Webhafen Visitenkarten Design & Code – A4-Bogen 10 Stück',
           front_bg=(HexColor('#081428') if FRONT is front_wasser else CANVAS), back_bg=R['bg'])
 probe_pdf(os.path.join(OUT, 'probedruck-1-karte.pdf'), back, 'Webhafen Probedruck Visitenkarte')
+LACK_PDF = os.path.join(OUT, 'webhafen-visitenkarte-design-code_onlineprinters-uv-lack.pdf')
+if os.path.exists(A.lackform) and FRONT is front_wasser:
+    card_pdf(LACK_PDF, front_lack, back, 'Webhafen Visitenkarte Design & Code – partieller UV-Lack (Onlineprinters)')
+    vorschau_lack(os.path.join(OUT, 'vorschau_uv-lack.png'))
 print('ok pdf')
 try:
     preview(os.path.join(OUT, 'webhafen-visitenkarte-design-code_druck.pdf'), 0, os.path.join(OUT, 'vorschau_vorne.png'), dpi=1200)

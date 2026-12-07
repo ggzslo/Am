@@ -30,6 +30,7 @@ ap.add_argument('--field', type=float, default=0)    # Bildbreite in der Schaerf
 ap.add_argument('--fstop', type=float, default=0)    # Blende ueberschreiben (groesser = Logo sicher scharf)
 ap.add_argument('--shifty', type=float, default=0)   # Objektiv-Shift vertikal (Anteil der Bildbreite), verschiebt Logo ohne Perspektivwechsel
 ap.add_argument('--bbox', default='')                # JSON: Umriss des Logos im Bild (0..1, von oben links)
+ap.add_argument('--mask', action='store_true')        # Schwarz-Weiss-Maske: nur die sichtbare Logo-Silhouette (fuer Lackform)
 args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
 RX, RY = map(int, args.res.split('x'))
 rng = random.Random(args.seed)
@@ -788,6 +789,28 @@ if args.bbox:
     bb = dict(x0=min(xs), x1=max(xs), y0=min(ys), y1=max(ys), res=[RX, RY])
     json.dump(bb, open(args.bbox, 'w'), indent=1)
     print('Logo-Umriss', {k: (round(v, 4) if isinstance(v, float) else v) for k, v in bb.items()})
+if args.mask:
+    # Maske fuer partiellen UV-Lack: Logo weiss, alles andere schwarz. Die Wasserflaeche bleibt als
+    # schwarze Flaeche im Bild, damit verdeckte Teile des Logos auch in der Maske fehlen.
+    m_w, m_b = emit_mat('MaskeWeiss', (1, 1, 1, 1), 1.0), emit_mat('MaskeSchwarz', (0, 0, 0, 1), 0.0)
+    for ob in scene.objects:
+        if ob in (wm, wf) or ob in bfs:
+            ob.data.materials.clear(); ob.data.materials.append(m_w)
+            ob.hide_render = False
+        elif ob is sea:
+            ob.data.materials.clear(); ob.data.materials.append(m_b)
+        else:
+            ob.hide_render = True          # Leuchtkern, Tropfen, Hafenlichter, Lampen
+    bg.inputs['Strength'].default_value = 0.0
+    cam_d.dof.use_dof = False              # Logo liegt in der Schaerfeebene; Maske = geometrische Kante
+    cy.use_denoising = False
+    cy.use_adaptive_sampling = False
+    cy.max_bounces = 0
+    scene.view_settings.view_transform = 'Standard'
+    scene.view_settings.look = 'None'
+    r.image_settings.color_mode = 'BW'
+    r.image_settings.color_depth = '8'
+    r.film_transparent = False
 if args.blend:
     bpy.ops.wm.save_as_mainfile(filepath=args.blend)
 bpy.ops.render.render(write_still=True)

@@ -1,6 +1,7 @@
 Webhafen-Visitenkarte "Design & Code"
 ====================================
-Stand: 07.12.2026 (Vorderseite 3D-Logo mit Wasser, Rückseite Code-Editor mit Wasser)
+Stand: 07.12.2026 (Vorderseite 3D-Logo mit Wasser, Rückseite Code-Editor mit Wasser;
+neu: Druckdatei für Onlineprinters mit partiellem UV-Lack auf dem Logo)
 
 Vorderseite: unser 3D-Logo (Porzellan-Klammern + Glaswelle) über nächtlichem Hafenwasser
              mit Spiegelung und unscharfen Hafenlichtern, randlos – nur das Logo, ohne
@@ -36,7 +37,11 @@ DATEIEN
 - webhafen-visitenkarte-design-code_druck.pdf
     für die Druckerei (Saxoprint o. ä.): Seite 1 = Vorderseite, Seite 2 = Rückseite,
     85 x 55 mm Endformat, 89 x 59 mm mit 2 mm Beschnitt, Endformat als TrimBox hinterlegt
+- webhafen-visitenkarte-design-code_onlineprinters-uv-lack.pdf
+    für Onlineprinters, "Visitenkarten mit partiellem UV-Lack": wie die _druck-Datei,
+    zusätzlich auf Seite 1 die Lackform (siehe unten). Seite 2 ohne Lack.
 - vorschau_vorne.png, vorschau_hinten.png
+- vorschau_uv-lack.png   zeigt, wo der Glanzlack hinkommt (hell markiert)
 
 SELBST DRUCKEN (Probedruck und Bogen)
 1. PDF in Adobe Reader (oder anderem PDF-Programm) öffnen.
@@ -52,11 +57,37 @@ SELBST DRUCKEN (Probedruck und Bogen)
    Druck fällt deshalb nicht auf.
 
 BESTELLEN BEI SAXOPRINT
-- Visitenkarten 85 x 55 mm, beidseitig farbig (4/4), 350 g Bilderdruck matt
+- Visitenkarten 85 x 55 mm, beidseitig farbig (4/4), 400 g Bilderdruck matt
+  (Saxoprint bietet 300 oder 400 g; 500 Stück 400 g: 17,87 €, Stand 07.12.2026)
 - Datei mit "_druck" im Namen hochladen (nicht Bogen oder Probedruck).
   Eine Warnung zum Randanschnitt ist ein Fehlalarm (Beschnitt ist enthalten).
 - Die Farben sind RGB; die Druckerei rechnet sie in CMYK um. Leuchtendes Blau und
   Gold werden dabei etwas weniger knallig als am Bildschirm – normal im Offsetdruck.
+
+BESTELLEN BEI ONLINEPRINTERS – MIT PARTIELLEM UV-LACK
+- Produkt: "Visitenkarten mit partiellem UV-Lack, 8,5 x 5,5 cm, beidseitig bedruckt"
+  Papier: 300 g/m² Bilderdruckpapier (oder 400 g/m²), Ausführung: matt gestrichen
+  (matt ist wichtig: dann glänzt nur das Logo und hebt sich vom matten Wasser ab).
+  500 Stück: 34,84 € netto = 41,46 € inkl. MwSt. und Versand (300 g, Stand 07.12.2026).
+  Newsletter-Anmeldung bei Onlineprinters bringt einmalig 15 % (6 Wochen gültig).
+- Datei mit "_onlineprinters-uv-lack" im Namen hochladen.
+- WICHTIG: Im PDF-Programm erscheinen Klammern und Welle cyanblau. Das ist KEIN Fehler,
+  sondern die Lackform nach Vorgabe von Onlineprinters: Volltonfarbe "coating",
+  100 % Cyan, auf Überdrucken. Gedruckt wird sie als farbloser Glanzlack über dem Motiv.
+  (Adobe Acrobat: Ausgabevorschau -> "coating" ausblenden zeigt die Karte ohne Lack.)
+- Wo glänzt es? Auf dem Signet: beide Klammern und die Glaswelle (vorschau_uv-lack.png).
+  Der Schriftzug "webhafen" bleibt matt: Seine Buchstaben stehen auf der Karte nur
+  0,4–0,6 mm auseinander und manche Striche sind dünner als 1,06 mm. Onlineprinters
+  verlangt für Lack mindestens 3 pt = 1,06 mm Linienstärke und Abstand.
+- Die Lackform ist aus demselben 3D-Rendering berechnet wie das Bild und liegt
+  deckungsgleich auf dem Logo. Nur wo die Klammerarme schmaler als 1,06 mm werden,
+  ist der Lack um höchstens 0,13 mm verbreitert (weniger als die übliche Passer-
+  Toleranz); die äußersten Spitzen der Welle bleiben ohne Lack. Abstand zum
+  Endformat mind. 11 mm (gefordert: 3 mm).
+- Geprüft mit Ghostscript-Farbauszügen: Cyan/Magenta/Yellow/Schwarz sind identisch
+  mit der normalen Druckdatei (der Lack spart nichts aus), "coating" nur auf Seite 1.
+- Lack nur auf der Vorderseite möglich (Vorgabe Onlineprinters) – passt, das Logo ist vorne.
+- Bilder sind RGB; Onlineprinters rechnet sie automatisch in CMYK um (wie bei Saxoprint).
 
 ÄNDERN / NEU ERZEUGEN
   Texte stehen oben in quelldateien/make_card_design_code.py (Slogan in cardlib.py).
@@ -64,6 +95,8 @@ BESTELLEN BEI SAXOPRINT
   rueckseite_hintergrund(..., hell=1.30)).
   cd quelldateien && python make_card_design_code.py ausgabe/
   (benötigt: reportlab, shapely, svg.path, numpy, pillow; für Vorschaubilder pymupdf)
+  Die Onlineprinters-Datei mit UV-Lack entsteht automatisch mit, solange
+  lackform_logo.json im Ordner liegt.
   Varianten: --mit-rahmen  zusätzlich Auswahlrahmen + Maiks Mauszeiger
              --raster      frühere Fassung: freigestelltes Logo auf Punktraster (logo3d.png)
 
@@ -74,4 +107,12 @@ BESTELLEN BEI SAXOPRINT
   python to8bit.py roh.png vorderseite_wasser.png
   (--bbox schreibt die Lage des Logos im Bild; daraus setzt --mit-rahmen den Rahmen.
    render_logo.py ist die Makro-Logo-Szene aus Marketing/Logo-Makro, ergänzt um
-   --transparent, --nodof, --nodrops, --field, --fstop, --shifty, --bbox und --fmt phone.)
+   --transparent, --nodof, --nodrops, --field, --fstop, --shifty, --bbox, --mask und --fmt phone.)
+
+  Lackform neu berechnen – nur nötig, wenn das Wasserbild neu gerendert wurde
+  (gleiche Kamera, ca. 20 Sekunden; benötigt bpy, opencv, shapely):
+  python render_logo.py --fmt card --nodrops --fstop 16 --field 132 --shifty -0.0213 \
+         --res 4205x2787 --samples 16 --mask --out maske_logo.png
+  python make_lackform.py maske_logo.png lackform_logo.json
+  (--mask rendert nur die sichtbare Logo-Silhouette schwarz/weiß; make_lackform.py
+   macht daraus Vektorpfade für Klammern + Welle und prüft die Onlineprinters-Vorgaben.)
