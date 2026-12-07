@@ -1,12 +1,12 @@
 Webhafen-Visitenkarte "Design & Code"
 ====================================
-Stand: 06.12.2026
+Stand: 07.12.2026 (aufgeräumte Fassung)
 
-Vorderseite: das Logo wie gerade im Design-Programm bearbeitet – Auswahlrahmen mit
-             Anfassern, Maße, goldene Zeichenstift-Kurve, Mauszeiger "Maik".
-             (Die Maße stimmen wirklich: 21 mm vom Rand, Rahmen 43 x 25 mm.)
-Rückseite:   Code-Editor "kontakt.html" mit den Kontaktdaten.
-             Variante "Kontakt" (mit Slogan) oder "Leistungen".
+Vorderseite: das Logo im Design-Programm ausgewählt – Rahmen mit vier Anfassern,
+             Maiks Mauszeiger am Anfasser, dunkle Arbeitsfläche mit feinem Punktraster.
+Rückseite:   Kontaktdaten als aufgeräumter Code (webhafen.js), alle Werte bündig
+             in einer Spalte, Name in Gold.
+             Variante "Kontakt" oder "Leistungen" (Website-Erstellung · SEO · Hosting).
 
 SCHÄRFE
 Alle Dateien sind 100 % Vektorgrafik – kein einziges Bild, Schriften eingebettet.
@@ -41,8 +41,8 @@ SELBST DRUCKEN (Probedruck und Bögen)
 5. Papier 250–300 g/m², matt (vorher prüfen, ob der Drucker das schafft).
 6. An den Schnittmarken schneiden (Schneidemaschine oder Cutter + Lineal).
    Auf den Bögen liegen die Karten ohne Abstand aneinander.
-   Das Editor-Fenster auf der Rückseite hält 3 mm Abstand zum Rand –
-   ein leichter Versatz beim beidseitigen Druck fällt deshalb nicht auf.
+   Beide Seiten sind randlos dunkel; ein leichter Versatz beim beidseitigen
+   Druck fällt deshalb nicht auf.
 
 BESTELLEN BEI SAXOPRINT
 - Visitenkarten 85 x 55 mm, beidseitig farbig (4/4), 350 g Bilderdruck matt
