@@ -1,0 +1,65 @@
+Webhafen – Einleger für iPhone 17 (durchsichtige Hülle)
+=======================================================
+Stand: 07.12.2026
+
+Motiv: unser 3D-Logo (Porzellan-Klammern + Glaswelle) über nächtlichem Hafenwasser mit
+Spiegelung und Hafenlichtern – ohne Rahmen, ohne Mauszeiger.
+Für eine MagSafe-Hülle gemacht: Das Logo sitzt genau in der Gerätemitte, also im
+MagSafe-Ring der Hülle – der Ring rahmt es wie ein Bullauge. Der Ausrichtungsstrich
+darunter liegt auf der Wasserspiegelung.
+
+DATEIEN
+- webhafen-iphone17-einleger_a4.pdf   A4 zum Ausdrucken, 2 Einleger (einer als Reserve)
+- vorschau.png                        ein Einleger, so wie er ausgeschnitten aussieht
+- vorschau_mit_magsafe-ring.png       dasselbe mit angedeutetem Ring + Strich der Hülle
+                                      (nur Simulation, Größe je nach Hülle etwas anders)
+- quelldateien/                       Skripte, Motiv und Schriften zum Neu-Erzeugen
+
+PASSFORM
+- Gilt nur für das iPhone 17 (nicht 17 Pro, Pro Max oder Air – die haben andere Kameras).
+- Umriss und Kamera-Ausschnitt stammen aus Apples offizieller Maßzeichnung
+  „iPhone 17 Dimensional Drawings“ (09/2025):
+    Gerät 71,45 x 149,61 mm, Eckform nach Apples Eckprofil
+    Kamera-Insel 24,88 x 42,28 mm, 1,18 mm vom linken und 1,34 mm vom oberen Rand
+    Blitz Ø 6,28 mm, Mitte 30,41 mm vom linken / 22,48 mm vom oberen Rand
+- Einleger rundum 1 mm kleiner als das Gerät: 69,45 x 147,61 mm.
+- Ausschnitt: Kamera-Insel + 0,8 mm Luft und Blitz + 1,0 mm Luft, zu einer Form verbunden.
+  Kamera, Mikrofon und Blitz bleiben komplett frei (Papier vor dem Blitz würde Licht
+  ins Objektiv streuen).
+- MagSafe: Mitte laut Apple bei 35,72 / 74,81 mm (= Gerätemitte), Freihaltezone Ø 57,5 mm.
+  Das Logo ist 31 mm breit (Diagonale ca. 38 mm) und passt damit auch in Ringe mit
+  kleinem Innendurchmesser. MagSafe und kabelloses Laden funktionieren weiter – Papier
+  ist dünn und leitet nicht (Apple verlangt dort nur nichtleitendes Material in
+  gleichmäßiger Dicke).
+- Echte Hüllen sind innen nicht alle gleich: Wölbt sich der Einleger, rundum ca. 0,5 mm
+  nachschneiden.
+
+DRUCKEN
+1. PDF öffnen, Größe „Tatsächliche Größe“ bzw. 100 % – NICHT „An Seite anpassen“.
+   Kontrollmaß unten auf dem Blatt nachmessen: genau 50 mm?
+2. Druckqualität „Hoch“/„Beste“, Papiertyp passend einstellen.
+3. Papier dünn halten: 80–120 g/m² (mattes Fotopapier oder gutes Druckerpapier).
+   Dicker Karton passt nicht zwischen Handy und Hülle.
+
+AUSSCHNEIDEN
+- Das Bild läuft 2 mm über die Schnittkante hinaus; dieser Rand ist aufgehellt.
+  Geschnitten wird genau an der Grenze dunkel/hell (feine weiße Linie) – lieber minimal
+  innen als außen.
+- Außenkontur mit Schere, Ecken und Kamera-Ausschnitt am saubersten mit Cutter.
+- Bild nach außen in die Hülle legen, Handy einsetzen, fertig.
+
+SCHÄRFE
+- Das Motiv ist ein 3D-Rendering mit 600 dpi (1735 x 3581 Pixel für 73,45 x 151,61 mm
+  inkl. Beschnitt), verlustfrei eingebettet. Heimdrucker lösen nicht feiner auf.
+- Das Logo steht genau in der Schärfeebene; nur die Hafenlichter im Hintergrund sind
+  bewusst unscharf (Lichtpunkte wie bei einem Foto).
+- Umriss, Schnittlinie und Texte sind Vektorgrafik.
+
+NEU ERZEUGEN
+  cd quelldateien
+  python render_logo.py --fmt phone --nodrops --res 1735x3581 --samples 64 \
+         --bbox motiv.json --out motiv_roh.png        (Blender als Python-Modul „bpy“)
+  python to8bit.py motiv_roh.png motiv_iphone17.png     (16 -> 8 bit mit Dithering, benötigt opencv)
+  python make_iphone_einleger.py ausgabe/
+  (benötigt: reportlab, shapely, svg.path, numpy, pillow; für die Vorschau pymupdf)
+  Für 1200 dpi: --res 3470x7162 (Laufzeit ca. 4-fach).
