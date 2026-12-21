@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Platin – eine Studie von Webhafen</title>
+<meta name="description" content="Platin: eine Studie über Ruhe, Material und Licht im Web. Ein 3D-Objekt aus Metall verwandelt sich beim Scrollen.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0F11">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Webhafen">
+<meta property="og:url" content="https://platin.web-hafen.de/">
+<meta property="og:title" content="Platin – eine Studie von Webhafen">
+<meta property="og:description" content="Eine Studie über Ruhe, Material und Licht im Web. Ein Objekt aus Metall verwandelt sich beim Scrollen.">
+<meta property="og:image" content="https://platin.web-hafen.de/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Eine Kugel aus Platin im dunklen Studio, daneben das Wort Platin.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E0F11'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23D9DBDE'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/gloock.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/hanken-grotesk.woff" as="font" type="font/woff" crossorigin>
+<script>document.documentElement.className='js'</script>
+<style>
+/* Platin – ein Scroll-Film. Ein Blickfang (das Objekt), alles andere bleibt still. */
+@font-face{font-family:"Gloock";src:url("fonts/gloock.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url("fonts/hanken-grotesk.woff") format("woff");font-weight:100 900;font-display:swap}
+:root{
+  --graphit:#0E0F11;
+  --platin:#D9DBDE;
+  --platin-2:#9DA1A7;
+  --licht:#F2F1EE;
+  --fg:var(--licht);
+  --fg-2:var(--platin-2);
+  --linie:rgba(217,219,222,.2);
+  --display:"Gloock",Georgia,serif;
+  --text:"Hanken Grotesk",system-ui,sans-serif;
+  --rand:max(clamp(20px,5vw,72px),env(safe-area-inset-left,0px));
+  --aus:cubic-bezier(.16,1,.3,1);
+  color-scheme:dark;
+  scrollbar-color:#3A3D42 var(--graphit);
+  scrollbar-width:thin;
+}
+/* Kopfzeile und Kapitelanzeige schalten einzeln um, genau wenn die Lichtwelle bei ihnen ankommt */
+.kopf.h,.kapitel-nav a.h{--fg:#111214;--fg-2:#4B4F55}
+html.hell{--fg:#111214;--fg-2:#4B4F55;--linie:rgba(17,18,20,.22);scrollbar-color:#B4B7BC #ECECEE}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;touch-action:pan-y pinch-zoom}
+html.greif{cursor:grab}
+html.zieht{cursor:grabbing;user-select:none;-webkit-user-select:none}
+body{margin:0;background:var(--graphit);color:var(--fg);font-family:var(--text);font-size:clamp(16px,1.1vw,19px);line-height:1.55;overflow-x:clip;transition:color .8s var(--aus)}
+a{color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:3px}
+::selection{background:var(--platin);color:var(--graphit)}
+html.hell ::selection{background:#111214;color:var(--licht)}
+
+/* Das Objekt liegt über den Kapiteltexten, das Finale liegt wieder darüber */
+#szene{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:2;display:block;pointer-events:none}
+.ohne #szene{display:none}
+.ohne body{background:radial-gradient(circle at 70% 45%,#2A2C30,var(--graphit) 62%) fixed}
+.ohne.hell body{background:#ECECEE}
+
+.kopf{color:var(--fg);position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:baseline;padding:calc(20px + env(safe-area-inset-top,0px)) var(--rand) 20px}
+.kopf a{text-decoration:none}
+.wort{font-family:var(--display);font-size:22px;letter-spacing:.01em;transition:opacity .7s ease-out,color .25s ease-out}
+.js:not(.gescrollt) .wort:not(:focus-visible),html.oben .wort:not(:focus-visible){opacity:0}
+
+.kapitel-nav{position:fixed;right:var(--rand);top:50%;translate:0 -50%;z-index:20}
+.kapitel-nav ol{list-style:none;margin:0;padding:0;display:grid;font-size:12.5px;letter-spacing:.02em}
+.kapitel-nav a{display:flex;gap:10px;align-items:center;justify-content:flex-end;min-height:26px;padding-left:22px;text-decoration:none;color:var(--fg-2);transition:color .25s}
+.kapitel-nav a::after{content:"";width:18px;height:1px;background:currentColor;transition:width .6s var(--aus)}
+.kapitel-nav a span{opacity:0;transform:translateX(6px);transition:opacity .4s,transform .6s var(--aus)}
+.kapitel-nav a[aria-current="true"]{color:var(--fg)}
+.kapitel-nav a[aria-current="true"]::after{width:38px}
+.kapitel-nav a[aria-current="true"] span,.kapitel-nav a:hover span,.kapitel-nav a:focus-visible span{opacity:1;transform:none}
+@media (max-width:760px){
+  .kapitel-nav{right:max(10px,env(safe-area-inset-right,0px))}
+  .kapitel-nav a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .kapitel-nav a::after{width:10px}
+  .kapitel-nav a[aria-current="true"]::after{width:22px}
+  .kapitel-nav{transition:opacity .5s ease-out,visibility 0s}
+  html.schluss .kapitel-nav{opacity:0;visibility:hidden;transition:opacity .5s ease-out,visibility 0s .5s}
+}
+
+.kap{position:relative;z-index:1;min-height:130svh;display:grid;align-content:center;padding:18svh var(--rand)}
+h1,h2{font-family:var(--display);font-weight:400;margin:0;letter-spacing:-.02em;line-height:.92}
+h1{font-size:clamp(86px,17vw,300px);margin-left:-.04em}
+h2{font-size:clamp(58px,9.4vw,168px);margin-left:-.03em}
+.w,.b{display:inline-block}
+.kap p.text{margin:30px 0 0;font-size:clamp(18px,1.5vw,24px);line-height:1.4;max-width:30ch;text-wrap:pretty}
+.kap p.klein{margin:16px 0 0;font-size:15px;color:var(--fg-2);max-width:38ch;text-wrap:pretty}
+.zeile{display:block;overflow:hidden;padding:.14em .08em .16em;margin:-.14em -.08em -.16em}
+.zeile>span{display:inline-block}
+.lz{display:block}
+.intro{min-height:100svh;align-content:end;padding-bottom:9svh}
+.intro p.text{max-width:26ch}
+@media (max-width:760px){
+  h1{font-size:27vw}
+  h2{font-size:clamp(56px,16.5vw,84px)}
+  .kap:not(.finale):not(.intro){align-content:end;padding-bottom:22svh}
+  .feld{margin-top:22px;max-width:calc(100% - 28px)}
+}
+
+/* Jedes Kapitelwort tritt so auf, wie es heißt. Ohne JavaScript steht alles sofort da. */
+.js .zeile>span{transform:translateY(118%);transition:transform 1.6s var(--aus)}
+.js .da .zeile>span{transform:none}
+.js .blende{opacity:0;transform:translateY(14px);transition:opacity 1.1s ease-out .35s,transform 1.4s var(--aus) .35s}
+.js .blende+.blende{transition-delay:.5s}
+.js .da .blende{opacity:1;transform:none}
+/* Ruhe: erscheint, ohne sich zu bewegen */
+.js #ruhe .w{opacity:0;transition:opacity 2.8s ease-out .1s}
+.js #ruhe.da .w{opacity:1}
+/* Material: erst matt, dann zieht die Politur einmal darüber */
+.js #material .w{color:transparent;background:linear-gradient(100deg,var(--licht) 0 40%,#fff 46.5%,#74787E 52%,#585C61 100%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;opacity:0;transition:opacity .7s ease-out,background-position 2.4s cubic-bezier(.35,0,.1,1) .25s}
+.js #material.da .w{opacity:1;background-position:0 0}
+/* Licht: die Buchstaben gehen nacheinander an */
+.js #licht .b{opacity:.06;transition:opacity 1s ease-out;transition-delay:calc(.15s + var(--i)*.12s)}
+.js #licht.da .b{opacity:1}
+/* Präzision: jeder Buchstabe rastet einzeln ein */
+.js #praezision .w{overflow:hidden;padding:.14em .08em .16em;margin:-.14em -.08em -.16em}
+.js #praezision .b{transform:translateY(118%);transition:transform .55s cubic-bezier(.7,0,.15,1);transition-delay:calc(var(--i)*.045s)}
+.js #praezision.da .b{transform:none}
+/* Fluss: die Buchstaben fließen herein */
+.js #fluss .b{opacity:0;transform:translate(-.3em,.16em) skewX(-12deg);filter:blur(10px);transition:opacity 1.2s ease-out,transform 2s var(--aus),filter 1.5s ease-out;transition-delay:calc(var(--i)*.09s)}
+.js #fluss.da .b{opacity:1;transform:none;filter:none}
+
+/* Gravur: erst der Umriss, dann füllt sich der Buchstabe */
+.js #gravur .b{color:transparent;-webkit-text-stroke:1px var(--licht);clip-path:inset(-.2em 100% -.2em -.1em);transition:clip-path .7s cubic-bezier(.6,0,.2,1),color 1.1s ease-out,-webkit-text-stroke-color 1.1s ease-out;transition-delay:calc(var(--i)*.13s),calc(.7s + var(--i)*.13s),calc(.9s + var(--i)*.13s)}
+.js #gravur.da .b{color:var(--licht);-webkit-text-stroke-color:transparent;clip-path:inset(-.2em -.1em -.2em -.1em)}
+.feld{margin:34px 0 0;max-width:min(430px,100%)}
+.feld label{display:block;font-size:14px;color:var(--fg-2)}
+.feld input{display:block;width:100%;margin:0;padding:6px 0 12px;border:0;border-bottom:1px solid var(--platin-2);border-radius:0;background:none;color:var(--licht);font-family:var(--display);font-size:clamp(26px,2.2vw,36px);line-height:1.25;letter-spacing:-.005em;caret-color:var(--platin);appearance:none;outline:0;transition:border-color .3s,box-shadow .3s}
+.feld input::placeholder{color:#74787E;opacity:1}
+.feld input:hover{border-color:var(--licht)}
+.feld input:focus{border-color:var(--licht);box-shadow:0 1px 0 var(--licht)}
+.feld input::selection{background:var(--platin);color:var(--graphit)}
+
+.weiter{position:absolute;right:var(--rand);bottom:9svh;width:1px;height:76px;background:var(--linie);overflow:hidden;opacity:0;transition:opacity 1.2s ease-out 2.6s}
+.weiter::after{content:"";position:absolute;left:0;top:0;width:1px;height:30px;background:var(--licht);animation:lauf 2.6s cubic-bezier(.6,0,.2,1) infinite}
+@keyframes lauf{from{transform:translateY(-32px)}to{transform:translateY(80px)}}
+.da .weiter{opacity:1}
+html.gescrollt .weiter{opacity:0;transition-delay:0s}
+
+/* Finale: die Szene bleibt stehen, während Ring und Lichtwelle wachsen */
+.finale{z-index:3;min-height:300svh;padding:0;display:block}
+.finale-pin{position:sticky;top:0;height:100svh;height:100dvh;display:grid;place-items:center;text-align:center;padding:0 var(--rand);color:#111214;--fg:#111214;--fg-2:#4B4F55;--linie:rgba(17,18,20,.22)}
+.finale .kap-innen{max-width:min(62vh,84vw);opacity:0;transition:opacity .8s}
+.finale h2{font-size:min(7.6vh,9.4vw);line-height:.96;margin-left:0}
+.finale h2 .zeile>span{white-space:nowrap}
+.finale p.text{margin:22px auto 0;font-size:clamp(15px,2.1vh,20px);max-width:30ch}
+/* Abspann: Die Zeilen lösen einander an derselben Stelle ab: Die alte blendet aus, dann die neue ein. Ohne JavaScript stehen sie untereinander. */
+.js .abspann{display:grid}
+.js .abspann p{grid-area:1/1;align-self:center;opacity:0;will-change:opacity;transition:opacity 1.1s ease-in-out}
+.js .abspann p.an{opacity:1;transition:opacity 1.6s ease-in-out 1.25s}
+html.fin .finale .kap-innen{opacity:1}
+html.fin .finale .zeile>span{transform:none}
+html.fin .finale .zeile:nth-child(2)>span{transition-delay:.14s}
+html.fin .finale .blende{opacity:1;transform:none;transition-delay:.5s}
+/* Ein Lichtstreif läuft einmal über die Schlusszeile */
+.finale h2 .zeile>span{background:linear-gradient(100deg,#111214 0 42%,#8E939A 50%,#111214 58% 100%) 120% 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+html.fin .finale h2 .zeile>span{animation:streif 2.2s 1.1s var(--aus) both}
+@keyframes streif{from{background-position:120% 0}to{background-position:-60% 0}}
+/* Schlichter, rechteckiger Knopf mit doppeltem Rahmen: außen kräftig, innen fein. Beim Überfahren füllt er sich. */
+.knopf{position:relative;display:inline-flex;align-items:center;gap:14px;margin-top:28px;height:58px;padding:0 34px;border:2px solid #111214;border-radius:2px;color:#111214;text-decoration:none;font-weight:540;font-size:16px;letter-spacing:.01em;transition:background-color .35s ease,color .35s ease}
+.knopf::before{content:"";position:absolute;inset:3px;border:1px solid currentColor;border-radius:1px;opacity:.6;pointer-events:none}
+.knopf:hover,.knopf:focus-visible{background:#111214;color:#F2F1EE}
+.knopf:active{background:#2A2C30;border-color:#2A2C30;color:#F2F1EE}
+.knopf svg{width:18px;height:18px;transition:transform .5s var(--aus)}
+.knopf:hover svg{transform:translateX(4px)}
+.siegel{position:absolute;left:50%;top:50%;width:min(79svh,90vw);width:min(79dvh,90vw);aspect-ratio:1;translate:-50% -50%;pointer-events:none;overflow:visible;fill:#9A9EA5;filter:drop-shadow(0 1px 0 rgba(255,255,255,.95));opacity:0;scale:1.05;transition:opacity 1.2s ease-out 1.3s,scale 1.6s var(--aus) 1.3s}
+.siegel text{font-family:var(--text);font-size:4.6px;font-weight:600;letter-spacing:.3em;text-transform:uppercase}
+html.fin .siegel{opacity:1;scale:1}
+footer{position:absolute;left:0;right:0;bottom:0;padding:18px var(--rand) calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between;font-size:13px;color:var(--fg-2);opacity:0;transition:opacity .8s .6s}
+html.fin footer{opacity:1}
+footer a{text-underline-offset:4px}
+@media (max-width:760px){
+  .finale h2{font-size:7.4vw}
+  .finale .kap-innen{max-width:66vw}
+  .finale p.text{font-size:14px;margin-top:12px;max-width:25ch}
+  .knopf{height:50px;padding:0 28px;font-size:15px;margin-top:16px;gap:12px}
+  footer{justify-content:center;text-align:center}
+}
+
+.vorhang{position:fixed;inset:0;z-index:40;background:var(--graphit);transition:opacity 1s ease-out,visibility 0s 1s}
+.bereit .vorhang{opacity:0;visibility:hidden}
+html:not(.js) .vorhang{display:none}
+/* Ohne 3D gibt es nichts zu gravieren: Das Kapitel entfällt */
+.ohne #gravur,html:not(.js) #gravur,.ohne .kapitel-nav li:nth-child(6),html:not(.js) .kapitel-nav li:nth-child(6){display:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .weiter{display:none}
+}
+</style>
+<script src=/webhafen-besuch.js defer></script></head>
+<body>
+<div class="vorhang" aria-hidden="true"></div>
+<canvas id="szene" aria-hidden="true"></canvas>
+
+<header class="kopf">
+  <a class="wort" href="#anfang" aria-label="Platin, zum Anfang">Platin</a>
+</header>
+
+<nav class="kapitel-nav" aria-label="Kapitel">
+  <ol>
+    <li><a href="#ruhe"><span>Ruhe</span></a></li>
+    <li><a href="#material"><span>Material</span></a></li>
+    <li><a href="#licht"><span>Licht</span></a></li>
+    <li><a href="#praezision"><span>Präzision</span></a></li>
+    <li><a href="#fluss"><span>Fluss</span></a></li>
+    <li><a href="#gravur"><span>Gravur</span></a></li>
+    <li><a href="#ende"><span>Ihre Marke</span></a></li>
+  </ol>
+</nav>
+
+<main>
+  <section class="kap intro" id="anfang" data-kap>
+    <div class="kap-innen">
+      <h1><span class="zeile"><span class="w">Platin</span></span></h1>
+      <p class="text blende">Eine Studie über Ruhe, Material und Licht im Web.</p>
+      <p class="klein blende">Scrollen Sie langsam. Das Objekt verwandelt sich mit jedem Kapitel.</p>
+    </div>
+    <span class="weiter" aria-hidden="true"></span>
+  </section>
+
+  <section class="kap" id="ruhe" data-kap>
+    <div class="kap-innen">
+      <h2><span class="w">Ruhe</span></h2>
+      <p class="text blende">Gute Websites schreien nicht. Sie lassen Raum, damit das Wichtige wirken kann.</p>
+      <p class="klein blende">Ein einziger Blickfang. Alles andere tritt zurück.</p>
+    </div>
+  </section>
+
+  <section class="kap" id="material" data-kap>
+    <div class="kap-innen">
+      <h2><span class="w">Material</span></h2>
+      <p class="text blende">Jede Fläche hat ihren Charakter. Gebürstet, poliert, matt. Auch im Browser.</p>
+      <p class="klein blende">Das Metall ist nicht fotografiert. Ihr Gerät berechnet es in diesem Moment.</p>
+    </div>
+  </section>
+
+  <section class="kap" id="licht" data-kap>
+    <div class="kap-innen">
+      <h2><span class="w" data-buchstaben>Licht</span></h2>
+      <p class="text blende">Das Licht folgt Ihnen. Bewegen Sie die Maus oder tippen Sie auf den Bildschirm.</p>
+      <p class="klein blende">Wer eine Seite selbst bewegen kann, bleibt länger und erinnert sich.</p>
+    </div>
+  </section>
+
+  <section class="kap" id="praezision" data-kap>
+    <div class="kap-innen">
+      <h2><span class="w" data-buchstaben>Präzision</span></h2>
+      <p class="text blende">Siebenundzwanzig Teile, ein Raster. Auf jedem Gerät sitzt jedes Teil genau.</p>
+      <p class="klein blende">Die Seite passt ihre Bildschärfe selbst an, damit sie überall flüssig läuft.</p>
+    </div>
+  </section>
+
+  <section class="kap" id="fluss" data-kap>
+    <div class="kap-innen">
+      <h2><span class="w" data-buchstaben>Fluss</span></h2>
+      <p class="text blende">Nichts ruckt, nichts springt. Eine Form geht in die nächste über, ohne Schnitt.</p>
+      <p class="klein blende">Kein Video, keine Bilddatei. Die Szene ist ein kleines Programm, die ganze Seite wiegt weniger als ein Handyfoto.</p>
+    </div>
+  </section>
+
+  <section class="kap" id="gravur" data-kap>
+    <div class="kap-innen">
+      <h2><span class="w" data-buchstaben>Gravur</span></h2>
+      <p class="text blende">Schreiben Sie Ihren Namen. Er wird im selben Moment ins Metall graviert.</p>
+      <div class="feld blende">
+        <label for="name">Ihr Name oder Ihr Betrieb</label>
+        <input id="name" type="text" maxlength="28" placeholder="Hier schreiben" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+      </div>
+      <p class="klein blende">Was Sie hier schreiben, wird nicht übertragen.</p>
+    </div>
+  </section>
+
+  <section class="kap finale" id="ende" data-kap>
+    <div class="finale-pin">
+      <div class="kap-innen">
+        <h2><span class="zeile"><span id="marke">Ihre Marke</span></span> <span class="zeile"><span>in dieser Güte.</span></span></h2>
+        <div class="abspann blende" id="abspann">
+          <p class="text an">Diese Studie zeigt, was eine Website heute sein kann. Die nächste erzählt Ihre Geschichte.</p>
+          <p class="text">Ein Tischler braucht eine andere Seite als ein Schützenverein.</p>
+          <p class="text">Darum baue ich jede Seite von Hand, ohne Vorlage und ohne Baukasten.</p>
+          <p class="text">Sie haben während des gesamten Projekts einen festen Ansprechpartner.</p>
+          <p class="text">Zwischendurch zeige ich Ihnen den Stand, und Sie sagen, was fehlt.</p>
+          <p class="text">Ihre Seite geht erst live, wenn Sie zufrieden sind. So lange baue ich weiter.</p>
+          <p class="text">Für den Anfang komme ich gern zu Ihnen in den Betrieb.</p>
+        </div>
+        <a class="knopf blende" href="https://web-hafen.de/kontakt.html">Kontakt<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <svg class="siegel" viewBox="-100 -100 200 200" aria-hidden="true">
+        <path id="bogen" d="M-88.5 0A88.5 88.5 0 0 0 88.5 0" fill="none"/>
+        <text text-anchor="end"><textPath href="#bogen" startOffset="46.3%">Webhafen</textPath></text>
+        <text><textPath href="#bogen" startOffset="54.6%">Haren (Ems)</textPath></text>
+        <g transform="translate(-6.4 79.6) scale(.2)"><path d="M15.42 7.28 L4.36 23.02 L6.64 24.98 L20.58 11.72Z M4.36 24.98 L17.32 39.09 L18.68 37.91 L6.64 23.02Z M4.0 24a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0Z M43.42 11.72 L57.36 24.98 L59.64 23.02 L48.58 7.28Z M57.36 23.02 L45.32 37.91 L46.68 39.09 L59.64 24.98Z M57.0 24a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0Z"/><path d="M22.18 25.18 L22.75 24.91 L23.29 24.64 L23.82 24.39 L24.33 24.16 L24.81 23.97 L25.27 23.82 L25.69 23.72 L26.06 23.67 L26.38 23.68 L26.64 23.73 L26.84 23.81 L27.00 23.92 L27.13 24.03 L27.25 24.15 L27.38 24.29 L27.55 24.45 L27.75 24.65 L27.98 24.88 L28.25 25.15 L28.55 25.45 L28.87 25.79 L29.23 26.17 L29.61 26.56 L30.01 26.97 L30.44 27.40 L30.90 27.82 L31.37 28.24 L31.88 28.65 L32.41 29.04 L32.98 29.40 L33.58 29.72 L34.21 30.00 L34.88 30.21 L35.58 30.34 L36.29 30.38 L37.00 30.32 L37.68 30.16 L38.31 29.91 L38.88 29.59 L39.39 29.22 L39.85 28.80 L40.27 28.34 L40.65 27.86 L40.99 27.36 L41.32 26.84 L41.63 26.30 L41.91 25.75 L42.18 25.18 L41.82 24.82 L41.25 25.09 L40.71 25.36 L40.18 25.61 L39.67 25.84 L39.19 26.03 L38.73 26.18 L38.31 26.28 L37.94 26.33 L37.62 26.32 L37.36 26.27 L37.16 26.19 L37.00 26.08 L36.87 25.97 L36.75 25.85 L36.62 25.71 L36.45 25.55 L36.25 25.35 L36.02 25.12 L35.75 24.85 L35.45 24.55 L35.13 24.21 L34.77 23.83 L34.39 23.44 L33.99 23.03 L33.56 22.60 L33.10 22.18 L32.63 21.76 L32.12 21.35 L31.59 20.96 L31.02 20.60 L30.42 20.28 L29.79 20.00 L29.12 19.79 L28.42 19.66 L27.71 19.62 L27.00 19.68 L26.32 19.84 L25.69 20.09 L25.12 20.41 L24.61 20.78 L24.15 21.20 L23.73 21.66 L23.35 22.14 L23.01 22.64 L22.68 23.16 L22.37 23.70 L22.09 24.25 L21.82 24.82Z"/></g>
+      </svg>
+      <footer>
+        <span>Platin ist eine Studie von Webhafen, Haren (Ems).</span>
+        <span><a href="https://web-hafen.de/impressum.html">Impressum</a> · <a href="https://web-hafen.de/datenschutz.html">Datenschutz</a></span>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+const touch = matchMedia('(hover: none), (pointer: coarse)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
+const sanft = x => x * x * (3 - 2 * x);
+const html = document.documentElement, kapitel = $$('[data-kap]'), finale = $('#ende');
+// Zum Prüfen einzelner Bilder: ?k=2.5 hält das Kapitel fest, ?zeit=4 die Uhr
+const frage = new URLSearchParams(location.search);
+let festK = frage.has('k') ? +frage.get('k') : null; const festT = frage.has('zeit') ? +frage.get('zeit') : null;
+
+/* ---------- Kapitelwörter in Buchstaben teilen ---------- */
+$$('[data-buchstaben]').forEach(w => {
+  const text = w.textContent;
+  w.parentNode.setAttribute('aria-label', text); w.setAttribute('aria-hidden', 'true'); w.textContent = '';
+  [...text].forEach((b, i) => { const s = document.createElement('span'); s.className = 'b'; s.style.setProperty('--i', i); s.textContent = b; w.appendChild(s); });
+});
+
+/* ---------- Die Szene: ein Stück Platin im Fotostudio ---------- */
+const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const KOPF = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 r, ab; uniform float zoom, welle;
+// Lichtwelle: breitet sich vom Objekt kreisförmig aus und dreht die Welt von dunkel nach hell
+float hellAn(float lq){ float rad = welle*3.6; return welle > .001 ? smoothstep(rad+.07, rad-.07, lq) : 0.; }
+`;
+const SZENE = KOPF + `
+uniform float t, k, kam, spiegel, glut, huelle, auf;
+uniform vec3 L, an, lz; uniform float lf;
+uniform mat3 K, G, M1, M2, M3, M4, M6; uniform vec2 sw;
+uniform vec3 B[4]; uniform vec3 S[3];
+uniform vec3 gi;            // Raster: Abstand der Teile, Schärfe der Trennung, Anteil an der Mischung
+uniform vec4 band;          // Ring: Radius, halbe Dicke, halbe Höhe, Rundung
+uniform vec4 gv, gf;        // Gravur: Wiederholungen, Versatz, Fortschritt, Glut | Tiefe, halbe Schrifthöhe, Kopfstelle, frei
+uniform sampler2D tw, tg;   // Kapitelwörter und Gravur
+uniform vec4 wo; uniform vec3 wz;   // Kapitelwort im Raum: Mitte, halbe Breite, halbe Höhe | Zeile, Stärke, Abstand
+const vec3 F0 = vec3(.72,.7,.665);   // so spiegelt Platin
+float hin, spur;
+float smin(float a, float b, float h){ float x = clamp(.5+.5*(b-a)/h, 0., 1.); return mix(b,a,x) - h*x*(1.-x); }
+float gw(float j){ float i = floor(k), f = smoothstep(.2,.8,fract(k)); return i == j ? 1.-f : (i+1. == j ? f : 0.); }
+float form(float i, vec3 p){
+  if (i < .5) return length(p) - .86 - .008*sin(t*.8);
+  if (i < 1.5){ vec3 q = M1*p; return length(vec2(length(q.xz)-.7, q.y)) - .25; }
+  if (i < 2.5){ vec3 q = M2*p; float y = abs(q.y)-.3; return length(q) - .86 + .008*exp(-y*y*1400.); }
+  if (i < 3.5){ vec3 q = M3*p, a = sqrt(q*q + .0025); return mix((a.x+a.y+a.z-.96)*.57735027, length(q) - .72, .23); }
+  if (i < 5.5){
+    float d = length(p-B[0]) - .5;
+    d = smin(d, length(p-B[1]) - .42, .35);
+    d = smin(d, length(p-B[2]) - .38, .35);
+    return smin(d, length(p-B[3]) - .27, .3);
+  }
+  // Gravur und Finale sind derselbe Ring: Der Tropfen öffnet sich zum breiten Band, das Band wird zum feinen Reif mit drei Trabanten
+  vec3 q = M6*p; vec2 c = vec2(length(q.xz)-band.x, abs(q.y)); c.x = abs(c.x); c -= band.yz - band.w;
+  float d = length(max(c,0.)) + min(max(c.x,c.y),0.) - band.w, tr = auf;
+  if (tr > .001){
+    d = smin(d, length(q-S[0]*band.x) - .1*tr, .09*tr); d = smin(d, length(q-S[1]*band.x) - .12*tr, .09*tr);
+    d = smin(d, length(q-S[2]*band.x) - .14*tr, .09*tr);
+  }
+  return d;
+}
+// Siebenundzwanzig Teile, die sich voneinander lösen und wieder verschmelzen können wie Quecksilber
+float raster(vec3 p){
+  vec3 q = M4*p, a0 = q*q, a1 = (q-gi.x)*(q-gi.x), a2 = (q+gi.x)*(q+gi.x), m = min(a0,min(a1,a2));
+  vec3 e = log(exp(-gi.y*(a0-m)) + exp(-gi.y*(a1-m)) + exp(-gi.y*(a2-m)));
+  float ab = m.x+m.y+m.z, zu = .04 + (e.x+e.y+e.z)/gi.y;     // Abstand zum nächsten Teil, und was die Nachbarn dazugeben
+  return (ab - zu) / (sqrt(ab) + sqrt(zu));
+}
+float map(vec3 p){
+  p = G*p;   // von Hand gedreht
+  float i = floor(k), f = smoothstep(.2,.8,fract(k));
+  if (i > 5.5) return form(6.,p);
+  if (i > 2.5 && i < 4.5){
+    // Der Kristall schmilzt zur Kugel, die Kugel teilt sich; und auf dem Rückweg fließen die Teile zum Tropfen zusammen
+    float o = i < 3.5 ? 3. : 5.;
+    if (gi.z < .001) return form(o,p);
+    if (gi.z > .999) return raster(p);
+    return mix(form(o,p), raster(p), gi.z);
+  }
+  if (f < .001) return form(i,p);
+  if (f > .999) return form(i+1.,p);
+  return mix(form(i,p), form(i+1.,p), f);
+}
+vec3 normale(vec3 p, float e){
+  const vec2 h = vec2(1.,-1.);
+  return normalize(h.xyy*map(p+h.xyy*e) + h.yyx*map(p+h.yyx*e) + h.yxy*map(p+h.yxy*e) + h.xxx*map(p+h.xxx*e));
+}
+float kasten(vec2 p, vec2 halb, float w){ float ru = min(halb.x,halb.y)*.45; vec2 d = abs(p)-halb+ru; return smoothstep(w, -w, length(max(d,0.)) + min(max(d.x,d.y),0.) - ru) * min(1., 1.6*min(halb.x,halb.y)/w); }
+// Das Studio im Dunkeln: große Lichtwanne oben, ihr Widerschein am Boden, ein Streifen links, zwei Kanten hinten, dazu das Licht des Zeigers
+vec3 raum(vec3 d, float rau){
+  float w = .028 + rau*.7 + spur*.9, kraft = 1./(1.+rau*1.6);
+  vec3 e = (vec3(.028,.029,.034) + vec3(.05,.052,.058)*smoothstep(-.3,1.,d.y)) * mix(.3,1.,smoothstep(-.95,.1,d.z));
+  e += vec3(.1,.1,.105) * exp(-(1.-dot(d, vec3(0.,.24,.97)))*3.2) * (.25+.75*an.y);     // Aufheller von vorn
+  vec3 bo = vec3(0.,-.86,.5);
+  e += (vec3(.05,.05,.054) + vec3(.34,.335,.32)*exp(-(1.-dot(d,bo))*5.5)*an.z) * smoothstep(.04,-.5,d.y) * mix(.3,1.,smoothstep(-.95,.1,d.z));   // Boden mit Widerschein
+  vec2 pd = d.xz/max(d.y,.03) - vec2(.05,.35);
+  float decke = kasten(pd, vec2(1.9,1.15), w*(2.2+.6*dot(pd,pd))) * smoothstep(.02,.22,d.y);
+  e += vec3(1.,.985,.955) * (.24 + .8*exp(-dot(pd,pd)*.9)) * decke * an.z * kraft;
+  vec2 pl = d.yz/max(-d.x,.03) - vec2(.35,.55);
+  e += vec3(.9,.95,1.) * 1.9 * kasten(pl, vec2(.75,.07+rau*.1), w*.7) * smoothstep(.02,.16,-d.x) * an.y * kraft;
+  vec2 pr = d.yz/max(d.x,.03) - vec2(.1,-1.2);
+  e += vec3(1.,.93,.84) * 1.7 * kasten(pr, vec2(1.1,.17+rau*.1), w*.9) * smoothstep(.02,.16,d.x) * an.x * kraft;
+  vec2 pb = d.xy/max(-d.z,.03) - vec2(-1.7,.3);
+  e += vec3(.85,.92,1.) * 1.3 * kasten(pb, vec2(.18,.9), w*.9) * smoothstep(.02,.16,-d.z) * an.x * kraft;
+  // Beim Kapitelwechsel zieht einmal ein Lichtstreifen über das Objekt
+  vec2 pf = d.xy/max(d.z,.03) - vec2(sw.x,.1);
+  e += vec3(1.,.985,.96) * sw.y * kasten(pf, vec2(.16,1.5), w*.8) * smoothstep(.02,.2,d.z) * kraft;
+  // Licht des Zeigers: weicher Hof mit hellem Kern
+  float z = 1. - dot(d,L);
+  e += vec3(1.,.975,.94) * lz.x * (exp(-z*lz.y) + lz.z*exp(-z*lz.y*.16)) * kraft;
+  if (lf > .001){
+    vec3 lt = normalize(cross(vec3(0.,1.,0.), L)), lu = cross(L, lt);
+    vec2 pp = vec2(dot(d,lt), dot(d,lu)) / max(dot(d,L), .05);
+    e += vec3(1.,.975,.94) * lf * kasten(pp, vec2(.46,.27), .015+rau*.5) * (.5+.6*exp(-dot(pp,pp)*5.)) * smoothstep(0.,.2,dot(d,L)) * kraft;
+  }
+  return e;
+}
+// Das Studio nach der Lichtwelle: weiße Hohlkehle, oben die Lichtwanne, zur Kamera hin der dunkle Raum
+vec3 raumHell(vec3 d, float rau){
+  float w = .03 + rau*.7 + spur*.9;
+  vec3 e = vec3(.84,.845,.86) * mix(.42,1.,smoothstep(-1.,.45,d.y));
+  e *= mix(1., .08, smoothstep(.15,.95,d.z));
+  e *= 1. - .5*exp(-d.x*d.x*9.)*smoothstep(.3,-.6,d.z);
+  e += vec3(2.1) * kasten(d.xz/max(d.y,.03), vec2(1.3,.8), w*2.) * smoothstep(.02,.22,d.y);
+  e += vec3(1.,.97,.93) * lz.x * .3 * exp(-(1.-dot(d,L))*lz.y);
+  return e;
+}
+// Das Kapitelwort steht als leuchtende Schrift vor dem Objekt im Raum, genau dort, wo es auf der Seite steht. Das Metall sieht es.
+vec3 wort(vec3 p, vec3 v, float rau){
+  if (wz.y < .004 || v.z < .05) return vec3(0.);
+  vec2 h = (p.xy + v.xy*(wz.z-p.z)/v.z - wo.xy) / wo.zw;
+  vec2 a = abs(h);
+  if (a.x > 1.25 || a.y > 1.25) return vec3(0.);
+  vec2 u = vec2(h.x*.5+.5, (wz.x + .5 - clamp(h.y,-1.,1.)*.5) * .125);
+  float t = texture2D(tw, u, rau*9. + spur*5.).r * smoothstep(1.2,1.,max(a.x,a.y));
+  return vec3(1.,.985,.96) * t * wz.y / (1.+rau*4.);
+}
+vec3 licht(vec3 d, float rau){
+  if (hin < .002) return raum(d,rau);
+  if (hin > .998) return raumHell(d,rau);
+  return mix(raum(d,rau), raumHell(d,rau), hin);
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - .5*r) / r.y * 2.;
+  vec2 q = uv*zoom - ab;
+  vec3 ro = K*vec3(0.,0.,kam), rd = K*normalize(vec3(q,-2.));
+  // Alles liegt in einer Hüllkugel: Bildpunkte daneben kosten nichts
+  float bb = dot(ro,rd), hh = bb*bb - dot(ro,ro) + huelle;
+  if (hh < 0.){ gl_FragColor = vec4(0.); return; }
+  hh = sqrt(hh);
+  float d = max(0., -bb-hh), fern = -bb+hh, pw = zoom/r.y;
+  float nahe = 1e5, dn = d; bool treffer = false;
+  for (int n=0; n<60; n++){
+    float h = map(ro+rd*d), e = h/(d*pw);
+    if (e < nahe){ nahe = e; dn = d; }
+    if (e < .5){ treffer = true; break; }
+    d += h*.86; if (d > fern) break;
+  }
+  // Wer knapp vorbeigeht, zählt anteilig: das glättet die Kante
+  float deck = treffer ? 1. : smoothstep(1.6,.5,nahe);
+  if (deck < .004){ gl_FragColor = vec4(0.); return; }
+  if (!treffer) d = dn;
+  vec3 p = ro+rd*d;
+  float fuss = d*pw;
+  vec3 n = normale(p, max(.001, fuss*.7));
+  // Enge Rundungen: Ändert sich die Spiegelung von Bildpunkt zu Bildpunkt stark, wird sie genau so weit geglättet
+  #ifdef ABL
+  vec3 vg = reflect(rd,n), vdx = dFdx(vg), vdy = dFdy(vg);
+  spur = treffer ? min(sqrt(max(dot(vdx,vdx), dot(vdy,vdy))), .3) : .12;
+  #else
+  spur = .015;
+  #endif
+  float lq = length(q);
+  hin = hellAn(lq);
+  float rau = .008 + .2*gw(1.) + .02*gw(4.) + .03*gw(7.), g6 = gw(6.), streich = 0., tief = 0., glueh = 0., ri = 0., rf = 0., g2 = gw(2.), matt = 0., korn = 0.;
+  vec3 achse = vec3(M2[0][1], M2[1][1], M2[2][1]) * G;
+  if (g2 > .001){
+    // Drei Oberflächen auf einer Kugel: oben poliert, in der Mitte gebürstet, unten gestrahlt
+    vec3 o = M2*(G*p);
+    matt = g2*smoothstep(-.292,-.308,o.y);
+    streich = g2*(1.-smoothstep(.292,.308,abs(o.y)));
+    rau = mix(rau, .76, matt);
+    float kn = fract(sin(dot(floor(o*260.), vec3(12.9898,78.233,37.719)))*43758.5453);
+    float gk = clamp(.6/(260.*fuss), 0., 1.), gr = clamp(.8/(210.*fuss), 0., 1.), gf = clamp(.7/(620.*fuss), 0., 1.);
+    n = normalize(n + (vec3(kn, fract(kn*17.3), fract(kn*71.7))-.5) * .1 * matt * gk);
+    ri = fract(sin(floor(o.y*210.)*91.7)*43758.5453); rf = fract(sin(floor(o.y*620.)*37.3)*43758.5453);
+    n = normalize(n + achse*((ri-.5)*.016*gr + (rf-.5)*.06*gf)*streich);
+    korn = (kn-.5)*.26*matt*gk + ((ri-.5)*.05*gr + (rf-.5)*.2*gf)*streich;
+  }
+  if (g6 > .001){
+    // Das Band: außen fein gebürstet, die Kanten poliert, darin die Gravur
+    vec3 o = M6*(G*p); float ra = length(o.xz);
+    float aussen = smoothstep(band.x, band.x+band.y*.6, ra) * smoothstep(band.z-band.w*.2, band.z-band.w*1.1, abs(o.y));
+    achse = vec3(M6[0][1], M6[1][1], M6[2][1]) * G;
+    vec3 rund = vec3(o.z, 0., -o.x)/ra; rund = (rund*M6)*G;      // Richtung, in der die Schrift läuft
+    float um0 = atan(o.x, o.z)/6.2831853, tu = um0*gv.x + gv.y, tv = .5 + o.y/gf.y*.5;
+    float gr = clamp(.9/(210.*fuss), 0., 1.), gg = clamp(.7/(620.*fuss), 0., 1.);
+    ri = fract(sin(floor(o.y*210.)*91.7)*43758.5453); rf = fract(sin(floor(o.y*620.)*37.3)*43758.5453);
+    streich = g6*aussen;
+    n = normalize(n + achse*((ri-.5)*.012*gr + (rf-.5)*.035*gg)*streich);
+    korn = ((ri-.5)*.04*gr + (rf-.5)*.13*gg)*streich;
+    if (gf.x > .004 && tv > 0. && tv < 1.){
+      vec2 dt = vec2(1.6/2048., 1.6/256.);
+      float bi = -.6, h0 = texture2D(tg, vec2(tu,tv), bi).r;
+      float hu = texture2D(tg, vec2(tu+dt.x,tv), bi).r - texture2D(tg, vec2(tu-dt.x,tv), bi).r;
+      float hv = texture2D(tg, vec2(tu,tv+dt.y), bi).r - texture2D(tg, vec2(tu,tv-dt.y), bi).r;
+      // Der Stichel läuft einmal durch den Namen; hinter ihm bleibt der Schnitt, an der Spitze glüht es kurz
+      float lauf = fract(tu), da = smoothstep(gv.z+.004, gv.z-.012, lauf) * gf.x * aussen * g6;
+      tief = smoothstep(.45,.95,h0)*da;
+      n = normalize(n + (rund*hu + achse*hv)*1.15*da);
+      streich *= 1.-.85*tief; rau = mix(rau, .34, tief);
+      float ab = (lauf-gv.z)*6.2831853*band.x/gv.x;
+      glueh = gv.w*aussen*g6*(exp(-ab*ab*260.)*(.22*exp(-pow(abs(tv*2.-1.)*1.9,2.)) + 1.6*h0) + .22*h0*exp(-max(-ab,0.)*7.)*step(ab,0.));
+    }
+  }
+  float graz = 1.-max(dot(n,-rd),0.); rau += .2*graz*graz;
+  float kante = smoothstep(.1,.3,spur)*smoothstep(.65,.9,graz);
+  vec3 v = reflect(rd,n), um;
+  if (streich > .01){
+    // gebürstet: die Spiegelung zieht sich quer zu den Rillen in die Länge
+    vec3 bt = normalize(achse - n*dot(achse,n));
+    um = vec3(0.);
+    // Jede Rille streut ein wenig anders: So verläuft der Glanz seidig, statt in Stufen zu zerfallen
+    float vz = fract(rf*.61 + ri*.37 + fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))))*.8)*.7+.15, gs = 0.;
+    for (int j=0; j<8; j++){ float x = (float(j)+vz-4.)/4., g = exp(-x*x*2.2); um += g*licht(reflect(rd, normalize(n + bt*x*.46)), .23); gs += g; }
+    um = mix(licht(v,rau) + wort(p,v,rau), um/gs, streich);
+  } else {
+    um = licht(v,rau) + wort(p,v,rau);
+    if (spiegel > .5){
+      // das Objekt spiegelt sich einmal in sich selbst
+      vec3 po = p + n*.012; float d2 = .03, nah2 = 1., dz = 0.; bool t2 = false;
+      for (int j=0; j<16; j++){ float h = map(po+v*d2); if (h < .004){ t2 = true; dz = d2; break; } if (d2 > .14 && h/d2 < nah2){ nah2 = h/d2; dz = d2; } d2 += h; if (d2 > 2.2) break; }
+      float tr2 = t2 ? 1. : smoothstep(.012+spur*1.4, 0., nah2);   // knapp vorbei zählt anteilig: weiche Kante in der Spiegelung
+      if (tr2 > .01){
+        vec3 n2 = normale(po+v*dz, .003);
+        spur = min(spur*2.2+.01, .35);
+        vec3 v2 = reflect(v,n2);
+        um = mix(um, (licht(v2, rau) + wort(po+v*dz,v2,rau)) * (F0 + (1.-F0)*pow(1.-max(dot(n2,-v),0.), 5.)), tr2);
+      }
+    }
+  }
+  vec3 fr = F0 + (1.-F0)*pow(1.-max(dot(n,-rd),0.), 5.);
+  float ao = clamp(map(p+n*.2)/.2, 0., 1.);
+  vec3 col = um * fr * (.62+.38*ao) * (1.-.26*matt) * (1.+korn);
+  col *= 1. - .62*tief;
+  col = mix(col, min(col, vec3(.16)), kante*(1.-hin));
+  col /= 1. + .6*max(max(col.r,max(col.g,col.b))-.7, 0.);   // Spitzlichter laufen sanft aus, statt weiß auszufressen
+  float rad = welle*3.6;
+  col += welle > .001 ? vec3(.5)*exp(-pow((lq-rad)*6.,2.))*(1.-welle) : vec3(0.);
+  col += vec3(1.,.96,.9) * glut + vec3(1.,.8,.52) * glueh * 2.2;
+  col = col*(2.51*col+.03) / (col*(2.43*col+.59)+.14);
+  col = pow(clamp(col,0.,1.), vec3(.4545));
+  col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - .5) / 255.;   // feines Rauschen gegen Farbstufen
+  gl_FragColor = vec4(col*deck, deck);
+}`;
+const ABL = '#extension GL_OES_standard_derivatives : enable\n#define ABL\n';
+const GLANZ = `precision mediump float; uniform sampler2D s0; uniform vec2 zi;
+void main(){ vec2 u = gl_FragCoord.xy*zi; vec3 c = vec3(0.);
+  for (int i=0; i<4; i++){ vec2 o = vec2(i < 2 ? -1. : 1., i == 0 || i == 2 ? -1. : 1.) * zi * .25; vec3 s = texture2D(s0, u+o).rgb; c += s*smoothstep(.8,1.,max(s.r,max(s.g,s.b))); }
+  gl_FragColor = vec4(c*.25, 1.); }`;
+const WEICH = `precision mediump float; uniform sampler2D s0; uniform vec2 zi, ri;
+void main(){ vec2 u = gl_FragCoord.xy*zi; vec3 c = texture2D(s0,u).rgb*.227;
+  c += (texture2D(s0,u+ri*1.385).rgb + texture2D(s0,u-ri*1.385).rgb)*.316;
+  c += (texture2D(s0,u+ri*3.231).rgb + texture2D(s0,u-ri*3.231).rgb)*.0703;
+  gl_FragColor = vec4(c, 1.); }`;
+// Letzter Schritt in voller Schärfe: Hintergrund, Objekt, Schein und Filmkorn. Wo nichts ist, bleibt die Fläche durchsichtig.
+const FERTIG = KOPF + `
+uniform sampler2D s0, s1; uniform vec2 zi, zs, zq; uniform vec3 L;
+uniform float t, schein, rasterw, zw, ringw, ringr, an0;
+// Wird das Objekt kleiner gerechnet als der Bildschirm zeigt, vergrößert dieses Filter es deutlich schärfer als einfaches Überblenden
+vec4 vergroessert(vec2 u){
+  vec2 p = u/zs, c = floor(p-.5)+.5, f = p-c, f2 = f*f, f3 = f2*f;
+  vec2 w0 = f2-.5*(f3+f), w1 = 1.5*f3-2.5*f2+1., w3 = .5*(f3-f2), w2 = 1.-w0-w1-w3, w12 = w1+w2;
+  vec2 a0 = (c-1.)*zs, a3 = (c+2.)*zs, a12 = (c+w2/w12)*zs;
+  vec4 m = texture2D(s0,vec2(a12.x,a0.y))*w12.x*w0.y + texture2D(s0,vec2(a0.x,a12.y))*w0.x*w12.y + texture2D(s0,a12)*w12.x*w12.y + texture2D(s0,vec2(a3.x,a12.y))*w3.x*w12.y + texture2D(s0,vec2(a12.x,a3.y))*w12.x*w3.y;
+  m /= w12.x*w0.y + w0.x*w12.y + w12.x*w12.y + w3.x*w12.y + w12.x*w3.y;
+  m.a = clamp(m.a,0.,1.); m.rgb = clamp(m.rgb,0.,m.a); return m;
+}
+void main(){
+  vec2 u = gl_FragCoord.xy*zi;
+  vec4 s = zs.x > zi.x*1.04 ? vergroessert(u) : texture2D(s0,u); vec3 bl = texture2D(s1,u).rgb;
+  if (s.a > .99){
+    // Nachschärfen, aber nur mitten auf dem Objekt und nur dort, wo feine Zeichnung ist
+    vec4 a1 = texture2D(s0,u+vec2(zs.x,0.)), a2 = texture2D(s0,u-vec2(zs.x,0.)), a3 = texture2D(s0,u+vec2(0.,zs.y)), a4 = texture2D(s0,u-vec2(0.,zs.y));
+    vec3 mn = min(s.rgb, min(min(a1.rgb,a2.rgb), min(a3.rgb,a4.rgb))), mx = max(s.rgb, max(max(a1.rgb,a2.rgb), max(a3.rgb,a4.rgb)));
+    float ko = mx.g - mn.g, staerke = smoothstep(.012,.05,ko) * (1.-smoothstep(.3,.6,ko)) * step(.99, min(min(a1.a,a2.a), min(a3.a,a4.a)));
+    s.rgb = clamp(s.rgb + (s.rgb - (a1.rgb+a2.rgb+a3.rgb+a4.rgb)*.25) * staerke, mn, mx);
+  }
+  vec2 uv = (gl_FragCoord.xy - .5*r) / r.y * 2.;
+  vec2 q = uv*zoom - ab; float lq = length(q);
+  float inv = hellAn(lq), rad = welle*3.6;
+  float naht = welle > .001 ? exp(-pow((lq-rad)*6.,2.))*(1.-welle) : 0.;
+  vec3 A = vec3(.05,.052,.06) * exp(-lq*lq*.75) * an0;
+  A += vec3(.085,.082,.076) * exp(-dot(q-zq,q-zq)*1.5) * zw;
+  if (rasterw > .001){
+    // Passkreuze im Abstand der Teile
+    float pxq = zoom*2./r.y; vec2 g = abs(fract(q/.327+.5)-.5)*.327;
+    float kr = max((1.-smoothstep(pxq*.5,pxq*1.3,g.y))*step(g.x,.03), (1.-smoothstep(pxq*.5,pxq*1.3,g.x))*step(g.y,.03));
+    A += vec3(.13,.134,.14) * kr * rasterw * exp(-lq*lq*.85);
+  }
+  A += ringw * .16 * exp(-pow((lq-ringr)*7.,2.));
+  A += naht*.55;
+  vec3 H = vec3(.925,.927,.931) - .05*lq;
+  H *= 1. - .17*ringw*exp(-pow((length(q + L.xy*.09 + vec2(0.,.035)) - ringr)*8.,2.));
+  vec3 col = s.rgb + (1.-s.a)*(H*inv + A*(1.-inv)) + bl*schein*(1.-.8*inv);
+  float al = s.a + (1.-s.a)*inv;
+  float vig = smoothstep(.75,1.9,length(uv*vec2(.72,1.))) * .42 * (1.-inv);
+  col *= 1.-vig; al += (1.-al)*vig;
+  float kn = fract(sin(dot(gl_FragCoord.xy + fract(floor(t*24.)*.137)*vec2(61.,113.), vec2(12.9898,78.233)))*43758.5453) - .5;
+  float st = mix(.034,.018,inv);
+  col = max(col + kn*st*(kn > 0. ? 1. : al), 0.);
+  al += max(-kn,0.)*st*(1.-al);
+  gl_FragColor = vec4(col, clamp(max(al, max(col.r,max(col.g,col.b))), 0., 1.));
+}`;
+
+// Matrizen spaltenweise, wie WebGL sie erwartet
+const mul = (a, b) => { const o = new Array(9); for (let c = 0; c < 3; c++) for (let z = 0; z < 3; z++) o[c * 3 + z] = a[z] * b[c * 3] + a[3 + z] * b[c * 3 + 1] + a[6 + z] * b[c * 3 + 2]; return o; };
+const rx = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, s, 0, -s, c]; };
+const ry = a => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 1, 0, s, 0, c]; };
+const rz = a => { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, -s, c, 0, 0, 0, 1]; };
+
+const cv = $('#szene');
+const gl = cv.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true, depth: false, stencil: false, powerPreference: 'high-performance' });
+const maus = { x: innerWidth * .46, y: innerHeight * .3, zx: innerWidth * .46, zy: innerHeight * .3, zuletzt: -1e5 };
+let kIst = festK || 0, fin = 0, zeit = festT || 0, letzte = performance.now(), sichtbar = true, start = 0;
+let stand = [], tastatur = 0;
+// Lage des Objekts, wenn man es von Hand dreht (als Quaternion: so geht jede Richtung, auch schräg und rundherum)
+const schwung = { x: 0, v: 0, y: null };
+const dreh = { q: [0, 0, 0, 1], wx: 0, wy: 0, an: false, px: 0, py: 0, t: 0, los: 0 }, ort = { x: -9e3, y: 0, r: 0 };
+const drehen = (ax, ay) => {
+  const w = Math.hypot(ax, ay); if (w < 1e-6) return;
+  const s = Math.sin(w / 2) / w, a = [ax * s, ay * s, 0, Math.cos(w / 2)], b = dreh.q;
+  const q = [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+  const n = Math.hypot(...q) * (q[3] < 0 ? -1 : 1); dreh.q = q.map(v => v / n);
+};
+
+function finWert() {
+  // 0 = Finale beginnt, 1 = ganz am Ende der Seite
+  const anf = finale.offsetTop - innerHeight * .55, ende = finale.offsetTop + finale.offsetHeight - innerHeight;
+  return clamp((scrollY - anf) / (ende - anf), 0, 1);
+}
+function kZiel() {
+  // Kurz nachdem „Gravur“ gelesen ist, richtet sich das Band auf und wird zum feinen Ring
+  const s = (scrollY - (finale.offsetTop - innerHeight)) / (innerHeight * 1.35); if (s > 0) return 6 + sanft(clamp(s, 0, 1));
+  return Math.min(6, kBasis());
+}
+function kBasis() {
+  // Kapitelnummer als Kommazahl: 0 = Anfang, 7 = Ende
+  const mitte = scrollY + innerHeight * .5;
+  for (let i = kapitel.length - 1; i >= 0; i--) {
+    const o = kapitel[i].offsetTop, h = kapitel[i].offsetHeight;
+    if (mitte >= o + h * .5) { const n = kapitel[i + 1]; if (!n) return i; return i + clamp((mitte - (o + h * .5)) / ((n.offsetTop + n.offsetHeight * .5) - (o + h * .5)), 0, 1); }
+  }
+  return 0;
+}
+/* Abspann: Im Finale lösen sich ein paar Zeilen von selbst ab, einmal, die letzte bleibt stehen */
+const zeilen = $$('#abspann p'); let zNr = 0, zUhr = 0;
+const zeile = i => { zNr = i; zeilen.forEach((p, n) => p.classList.toggle('an', n === i)); };
+const zWeiter = () => { clearTimeout(zUhr); if (zNr >= zeilen.length - 1) return; zUhr = setTimeout(() => { zeile(zNr + 1); zWeiter(); }, zNr ? 7600 : 8600); };
+$('#abspann').addEventListener('pointerenter', () => clearTimeout(zUhr)); $('#abspann').addEventListener('pointerleave', () => { if (html.classList.contains('fin')) zWeiter(); });
+function hellSetzen(hell, schluss) {
+  if (html.classList.contains('fin') !== schluss) { if (schluss) zWeiter(); else { clearTimeout(zUhr); zeile(0); } }
+  if (html.classList.contains('hell') !== hell) { html.classList.toggle('hell', hell); $('meta[name="theme-color"]').content = hell ? '#ECECEE' : '#0E0F11'; }
+  html.classList.toggle('fin', schluss);
+}
+// Die Lichtwelle läuft über die Seite: Was sie erreicht, wechselt in diesem Moment von hell auf dunkel
+const wellenZiele = [$('.kopf'), ...$$('.kapitel-nav a')].map(el => ({ el, h: false, x: 0, y: 0 }));
+function wellenfront(rad, zoom, abx, aby, w, H) {
+  wellenZiele.forEach(z => {
+    const h = rad > .01 && Math.hypot((z.x - w / 2) / (H / 2) * zoom - abx, (H / 2 - z.y) / (H / 2) * zoom - aby) < rad;
+    if (h !== z.h) { z.h = h; z.el.classList.toggle('h', h); }
+  });
+  html.classList.toggle('schluss', rad > 1.2);
+}
+
+/* Bühne: Wo das Objekt in jedem Kapitel steht und wie groß es ist. Gemessen am Wort, nicht geschätzt. */
+const RADIUS = [.86, .95, .87, .88, 1.3, 1.15, .95, 1.3], HUELLE = [.92, 1, .9, .97, 1.18, 1.24, 1, 1.52];
+// Jede Textzeile eines Kapitels einzeln, damit sie sich nacheinander auflösen können
+const lesen = kapitel.slice(0, -1).map(sek => [...$('.kap-innen', sek).children].map(box => {
+  let el = box; if (box.tagName === 'P') { el = document.createElement('span'); el.className = 'lz'; el.append(...box.childNodes); box.append(el); }
+  return { box, el, y: 0, an: 72, weg: -6, o: 1 };
+}));
+const lage = (el, bis) => { let x = 0, y = 0; for (let e = el; e && e !== bis; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { x, y }; };
+function buehne() {
+  const w = innerWidth, h = innerHeight, H = cv.clientHeight || h, breit = w > 760, kopfU = 66;
+  stand = kapitel.map((sek, i) => {
+    if (i === 7) { const rr = Math.min(.395 * h, .43 * w); return { x: w / 2, y: h / 2, r: rr, s: RADIUS[7] * H / rr }; }
+    const wort = $('.w', sek), cs = getComputedStyle(wort), lw = lage(wort, sek);
+    const oben = i === 0 ? 0 : (h - sek.offsetHeight) / 2;      // der Abschnitt, wenn er in der Bildmitte steht
+    const wRechts = lw.x + wort.offsetWidth - (parseFloat(cs.paddingRight) || 0), wOben = oben + lw.y + (parseFloat(cs.paddingTop) || 0), iOben = oben + lage($('.kap-innen', sek), sek).y;
+    let x, y, rad;
+    if (breit) {
+      const gr = [.27, .2, .43, .27, .3, .29, .3][i]; rad = Math.min(gr * h, gr * .62 * w); y = h * .5;
+      if (i === 2) rad = Math.min(rad, (w - 200 - wRechts) / 2.06);
+      if (i === 0) { rad = Math.min(rad, (wOben - 60) / 1.38); x = wRechts + rad * .72; y = wOben - rad * .38; }
+      else if (i === 1) x = Math.max(w * .7, wRechts + rad * 2.2);
+      else if (i === 2) x = wRechts + rad * 1.06;
+      else if (i === 3) x = Math.max(w * .66, wRechts + rad * 1.5);
+      else if (i === 4) x = Math.max(w * .67, wRechts + rad * 1.15);
+      else if (i === 5) x = Math.max(w * .62, wRechts + rad * .92);
+      else x = Math.max(w * .67, wRechts + rad * 1.12);
+      if (i !== 2) x = Math.min(x, w - rad - (i === 6 ? 150 : 96));
+    } else {
+      const frei = iOben - kopfU, gr = [.42, .3, .56, .38, .42, .4, .4][i];
+      rad = Math.min(gr * w, frei * (i === 2 ? .6 : .46)); x = w * (i === 0 ? .56 : .5);
+      y = i === 0 ? Math.max(kopfU + rad * .9, iOben - rad * 1.0) : i === 2 ? iOben - rad * 1.04 : kopfU + frei * .5;
+    }
+    // Lage des Kapitelworts auf der Seite: So weiß das Metall, was es zu spiegeln hat
+    const wb = wort.offsetWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0), wh = wort.offsetHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+    return { x, y, r: rad, s: RADIUS[i] * H / rad, wx: wRechts - wb / 2, wy: sek.offsetTop + lw.y + (parseFloat(cs.paddingTop) || 0) + wh / 2, wb, em: parseFloat(cs.fontSize) };
+  });
+  wellenZiele.forEach((z, i) => { const b = (i ? z.el : $('.wort')).getBoundingClientRect(); z.x = i ? b.right - 20 : b.left + b.width / 2; z.y = b.top + b.height / 2; });
+  lesen.forEach((teile, i) => {
+    const sek = kapitel[i], oben = i === 0 ? 0 : (h - sek.offsetHeight) / 2, u = stand[i].y + stand[i].r;
+    teile.forEach(z => { const y = lage(z.box, sek).y; z.y = sek.offsetTop + y; z.an = Math.min(oben + y - u, 72); z.weg = Math.min(z.an - 44, -6); });
+  });
+}
+
+/* ---------- Gravur: der Name des Besuchers im Metall ---------- */
+const feld = $('#name'), marke = $('#marke'), RUND = 2 * Math.PI * .912, HOCH = .235;   // Umfang des Bandes, halbe Höhe der Schrift
+const gravur = { text: '', teile: 3, breite: 1, neu: true, front: 0, glut: 0, wink: 0, tiefe: 0, zeigt: 0 };
+const sauber = t => t.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').slice(0, 28);
+const gZeichnung = document.createElement('canvas'); gZeichnung.width = 2048; gZeichnung.height = 256;
+function gravurZeichnen() {
+  const c = gZeichnung.getContext('2d'), text = gravur.text || 'Ihr Name', SCHRIFT = '"Gloock",Georgia,serif';
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, 2048, 256);
+  // Größe so wählen, dass der Name von vorn lesbar ist, und so oft wiederholen, dass der Ring rundum gefüllt ist
+  c.font = '100px ' + SCHRIFT; const b100 = Math.max(20, c.measureText(text).width);
+  let gr = Math.min(.37, 1.38 / (b100 / 100)); gr = Math.max(gr, .17);
+  const breite = b100 / 100 * gr, luft = .34; gravur.teile = Math.max(1, Math.min(6, Math.floor(RUND / (breite + luft)))); gravur.breite = breite;
+  const einheit = RUND / gravur.teile, sx = 2048 / einheit, sy = 256 / (2 * HOCH);
+  c.setTransform(sx / 100, 0, 0, sy / 100, 0, 0); c.font = gr * 100 + 'px ' + SCHRIFT; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
+  const mx = einheit * 50, my = HOCH * 100 + gr * 34, stufen = 7, breit = gr * 7;
+  // Schräge Flanken: außen flach, zur Kante hin tief
+  for (let i = 0; i <= stufen; i++) {
+    const g = Math.round(255 * Math.pow(i / stufen, 1.1) * .82), f = `rgb(${g},${g},${g})`; c.strokeStyle = c.fillStyle = i === stufen ? '#fff' : f;
+    if (i < stufen) { c.lineWidth = breit * (1 - i / stufen); c.strokeText(text, mx, my); }
+    else c.fillText(text, mx, my);
+  }
+  // Zwischen zwei Namen sitzt eine kleine Raute
+  c.fillStyle = '#fff'; for (const x of [0, einheit * 100]) { c.beginPath(); const r = gr * 10, y = HOCH * 100 + gr * 6; c.moveTo(x - r, y); c.lineTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.fill(); }
+}
+function nameSetzen(t, sofort) {
+  const alt = gravur.text; gravur.text = sauber(t).trim(); if (alt === gravur.text && !gravur.neu) return;
+  const vorher = gravur.breite, teileVor = gravur.teile; gravurZeichnen(); gravur.neu = true;
+  // Der Stichel setzt am neuen Buchstaben an und läuft bis zum Ende des Namens
+  if (!sofort) { const einheit = RUND / gravur.teile, anf = .5 - gravur.breite / einheit / 2; gravur.front = gravur.text.startsWith(alt) && alt && teileVor === gravur.teile ? Math.max(anf, .5 + gravur.breite / einheit / 2 - Math.max(.03, Math.abs(gravur.breite - vorher) / einheit * 1.4)) : anf; gravur.glut = 1; }
+  // Im Finale steht statt „Ihre Marke“ der eigene Name
+  marke.textContent = gravur.text || 'Ihre Marke'; markePassen();
+}
+function markePassen() {
+  marke.style.fontSize = ''; const platz = $('.finale .kap-innen').clientWidth * (innerWidth > 760 ? .98 : .9), b = marke.offsetWidth;
+  if (b > platz && platz > 0) marke.style.fontSize = Math.max(.34, platz / b).toFixed(3) + 'em';
+}
+feld.addEventListener('input', () => nameSetzen(feld.value));
+feld.addEventListener('keydown', e => { if (e.key === 'Enter') feld.blur(); });
+
+/* ---------- Kapitelwörter als Leuchtschrift für die Spiegelung ---------- */
+const wZeichnung = document.createElement('canvas'); wZeichnung.width = wZeichnung.height = 1024; let wNeu = true;
+const wBreite = [];
+function woerterZeichnen() {
+  const c = wZeichnung.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 1024, 1024); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  kapitel.slice(0, -1).forEach((sek, i) => {
+    const text = ($('h1,h2', sek).getAttribute('aria-label') || $('.w', sek).textContent); c.font = '100px "Gloock",Georgia,serif'; const b = c.measureText(text).width;
+    c.save(); c.translate(512, i * 128 + 64); c.scale(960 / b, 1); c.fillText(text, 0, 34); c.restore(); wBreite[i] = b / 100;   // waagerecht gestreckt: nutzt die ganze Zeile
+  });
+  wNeu = true;
+}
+
+function ohne3d() {
+  html.classList.add('ohne');
+  // Ohne 3D: Das Finale schaltet trotzdem auf hell und zeigt den Schluss
+  const pruef = () => { const f = finWert(); hellSetzen(f > .6, f > .8); };
+  const alle = $$('.kopf,.kapitel-nav a'); addEventListener('scroll', () => alle.forEach(a => a.classList.toggle('h', html.classList.contains('hell'))), { passive: true });
+  addEventListener('scroll', pruef, { passive: true }); pruef();
+}
+
+if (gl) {
+  let P, Z, U, aktiv = false, guete = true; const pixel = new Uint8Array(4);
+  const dpr = () => Math.min(window.devicePixelRatio || 1, 2);
+  let dichte = Math.min(dpr(), touch ? 1.3 : 1), deckel = touch ? 2 : 2.4;
+  const hoechst = () => Math.min(dpr() * (touch ? 1 : 1.5), deckel);   // am Rechner darf das Objekt feiner gerechnet werden, als der Bildschirm zeigt
+  const luftMs = touch ? 9 : 6.5;   // so schnell muss das Objekt sein, damit es feiner gerechnet werden darf
+  const mess = { n: 0, gut: 0, hoch: 0, w: 0, h: 0, vor: null, nach: 0, ruhe: 0, zaeh: 0 };
+  const prog = fs => {
+    const p = gl.createProgram();
+    for (const [typ, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(typ); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); }
+    gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+    const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const name = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, ''); u[name] = gl.getUniformLocation(p, name); }
+    return { p, u };
+  };
+  const ziel = () => {
+    const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    for (const [n, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, n, v);
+    const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    return { tex, fb, w: 0, h: 0 };
+  };
+  // Bildtexturen (Kapitelwörter, Gravur) mit Verkleinerungsstufen, damit sie in jeder Größe ruhig stehen
+  const aniso = () => gl.getExtension('EXT_texture_filter_anisotropic');
+  const bildTextur = wdh => {
+    const tex = gl.createTexture(), x = aniso(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wdh ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (x) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(x.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    return tex;
+  };
+  const laden = (tex, quelle, kopf) => { gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, kopf); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, quelle); gl.generateMipmap(gl.TEXTURE_2D); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); };
+  const gravurStand = (k, dt, still, auf) => {
+    const da = clamp(1 - Math.abs(k - 6) / .75, 0, 1), s = dt / 1000, einheit = RUND / gravur.teile, halb = gravur.breite / einheit / 2;
+    // Beim Betreten des Kapitels wird einmal graviert
+    if (k < 5.3) { gravur.front = .5 - halb - .02; gravur.zeigt = 0; }
+    else if (k > 5.72 && !gravur.zeigt) { gravur.zeigt = 1; gravur.glut = 1; }
+    if (gravur.zeigt || festK !== null || still) { gravur.front = still || festK !== null ? 1.1 : Math.min(1.1, gravur.front + s * (gravur.front < .5 + halb ? Math.max(.34, halb * 1.1) : 2)); }
+    gravur.glut = gravur.front > .5 + halb ? gravur.glut * Math.exp(-s * 5) : gravur.glut;
+    // Lange Namen pendeln weiter, damit man sie ganz lesen kann
+    const weite = Math.max(.07, gravur.breite / .912 / 2 - .74); gravur.wink = Math.sin(zeit * (weite > .25 ? .32 : .42)) * weite + (k - 6) * 1.1 * (1 - auf);
+    gl.uniform4f(U.gv, gravur.teile, .5 + gravur.wink / (2 * Math.PI) * gravur.teile, gravur.front, still ? 0 : gravur.glut);
+    gl.uniform4f(U.gf, sanft(da) * (1 - sanft(clamp((auf - .1) / .4, 0, 1))), HOCH, 0, 0);
+  };
+  const wortStand = (k, ki, kf, w, H, zoom, kam, abx, aby, an) => {
+    const i = Math.min(6, Math.round(k)), st = stand[i], staerke = k > 6.5 ? 0 : 1 - sanft(clamp((Math.abs(k - i) - .18) / .16, 0, 1)), e = zoom / (H / 2) * kam / 2;
+    const bereit = kapitel[i].classList.contains('da') ? 1 : 0; wortDa = lerp(wortDa, bereit, .04);
+    gl.uniform4f(U.wo, Math.max((st.wx - w / 2) * e - abx * kam / 2, WORTLINKS[i] + st.wb * e / 2 * WORTGROSS[i]), (H / 2 - (st.wy - scrollY)) * e - aby * kam / 2, st.wb * e / 2 * 1024 / 960 * WORTGROSS[i], st.em * .64 * e * WORTGROSS[i]);
+    gl.uniform3f(U.wz, i, WORTKRAFT[i] * staerke * an * (festK !== null ? 1 : wortDa), WORTWEIT[i]);
+    if (wNeu) { laden(Z.w, wZeichnung, false); wNeu = false; } if (gravur.neu) { laden(Z.g, gZeichnung, true); gravur.neu = false; }
+    textur(U.tw, Z.w, 2); textur(U.tg, Z.g, 3); gl.activeTexture(gl.TEXTURE0);
+  };
+  // Je Kapitel so gerückt, dass die gespiegelte Schrift frei neben den Lichtern steht
+  const WORTKRAFT = [.95, .9, .9, .7, .8, .85, 0], WORTWEIT = [2.7, 2.2, 2, 2.2, 2, 2.2, 2], WORTGROSS = [1.4, 1.5, 1.2, 1.2, 1.7, 2, 1], WORTLINKS = [-2.6, -2, -9, -3, -2, -1.4, -9]; let wortDa = 0;
+  const mass = (z, w, h) => { if (z.w === w && z.h === h) return; z.w = w; z.h = h; gl.bindTexture(gl.TEXTURE_2D, z.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); };
+  const masse = () => {
+    const cw = cv.clientWidth || innerWidth, ch = cv.clientHeight || innerHeight; let bw = cw * dpr(), bh = ch * dpr();
+    const zuviel = Math.sqrt(bw * bh / 3.7e6); if (zuviel > 1) { bw /= zuviel; bh /= zuviel; }
+    bw = Math.max(2, Math.round(bw)); bh = Math.max(2, Math.round(bh));
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+    // Das Objekt wird kleiner gerechnet als der Rest und im letzten Schritt geglättet vergrößert
+    const f = Math.min(1.5, dichte * cw / bw);
+    mass(Z.s, Math.max(2, Math.round(bw * f)), Math.max(2, Math.round(bh * f)));
+    const vw = Math.max(2, Z.s.w >> 2), vh = Math.max(2, Z.s.h >> 2); mass(Z.a, vw, vh); mass(Z.b, vw, vh);
+  };
+  const aufbau = () => {
+    const abl = gl.getExtension('OES_standard_derivatives');
+    P = { szene: (abl && prog(ABL + SZENE)) || prog(SZENE), glanz: prog(GLANZ), weich: prog(WEICH), fertig: prog(FERTIG) };
+    if (!P.szene || !P.glanz || !P.weich || !P.fertig) return false;
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    Z = { s: ziel(), a: ziel(), b: ziel(), w: bildTextur(false), g: bildTextur(true) }; wNeu = gravur.neu = true; masse();
+    return true;
+  };
+  const mal = (pr, z, w, h) => { gl.bindFramebuffer(gl.FRAMEBUFFER, z ? z.fb : null); gl.viewport(0, 0, w, h); gl.useProgram(pr.p); U = pr.u; };
+  const textur = (ort, tex, platz) => { gl.activeTexture(gl.TEXTURE0 + platz); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(ort, platz); };
+
+  const bild = jetzt => {
+    if (!sichtbar || !aktiv) return;
+    const dt = Math.min(80, jetzt - letzte); letzte = jetzt;
+    if (innerWidth !== mess.w || innerHeight !== mess.h) { mess.w = innerWidth; mess.h = innerHeight; masse(); buehne(); markePassen(); }
+    // Gemessen wird am Anfang dicht hintereinander (schnell auf volle Schärfe), später in Ruhe
+    mess.n++;
+    const luft = dichte < hoechst() - .01, abstand = mess.zaeh ? 12 : mess.n < 280 ? (luft ? 8 : 40) : luft ? 90 : 240;
+    const probe = mess.n === mess.nach || (mess.n >= 24 && mess.n % abstand === 0);
+    const still = ruhig.matches;
+    if (!still && festT === null) zeit += dt / 1000;
+    kIst = festK !== null ? festK : still ? Math.round(kZiel()) : lerp(kIst, kZiel(), 1 - Math.exp(-dt / 260));
+    const k = clamp(kIst, 0, 7), ki = Math.min(6, Math.floor(k)), kf = k - ki;
+    // Schnelles Scrollen nimmt das Objekt ein Stück mit. Hört man auf, schwingt es aus und kommt zur Ruhe.
+    if (schwung.y === null) schwung.y = scrollY;
+    if (still) schwung.x = schwung.v = 0;
+    else if (dt > 0) {
+      const tempo = clamp((scrollY - schwung.y) / Math.max(innerHeight, 1) / (dt / 1000), -3, 3); schwung.y = scrollY;
+      for (let rest = dt; rest > 0; rest -= 16) { const h = Math.min(rest, 16) / 1000; schwung.v += (Math.sign(tempo) * Math.pow(Math.abs(tempo), .6) * 4.5 - 38 * schwung.x - 4.2 * schwung.v) * h; schwung.x += schwung.v * h; }
+    }
+    const pendel = schwung.x * (1 - sanft(clamp((k - 6.4) / .4, 0, 1)));
+    fin = still ? finWert() : lerp(fin, finWert(), 1 - Math.exp(-dt / 220));
+    const welle = sanft(clamp((fin - .42) / .4, 0, 1));
+    const gew = j => clamp(1 - Math.abs(k - j), 0, 1);
+
+    // Licht an: erst die Kanten, dann der Streifen, dann die große Wanne
+    const T = start ? (still ? 9 : (jetzt - start) / 1000) : 0;
+    const g3 = sanft(gew(3)), dimm = 1 - .72 * g3;
+    const an = [sanft(clamp((T - .1) / 1.3, 0, 1)), sanft(clamp((T - .8) / 1.4, 0, 1)) * dimm, sanft(clamp((T - 1.5) / 1.8, 0, 1)) * dimm];
+
+    // Wo steht das Objekt, wie groß ist es
+    const a = stand[ki], b = stand[ki + 1] || a, m = sanft(kf), w = innerWidth, H = cv.clientHeight || innerHeight;
+    // Öffnet sich am Handy die Tastatur, rückt das Objekt mit in den sichtbaren Teil
+    tastatur = lerp(tastatur, document.activeElement === feld && window.visualViewport ? visualViewport.offsetTop : 0, .12);
+    const kam = 3.3 - .8 * Math.exp(-Math.pow(k - 2, 2) * 2.2);
+    const zoom = lerp(a.s, b.s, m) / kam;
+    const abx = (lerp(a.x, b.x, m) - w / 2) / (H / 2) * zoom, aby = (H / 2 - lerp(a.y, b.y, m) - tastatur + pendel * lerp(a.r, b.r, m) * .5) / (H / 2) * zoom;
+
+    ort.x = lerp(a.x, b.x, m); ort.y = lerp(a.y, b.y, m); ort.r = html.classList.contains('fin') ? 0 : lerp(a.r, b.r, m);
+    // Am Handy steht das Objekt über dem Text: Jede Zeile blendet aus, kurz bevor sie das Metall erreicht. „Gravur“ weicht überall dem Ring.
+    const unten = ort.y + lerp(a.r, b.r, m);
+    lesen.forEach((teile, i) => teile.forEach(z => {
+      let o = w > 760 ? 1 : sanft(clamp((z.y - scrollY - unten - z.weg) / (z.an - z.weg), 0, 1));
+      if (i === 6) o *= 1 - sanft(clamp((k - 6.06) / .3, 0, 1));
+      if (i === 6 && document.activeElement === feld) o = 1;
+      if (Math.abs(o - z.o) > .004 || (o === 1 && z.o !== 1)) { z.o = o; z.el.style.opacity = o === 1 ? '' : o.toFixed(3); }
+    }));
+    // Von Hand gedreht: Nach dem Loslassen dreht das Objekt mit Schwung aus und findet dann ruhig in seine Lage zurück
+    if (!dreh.an) {
+      const s = dt / 1000, tempo = Math.hypot(dreh.wx, dreh.wy);
+      if (still) { dreh.q = [0, 0, 0, 1]; dreh.wx = dreh.wy = 0; }
+      else {
+        if (tempo > .02) { drehen(dreh.wx * s, dreh.wy * s); const br = Math.exp(-s * 1.9); dreh.wx *= br; dreh.wy *= br; }
+        if (tempo < .5 && jetzt - dreh.los > 1100) { const z = 1 - Math.exp(-dt / 650), q = dreh.q.map((v, i) => lerp(v, i === 3 ? 1 : 0, z)), n = Math.hypot(...q); dreh.q = q.map(v => v / n); }
+      }
+    }
+    // Zeiger: Wer nichts bewegt, dem kreist das Licht von selbst um das Objekt
+    if (jetzt - maus.zuletzt > 3500 && !still) { const rr = lerp(a.r, b.r, m); maus.zx = lerp(a.x, b.x, m) + rr * 1.05 * Math.cos(zeit * .45); maus.zy = lerp(a.y, b.y, m) - rr * (.25 + .8 * Math.sin(zeit * .38)); }
+    const zug = still ? 1 : 1 - Math.exp(-dt / 190);
+    maus.x = lerp(maus.x, maus.zx, zug); maus.y = lerp(maus.y, maus.zy, zug);
+    const zqx = (maus.x - w / 2) / (H / 2) * zoom - abx, zqy = (H / 2 - maus.y) / (H / 2) * zoom - aby;
+    const lt = lerp(.22, .13, g3), ll = Math.hypot(zqx, zqy, lt), L = [zqx / ll, zqy / ll, lt / ll];
+
+    gl.disable(gl.BLEND);
+    /* 1 – das Objekt */
+    mal(P.szene, Z.s, Z.s.w, Z.s.h);
+    gl.uniform2f(U.r, Z.s.w, Z.s.h); gl.uniform2f(U.ab, abx, aby); gl.uniform1f(U.zoom, zoom); gl.uniform1f(U.welle, welle);
+    const offen = sanft(clamp((k - 5.15) / .7, 0, 1)), auf = sanft(clamp((k - 6.1) / .85, 0, 1));
+    gl.uniform4f(U.band, lerp(lerp(.24, .86, offen), 1.3, auf), lerp(lerp(.3, .052, offen), .04, auf), lerp(lerp(.34, .31, offen), .04, auf), lerp(lerp(.28, .036, offen), .04, auf));
+    // Kristall → Kugel → 27 Teile, und 27 Teile → ein Tropfen
+    const teil = k < 4 ? sanft(clamp((k - 3.4) / .42, 0, 1)) : 1 - sanft(clamp((k - 4.16) / .46, 0, 1));
+    gl.uniform3f(U.gi, .54 * teil, lerp(9, 64, Math.pow(teil, 1.6)), k < 4 ? sanft(clamp((k - 3.16) / .3, 0, 1)) : 1 - sanft(clamp((k - 4.5) / .34, 0, 1)));
+    gl.uniform1f(U.t, zeit); gl.uniform1f(U.k, k); gl.uniform1f(U.kam, kam); gl.uniform1f(U.auf, auf);
+    const hr = k >= 7 ? HUELLE[7] : kf < .2 ? HUELLE[ki] : kf > .8 ? HUELLE[ki + 1] : Math.max(HUELLE[ki], HUELLE[ki + 1]);
+    gl.uniform1f(U.huelle, hr * hr);
+    gl.uniform1f(U.spiegel, guete && ((k > .2 && k < 1.75) || (k > 3.25 && k < 6.6)) ? 1 : 0);
+    gl.uniform1f(U.glut, .3 * sanft(clamp((fin - .16) / .26, 0, 1)) * (1 - sanft(clamp((fin - .42) / .12, 0, 1))));
+    gl.uniform3fv(U.L, L); gl.uniform3fv(U.an, an); gl.uniform3f(U.lz, (1.5 - 1.2 * g3) * an[0], 46, lerp(.35, .1, g3)); gl.uniform1f(U.lf, 2.4 * g3 * an[0]);
+    const sx = still ? 0 : maus.x / w - .5, sy = still ? 0 : maus.y / innerHeight - .5;
+    gl.uniformMatrix3fv(U.K, false, mul(ry(sx * .1), rx(sy * .07)));
+    const [qx, qy, qz, qw] = dreh.q;
+    gl.uniformMatrix3fv(U.G, false, mul([1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy - qz * qw), 2 * (qx * qz + qy * qw), 2 * (qx * qy + qz * qw), 1 - 2 * (qx * qx + qz * qz), 2 * (qy * qz - qx * qw), 2 * (qx * qz - qy * qw), 2 * (qy * qz + qx * qw), 1 - 2 * (qx * qx + qy * qy)], rx(pendel)));
+    const wechsel = sanft(clamp((kf - .2) / .6, 0, 1));
+    gl.uniform2f(U.sw, lerp(-2.4, 2.4, wechsel), Math.sin(Math.PI * wechsel) * 1.9 * an[2]);
+    const gang = Math.min(k, 6) * .9;                              // das Objekt dreht sich mit dem Scrollen weiter
+    gl.uniformMatrix3fv(U.M1, false, mul(rx(1.1), mul(rz(zeit * .22), ry(gang))));
+    gl.uniformMatrix3fv(U.M2, false, mul(rz(.36 + .1 * Math.sin(zeit * .31)), mul(rx(.3 + .12 * Math.cos(zeit * .23)), ry(gang * .6))));
+    gl.uniformMatrix3fv(U.M3, false, mul(rz(.5), mul(rx(.2), ry(zeit * .18 + gang))));
+    // Präzision: Das Raster dreht in exakten Vierteldrehungen weiter und rastet ein
+    const ph = zeit / 6, e = clamp((ph % 1 - .58) / .42, 0, 1);
+    gl.uniformMatrix3fv(U.M4, false, mul(ry((Math.floor(ph) + e * e * e * (e * (6 * e - 15) + 10)) * Math.PI / 2), rx(.22)));
+    gl.uniformMatrix3fv(U.M6, false, mul(rx(lerp(.36 + .05 * Math.sin(zeit * .33), 1.5708 + .07 * Math.sin(zeit * .27), auf)), mul(rz(lerp(-.2, 0, auf)), ry(lerp(0, .09 * Math.sin(zeit * .35), auf)))));
+    gravurStand(k, dt, still, auf); wortStand(k, ki, kf, w, H, zoom, kam, abx, aby, an[2]);
+    gl.uniform3fv(U.B, [.45 * Math.sin(zeit * .7), .35 * Math.cos(zeit * .9), .2 * Math.sin(zeit * .5), -.5 * Math.cos(zeit * .6), .3 * Math.sin(zeit * .8), 0, .1 * Math.sin(zeit), -.5 * Math.cos(zeit * .5), .3 * Math.cos(zeit * .7), .55 * Math.cos(zeit * .43 + 2), .42 * Math.sin(zeit * .61 + 1), -.15 * Math.sin(zeit * .37)]);
+    gl.uniform3fv(U.S, [0, 1, 2].flatMap(n => { const wi = zeit * .45 + n * 2.0944; return [Math.cos(wi), 0, Math.sin(wi)]; }));
+    const t0 = probe ? performance.now() : 0;
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    let neu = false;
+    if (probe) {
+      // Bildschärfe selbst anpassen: Ab und zu wird gemessen, wie lange das Objekt wirklich braucht.
+      // Dauert es zu lange, wird es gröber gerechnet, aber nur, wenn das auch hilft. Ist viel Luft, feiner.
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      const ms = performance.now() - t0, oben = hoechst();
+      if (mess.vor) {
+        if (ms > mess.vor.ms * .85) { dichte = mess.vor.dichte; mess.ruhe = mess.n + 600; neu = true; }
+        else { if (mess.vor.hoch) deckel = mess.vor.dichte / 1.08; if (dichte <= .5) guete = false; mess.ruhe = mess.n + 45; }
+        mess.vor = null; mess.zaeh = 0;
+      } else if (ms > 14 && dichte > .5 && mess.n > mess.ruhe && mess.n > 70 && ++mess.zaeh >= 2) {
+        mess.vor = { ms, dichte, hoch: mess.hoch }; mess.nach = mess.n + 3; dichte = Math.max(.5, dichte * clamp(Math.sqrt(10 / ms), .62, .9));
+        mess.gut = 0; mess.hoch = 0; neu = true;
+      } else if (ms < luftMs && dichte < oben - .01 && (mess.n < 280 || ++mess.gut >= 2)) { dichte = Math.min(oben, dichte * clamp(Math.sqrt((touch ? 10.5 : 7) / ms), 1.1, 1.35)); mess.gut = 0; mess.zaeh = 0; mess.hoch = 1; neu = true; }
+      else { mess.hoch = 0; if (ms <= 14) mess.zaeh = 0; if (ms >= luftMs) mess.gut = 0; }
+    }
+    /* 2 – der Schein um die hellsten Stellen */
+    mal(P.glanz, Z.a, Z.a.w, Z.a.h); textur(U.s0, Z.s.tex, 0); gl.uniform2f(U.zi, 1 / Z.a.w, 1 / Z.a.h); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const fein = Z.s.h / (cv.clientHeight || innerHeight);   // der Schein bleibt gleich breit, egal wie fein gerechnet wird
+    for (const weite of [fein, 2.2 * fein]) {
+      mal(P.weich, Z.b, Z.b.w, Z.b.h); textur(U.s0, Z.a.tex, 0); gl.uniform2f(U.zi, 1 / Z.b.w, 1 / Z.b.h); gl.uniform2f(U.ri, weite / Z.b.w, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      mal(P.weich, Z.a, Z.a.w, Z.a.h); textur(U.s0, Z.b.tex, 0); gl.uniform2f(U.zi, 1 / Z.a.w, 1 / Z.a.h); gl.uniform2f(U.ri, 0, weite / Z.a.h); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    /* 3 – alles zusammen, in voller Schärfe */
+    mal(P.fertig, null, cv.width, cv.height); textur(U.s0, Z.s.tex, 0); textur(U.s1, Z.a.tex, 1);
+    gl.uniform2f(U.r, cv.width, cv.height); gl.uniform2f(U.zi, 1 / cv.width, 1 / cv.height); gl.uniform2f(U.zs, 1 / Z.s.w, 1 / Z.s.h);
+    gl.uniform2f(U.ab, abx, aby); gl.uniform1f(U.zoom, zoom); gl.uniform1f(U.welle, welle); gl.uniform1f(U.t, zeit);
+    gl.uniform2f(U.zq, zqx, zqy); gl.uniform3fv(U.L, L);
+    gl.uniform1f(U.schein, .42); gl.uniform1f(U.rasterw, sanft(clamp(gew(4) * 1.6 - .6, 0, 1))); gl.uniform1f(U.zw, (.3 + 1.1 * g3) * an[0]);
+    gl.uniform1f(U.ringw, auf * auf); gl.uniform1f(U.ringr, 2 * lerp(.86, 1.3, auf) / kam); gl.uniform1f(U.an0, an[0]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    hellSetzen(welle > .55, fin > .8);
+    wellenfront(welle * 3.6, zoom, abx, aby, w, H);
+    if (neu) masse();
+  };
+  const takt = jetzt => { requestAnimationFrame(takt); bild(jetzt); };
+  if (frage.has('pruef')) window.__platin = { bild, gl, stand: () => ({ pendel: schwung.x, dichte, guete, szene: [Z.s.w, Z.s.h], cv: [cv.width, cv.height], k: kIst }), dichte: v => { dichte = v; mess.ruhe = 1e9; masse(); }, k: v => { festK = v; } };
+
+  if (aufbau()) {
+    aktiv = true;
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); aktiv = false; });
+    cv.addEventListener('webglcontextrestored', () => { aktiv = aufbau(); letzte = performance.now(); });
+    document.addEventListener('visibilitychange', () => { sichtbar = !document.hidden; letzte = performance.now(); });
+    requestAnimationFrame(takt);
+  } else ohne3d();
+} else ohne3d();
+/* ---------- Zeiger: Licht führen, Objekt greifen und drehen ---------- */
+const amObjekt = e => Math.hypot(e.clientX - ort.x, e.clientY - ort.y) < ort.r * .95 && !e.target.closest('a,button,input,label');
+const los = () => { if (dreh.an) { dreh.an = false; dreh.los = performance.now(); if (dreh.los - dreh.t > 120) dreh.wx = dreh.wy = 0; html.classList.remove('zieht'); } };
+addEventListener('pointermove', e => {
+  maus.zx = e.clientX; maus.zy = e.clientY; maus.zuletzt = performance.now();
+  if (dreh.an) {
+    // Eine Objektbreite ziehen = eine halbe Umdrehung. Schräg ziehen dreht schräg.
+    const f = Math.PI / (2 * Math.max(90, ort.r)), ay = (e.clientX - dreh.px) * f, ax = (e.clientY - dreh.py) * f, jetzt = performance.now(), s = Math.max(.008, (jetzt - dreh.t) / 1000);
+    dreh.px = e.clientX; dreh.py = e.clientY; dreh.t = jetzt;
+    drehen(ax, ay); dreh.wx = clamp(lerp(dreh.wx, ax / s, .5), -9, 9); dreh.wy = clamp(lerp(dreh.wy, ay / s, .5), -9, 9);
+  } else if (e.pointerType === 'mouse') html.classList.toggle('greif', amObjekt(e));
+}, { passive: true });
+addEventListener('pointerdown', e => {
+  maus.zx = e.clientX; maus.zy = e.clientY; maus.zuletzt = performance.now();
+  if (e.button || !amObjekt(e)) return;
+  // Am Handy beginnt das Drehen mit seitlichem Wischen; gerade hoch und runter bleibt Scrollen
+  dreh.an = true; dreh.px = e.clientX; dreh.py = e.clientY; dreh.t = performance.now(); dreh.wx = dreh.wy = 0;
+  html.classList.add('zieht'); if (e.pointerType === 'mouse') e.preventDefault();
+});
+addEventListener('pointerup', los); addEventListener('pointercancel', los); addEventListener('blur', los);
+
+/* ---------- Text erscheint, Kapitelanzeige ---------- */
+const nav = $$('.kapitel-nav a');
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { const i = kapitel.indexOf(e.target); nav.forEach((a, n) => a.setAttribute('aria-current', n === i - 1)); }
+}), { rootMargin: '-35% 0px -35% 0px' });
+kapitel.forEach(k => io.observe(k));
+// Der Auftritt beginnt erst, wenn der Text wirklich im Bild steht
+const auftritt = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.closest('[data-kap]').classList.add('da'); auftritt.unobserve(e.target); } }), { rootMargin: '0px 0px -14% 0px', threshold: .25 });
+kapitel.slice(1, -1).forEach(k => auftritt.observe($('.kap-innen', k)));
+addEventListener('scroll', () => { if (scrollY > 40) html.classList.add('gescrollt'); }, { passive: true });
+// Läuft ein Kapiteltext oben unter der Kopfzeile durch, tritt die Wortmarke kurz zurück
+const obenDurch = new Set(), kopfwache = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? obenDurch.add(e.target) : obenDurch.delete(e.target)); html.classList.toggle('oben', obenDurch.size > 0); }, { rootMargin: '0px 0px -90% 0px' });
+kapitel.slice(0, -1).forEach(k => kopfwache.observe($('.kap-innen', k)));
+
+/* ---------- Weiches Scrollen mit dem Mausrad ---------- */
+const weich = { ziel: scrollY, ist: scrollY, laeuft: false };
+const nach = y => { weich.ziel = clamp(y, 0, html.scrollHeight - innerHeight); if (ruhig.matches || touch) return scrollTo(0, weich.ziel); if (!weich.laeuft) { weich.ist = scrollY; weich.laeuft = true; requestAnimationFrame(gleit); } };
+const gleit = () => { weich.ist = lerp(weich.ist, weich.ziel, .09); if (Math.abs(weich.ziel - weich.ist) < .5) { weich.ist = weich.ziel; weich.laeuft = false; } scrollTo(0, weich.ist); if (weich.laeuft) requestAnimationFrame(gleit); };
+if (!touch) addEventListener('wheel', e => { if (e.ctrlKey || ruhig.matches || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); if (!weich.laeuft) weich.ziel = scrollY; nach(weich.ziel + e.deltaY * (e.deltaMode === 1 ? 32 : 1)); }, { passive: false });
+['keydown', 'pointerdown', 'touchstart'].forEach(ev => addEventListener(ev, () => { weich.laeuft = false; }, { passive: true }));
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  const z = $(a.getAttribute('href')); if (!z) return; e.preventDefault();
+  nach(z === finale ? html.scrollHeight : z === kapitel[0] ? 0 : z.offsetTop + (z.offsetHeight - innerHeight) / 2);
+});
+
+/* ---------- Auftakt ---------- */
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { woerterZeichnen(); const vor = frage.get('marke'); if (vor) feld.value = sauber(vor); gravurZeichnen(); if (vor) nameSetzen(vor, true); buehne(); setTimeout(() => { html.classList.add('bereit'); start = performance.now(); kapitel[0].classList.add('da'); }, 250); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+PLATIN – eine Studie von Webhafen (Fassung Dezember 2026)
+=========================================================
+
+Neu in dieser Fassung
+- Kapitel "Gravur": Besucher schreiben ihren Namen, er wird live in einen
+  Platinring graviert. Im Finale steht dann "<Name> in dieser Güte."
+- Das Kapitelwort spiegelt sich im Metall.
+- Schmelzende Übergänge: Kristall -> Barren -> 27 Kugeln -> Tropfen -> Ring.
+- Behoben: zackiger Glanz auf der gebürsteten Fläche, gepunktete Ringkante,
+  helle Schrift auf hellem Grund während der Lichtwelle.
+
+Persönlicher Link für Interessenten
+  https://platin.web-hafen.de/?marke=Tischlerei+Müller
+  Der Name steht dann schon im Ring und im Finale (höchstens 28 Zeichen).
+  Der Name aus so einem Link steht wie jede Adresse im Server-Protokoll.
+  Was Besucher selbst eintippen, wird nicht übertragen.
+
+So kommt sie online
+1. Sicherung: die jetzige index.html und vorschau.jpg vom Server
+   herunterladen.
+2. website.zip und install.php in den Ordner der Platin-Seite hochladen.
+3. https://platin.web-hafen.de/install.php aufrufen, "Jetzt installieren".
+   Der Installer löscht sich und das ZIP danach selbst.
+4. Seite mit Strg+F5 neu laden.
+
+Bleibt auf dem Server unverändert (nicht im ZIP)
+  .htaccess, robots.txt, webhafen-besuch.js und webhafen-besuch.php
+
+Schriften: Gloock, Hanken Grotesk (SIL Open Font License, siehe fonts/).
