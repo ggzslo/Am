@@ -23,7 +23,7 @@ const giebel = (k, e, b, t, y, hoch, d, o) => { for (const s of [1, -1]) k.profi
 
 /** Halle mit Tor, begehbar. o: b,t,h,first, wandE, dachE, wandF, dachF, tor:[{seite,x,b,h}], fenster */
 export function halle(k, o) {
-  const { b, t, h } = o, d = 0.22, wo = { farbe: o.wandF, ao: 1 }, T = o.tor || [], f = o.fenster ?? 0;
+  k.drinnen(o.b / 2 + 0.2, o.t / 2 + 0.2, o.h - 0.3); const { b, t, h } = o, d = 0.22, wo = { farbe: o.wandF, ao: 1 }, T = o.tor || [], f = o.fenster ?? 0;
   const oe = (s) => [...T.filter((q) => q.seite === s).map((q) => ({ x: q.x || 0, b: q.b, h: q.h })), ...(o.oeff || []).filter((q) => q.seite === s)];
   k.in(0, 0, t / 2 - d / 2, 0, () => wand(k, o.wandE, b, h, d, oe('s'), wo)); k.in(0, 0, -t / 2 + d / 2, Math.PI, () => wand(k, o.wandE, b, h, d, oe('n'), wo));
   k.in(b / 2 - d / 2, 0, 0, Math.PI / 2, () => wand(k, o.wandE, t - d * 2, h, d, oe('o'), wo)); k.in(-b / 2 + d / 2, 0, 0, -Math.PI / 2, () => wand(k, o.wandE, t - d * 2, h, d, oe('w'), wo));
@@ -57,7 +57,7 @@ export function palette(k, x, y, z, ry = 0) { k.in(x, y, z, ry, () => { for (let
 export function kiste(k, b, h, t, x, y, z, ry = 0, farbe) { k.in(x, y, z, ry, () => { k.box('bretter', b, h, t, 0, 0, 0, { k: true, farbe }); for (const s of [-1, 1]) { k.box('bretter', 0.07, h + 0.02, t + 0.03, s * (b / 2 - 0.04), -0.01, 0, { farbe: 0xb59c7a }); } }); return k; }
 export function reifen(k, x, y, z, r = 0.34, o = {}) { const g = new THREE.TorusGeometry(r * 0.72, r * 0.3, 8, 18); k.netz('gummi', g, x, y, z, { farbe: 0x1d1d1e, ...o }); return k; }
 
-export function mast(k, x, y, z, h = 6, farbe = 0x6d7072) { k.zyl('stahl', 0.09, 0.06, h, x, y, z, { farbe, seg: 8, k: true }); k.box('stahl', 0.9, 0.05, 0.09, x + 0.4, y + h - 0.1, z, { farbe }); k.box('lack', 0.5, 0.08, 0.2, x + 0.75, y + h - 0.17, z, { farbe: 0x303234 }); k.box('glatt', 0.44, 0.02, 0.15, x + 0.75, y + h - 0.185, z, { farbe: F.warm, glut: 250 }); return { x: x + 0.75, y: y + h - 0.3, z, g: 0, s: 1.5, r: 15 }; }
+export function mast(k, x, y, z, h = 6, farbe = 0x6d7072) { { const v = new THREE.Vector3(x + 0.75, y + h - 0.3, z).applyMatrix4(k.m), f = new THREE.Vector3(x + 0.75, y, z).applyMatrix4(k.m); (k.masten ||= []).push({ x: v.x, y: v.y, z: v.z, u: f.y }); } k.zyl('stahl', 0.09, 0.06, h, x, y, z, { farbe, seg: 8, k: true }); k.box('stahl', 0.9, 0.05, 0.09, x + 0.4, y + h - 0.1, z, { farbe }); k.box('lack', 0.5, 0.08, 0.2, x + 0.75, y + h - 0.17, z, { farbe: 0x303234 }); k.box('glatt', 0.44, 0.02, 0.15, x + 0.75, y + h - 0.185, z, { farbe: F.warm, glut: 250 }); return { x: x + 0.75, y: y + h - 0.3, z, g: 0, s: 1.5, r: 15 }; }
 export function zaun(k, pts, o = {}) { // Maschendraht oder Holz
   for (let i = 0; i < pts.length - 1; i++) { const [ax, ay, az] = pts[i], [bx, by, bz] = pts[i + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 2.6)), ry = -Math.atan2(bz - az, bx - ax);
     for (let j = 0; j <= n; j++) { const t = j / n; k.box(o.holz ? 'bretter' : 'stahl', o.holz ? 0.12 : 0.06, o.h || 1.3, o.holz ? 0.12 : 0.06, ax + (bx - ax) * t, ay + (by - ay) * t - 0.1, az + (bz - az) * t, { ry }); }

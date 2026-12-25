@@ -140,7 +140,10 @@ export class Kit {
   }
   /** Bodennahe Abdunklung für Wände (einfache Umgebungsverdeckung) */
   bodenAo(y0 = 0, h = 1, min = 0.6) { for (let i = 0; i < this.p.length / 3; i++) { const y = this.p[i * 3 + 1] - y0, f = Math.min(1, Math.max(0, y / h)); this.t[i * 4 + 3] *= min + (1 - min) * f; } return this; }
-  geometrie() {
+  /** Bereich unter Dach merken (örtliche Maße): dort gibt es weder Nässe noch Schnee */
+  drinnen(hx, hz, h) { (this.hallen ||= []).push({ m: this.m.clone().invert(), hx, hz, h }); return this; }
+  _trocken() { if (!this.hallen) return; const v = new THREE.Vector3(); for (let i = 0; i < this.p.length / 3; i++) { if (this.n[i * 3 + 1] < 0.5) continue; for (const r of this.hallen) { v.set(this.p[i * 3], this.p[i * 3 + 1], this.p[i * 3 + 2]).applyMatrix4(r.m); if (Math.abs(v.x) < r.hx && Math.abs(v.z) < r.hz && v.y > -0.5 && v.y < r.h) { this.d[i * 4 + 2] *= 0.12; break; } } } this.hallen = null; }
+  geometrie() { this._trocken();
     const g = new THREE.BufferGeometry(), n = this.p.length / 3;
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3));
     const N8 = new Int8Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) N8[i * 4 + k] = Math.round(this.n[i * 3 + k] * 127);

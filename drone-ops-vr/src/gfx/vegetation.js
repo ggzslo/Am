@@ -54,6 +54,8 @@ export class Vegetation {
     this.fern = { m: new THREE.Mesh(pg, fernMat), ort: inst(pg, 'aOrt', n || 1), art: inst(pg, 'aArt', n || 1), feld: inst(pg, 'aFeld', n || 1, 1), n: 0 }; this.fern.m.frustumCulled = false; this.fern.m.name = 'Fernbaeume'; this.gruppe.add(this.fern.m);
     this._kraut(q);
   }
+  /** Flächen ohne Bewuchs, zum Beispiel unter neuen Gebäuden: [{x, z, hx, hz}] */
+  sperre(L) { this.sperren = L; if (this.kr) this.kr.zx.fill(1e9); } _gesperrt(x, z) { return this.sperren?.some((r) => Math.abs(x - r.x) < r.hx && Math.abs(z - r.z) < r.hz); }
   _kraut(q) {
     if (!this.d.def.kraut || !q.kraut) return; const K = this.K = q.kraut, S = this.S = q.krautAbstand, n = K * K, g = new THREE.InstancedBufferGeometry(); const P = [], T = [], I = [];
     for (let k = 0; k < 2; k++) { const a = k * 1.57 + 0.4, c = Math.cos(a) * 0.5, s = Math.sin(a) * 0.5, o = P.length / 3; P.push(-c, 0, -s, c, 0, s, c, 1, s, -c, 1, -s); T.push(0, 0, 1, 0, 1, 1, 0, 1); I.push(o, o + 1, o + 2, o, o + 2, o + 3); }
@@ -69,7 +71,7 @@ export class Vegetation {
     if (!this.kr) return; const kr = this.kr, d = this.d, S = this.S, K = this.K; const ueber = p.y - d.hoehe(p.x, p.z); kr.m.visible = ueber < 26; if (!kr.m.visible) return;
     const cx = Math.floor(p.x / S), cz = Math.floor(p.z / S); let rest = sofort ? 1e9 : 260; const h = K >> 1;
     let neu = false; for (let j = 0; j < K && rest > 0; j++) for (let i = 0; i < K && rest > 0; i++) { const q = j * K + i, zx = cx - h + (((i - cx + h) % K) + K) % K, zz = cz - h + (((j - cz + h) % K) + K) % K; if (kr.zx[q] === zx && kr.zz[q] === zz) continue; kr.zx[q] = zx; kr.zz[q] = zz; rest--; neu = true;
-      const x = (zx + hash2(zx, zz, 5)) * S, z = (zz + hash2(zx, zz, 6)) * S, a = d.frei(x, z, 0.6) ? d.def.kraut(x, z, hash2(zx, zz, 7), d) : null, k = q * 4; if (!a) { kr.ort[k + 3] = 0; kr.ort[k + 1] = -999; continue; }
+      const x = (zx + hash2(zx, zz, 5)) * S, z = (zz + hash2(zx, zz, 6)) * S, a = d.frei(x, z, 0.6) && !this._gesperrt(x, z) ? d.def.kraut(x, z, hash2(zx, zz, 7), d) : null, k = q * 4; if (!a) { kr.ort[k + 3] = 0; kr.ort[k + 1] = -999; continue; }
       const f = LAUB[a[0]], s = a[1] * (0.7 + hash2(zx, zz, 8) * 0.6), w = hash2(zx, zz, 9) * 6.283; kr.ort[k] = x; kr.ort[k + 1] = d.hoehe(x, z) - 0.05; kr.ort[k + 2] = z; kr.ort[k + 3] = s; kr.art[k] = Math.cos(w); kr.art[k + 1] = Math.sin(w); kr.art[k + 2] = hash2(zx, zz, 10); kr.art[k + 3] = s * (a[2] || 1.2); kr.feld[k] = f[0] + 0.004; kr.feld[k + 1] = f[1] + 0.004; kr.feld[k + 2] = f[2] - 0.008; kr.feld[k + 3] = f[3] - 0.008; }
     if (neu) for (const a of ['aOrt', 'aArt', 'aFeld']) kr.g.attributes[a].needsUpdate = true;
   }

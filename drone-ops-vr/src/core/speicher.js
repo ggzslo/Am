@@ -43,7 +43,8 @@ export class Speicher {
   get level() { return levelAus(this.s.ep); }
   get rang() { return rangAus(this.level); }
   get drohne() { return this.s.drohnen.find((d) => d.uid === this.s.aktiv) || this.s.drohnen[0]; }
-  boni() { const b = this.s.bauten; return { akku: b.solar ? 1.05 : 1, reparatur: (b.arbeitsplatz ? 0.2 : 0), teile: b.container ? 0.05 : 0, verschleiss: b.untergrund ? 0.75 : 1, jobs: b.kontrollzentrum ? 2 : 0, ep: b.training ? 1.1 : 1 }; }
+  boni() { const b = this.s.bauten; return { akku: b.solar ? 1.05 : 1, reparatur: b.arbeitsplatz ? 0.2 : 0, teile: b.container ? 0.05 : 0, verschleiss: b.untergrund ? 0.75 : 1, jobs: b.kontrollzentrum ? 2 : 0, ep: b.training ? 1.1 : 1, drohnen: b.hangar2 ? 0.1 : 0, wartung: b.fahrzeughalle ? 0.5 : 0, abnutzung: b.tarnnetz ? 0.5 : 1, anreise: b.zufahrt ? 3 : 1 }; }
+  drohnenpreis(kl) { return Math.round(KLASSE[kl].preis * (1 - this.boni().drohnen)); }
   werte(d = this.drohne) { return berechne(d, { boni: this.boni() }); }
   zahle(n) { if (this.s.kreativ) return true; if (this.s.geld < n) return false; this.s.geld -= n; this.geaendert(); return true; }
   verdiene(geld = 0, ep = 0) { const v = this.level; this.s.geld += Math.round(geld); this.s.ep += Math.round(ep * (this.boni().ep || 1)); const n = this.level; this.geaendert(); return n > v ? { von: v, auf: n, rang: rangAus(n) !== rangAus(v) ? rangAus(n) : null } : null; }
@@ -51,5 +52,5 @@ export class Speicher {
   frei(id) { return TEIL[id].preis === 0 || this.s.kreativ ? Infinity : this.s.lager[id] || 0; }
   kaufeTeil(id) { const t = TEIL[id], p = Math.round(t.preis * (1 - this.boni().teile)); if (this.level < t.level && !this.s.kreativ) return 'level'; if (!this.zahle(p)) return 'geld'; this.s.lager[id] = (this.s.lager[id] || 0) + 1; this.geaendert(); return true; }
   baueEin(d, id) { const t = TEIL[id], alt = d.teile[t.art]; if (alt === id) return true; if (this.frei(id) < 1) return false; if (TEIL[alt].preis > 0 && !this.s.kreativ) this.s.lager[alt] = (this.s.lager[alt] || 0) + 1; if (t.preis > 0 && !this.s.kreativ) this.s.lager[id]--; d.teile[t.art] = id; if (['motor', 'propeller', 'akku'].includes(t.art)) d.zustand[t.art] = 100; if (t.art === 'akku') d.ladung = 100; this.geaendert(); return true; }
-  kaufeDrohne(kl) { const k = KLASSE[kl]; if (this.level < k.level && !this.s.kreativ) return 'level'; if (!this.zahle(k.preis)) return 'geld'; const d = neueDrohne(kl, this.s.uid++); this.s.drohnen.push(d); this.s.aktiv = d.uid; this.geaendert(); return d; }
+  kaufeDrohne(kl) { const k = KLASSE[kl]; if (this.level < k.level && !this.s.kreativ) return 'level'; if (!this.zahle(this.drohnenpreis(kl))) return 'geld'; const d = neueDrohne(kl, this.s.uid++); this.s.drohnen.push(d); this.s.aktiv = d.uid; this.geaendert(); return d; }
 }

@@ -33,7 +33,7 @@ export class Spiel {
   einsatz(m, d, leih) { return this._mit(async () => { const a = this.a; a.ton.schweig(); await this.wechsle(m.gebiet); await a.setzeModus(new Flug(a, { drohne: d || a.sp.drohne, mission: m, leih })); }); }
   training(q) { const a = this.a; a.tafel.schliesse(); const m = { id: 'training_' + q.id, auftrag: true, name: q.name, kurz: 'Freies Training gegen deine Bestzeit.', gebiet: q.gebiet, level: 1, wetter: q.id === 'rp_nacht' ? 'klar' : 'heiter', stunde: q.id === 'rp_nacht' ? 22 : 13, geld: 60, ep: 25, gold: 90, schritte: [{ t: 'rennen', strecke: q.id, text: 'Fliege alle Tore der Reihe nach ab.' }] }; return this.einsatz(m, a.sp.drohne.montiert === false ? undefined : a.sp.drohne); }
   reise(id, o) { return this._mit(async () => { const a = this.a; await this.wechsle(id); this.uhrzeit(); await a.setzeModus(new Gehen(a, o || {})); }); }
-  zurWerkstatt(o) { return this.reise('wald', o ? { ort: { x: o.x, z: o.z }, gier: o.gier } : { ort: { x: W.x + 0.4, z: W.z + 0.6 }, gier: 0 }); }
+  zurWerkstatt(o) { return this.reise('wald', o ? { ort: { x: o.x, y: o.y, z: o.z }, gier: o.gier } : { ort: { x: W.x + 0.4, z: W.z + 0.6 }, gier: 0 }); }
   gehe(o) { return this._mit(() => this.a.setzeModus(new Gehen(this.a, o))); }
   /** Mit einem Fahrzeug losfahren; mit ziel geht es in ein anderes Gebiet */
   fahre(id, o = {}) { return this._mit(async () => { const a = this.a; a.tafel.schliesse(); if (o.ziel) { const [p, q] = EINFAHRT[o.ziel]; await this.wechsle(o.ziel); this.uhrzeit(); await a.setzeModus(new Fahrt(a, { id, ziel: true, ort: { x: p[0], z: p[1], gier: Math.atan2(-(q[0] - p[0]), -(q[1] - p[1])) } })); } else await a.setzeModus(new Fahrt(a, { id, ...o })); }); }
