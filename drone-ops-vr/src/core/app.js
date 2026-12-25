@@ -62,7 +62,7 @@ export class App {
   bild() {
     const roh = Math.min(0.1, this.uhr.getDelta()), dt = this.festDt || roh; this.zeit += dt; this.bildzeit += (roh - this.bildzeit) * 0.05; if (!this.modus && !this.gebiet) return; this.ein.aktualisiere(this.rig.quellen()); const sperre = this.laden || !this.modus;
     if (this.rig.vr && this.vrStart > 0 && --this.vrStart === 0) { const f = this.rig.fuss; this.rig.richteAus(); this.rig.setze(f.x, f.y, f.z, this.rig.gier); }
-    if (!sperre) { this.schirm.aktualisiere(dt); const halt = this.angehalten; if (!this.tafel.offen && this.ein.kante('menue') && !this.modus.eigenesMenue) this.pause(); if (halt !== this.haltAlt) { this.haltAlt = halt; this.ton.pause(halt); } if (!halt) { this.sp.aktualisiere(dt); this.modus.aktualisiere(dt); this._erinnerung(dt); } else this.modus?.imMenue?.(dt); if (this.modus) this.modus.immer?.(dt); }
+    if (!sperre) { const war = this.tafel.offen; this.schirm.aktualisiere(dt); if (war && !this.tafel.offen) this.ein.schluckeAlles(); const halt = this.angehalten; if (!this.tafel.offen && this.ein.kante('menue') && !this.modus.eigenesMenue) this.pause(); if (halt !== this.haltAlt) { this.haltAlt = halt; this.ton.pause(halt); } if (!halt) { this.sp.aktualisiere(dt); this.modus.aktualisiere(dt); this._erinnerung(dt); } else this.modus?.imMenue?.(dt); if (this.modus) this.modus.immer?.(dt); }
     this.welt(dt); this.hud.aktualisiere(dt); this.schirm.zeichne(dt); if (!this.ohneBild) this.zeichne(); this.ein.ende();
   }
   _erinnerung(dt) { const m = this.sp.s.einst.pause; this.pauseT += dt; if (m && this.pauseT > m * 60) { this.pauseT = 0; this.melde('pausenzeit', m); } }

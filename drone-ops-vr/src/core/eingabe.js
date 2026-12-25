@@ -36,6 +36,8 @@ export class Eingabe {
   ende() { this.neu.clear(); this.maus.dx = this.maus.dy = 0; this.maus.klick = this.maus.los = false; this.maus.rad = 0; }
   gehalten(n) { return !!this.log[n]; }
   kante(n) { return !!this.kanten?.[n]; }
+  /** Der Druck, der ein Menü schließt, darf im Spiel dahinter nichts auslösen */
+  schluckeAlles() { this.kanten = {}; this.maus.klick = false; for (const h of Object.values(this.hand)) if (h) h.triggerNeu = h.griffNeu = false; }
   schlucke(...n) { for (const k of n) this.kanten[k] = false; }
   /** Beschriftung einer Taste passend zum zuletzt benutzten Gerät */
   name(n) { const X = { aktion: ['E', 'A', 'A'], ansicht: ['V', 'Y', 'B'], licht: ['L', 'X', 'X'], heim: ['R', 'L-Stick drücken', 'Linker Stick drücken'], turbo: ['Umschalt', 'RB', 'Rechte Grifftaste'], scan: ['Q', 'LB', 'Linker Trigger'], foto: ['F', 'RT', 'Rechter Trigger'], menue: ['Esc', 'Start', 'Y'], karte: ['M', 'Back', 'Rechter Stick drücken'], neustart: ['T', 'R-Stick drücken', 'Menü'], hoch: ['W', 'Linker Stick hoch', 'Linker Stick hoch'], flug: ['Pfeiltasten', 'Rechter Stick', 'Rechter Stick'], gier: ['A und D', 'Linker Stick seitlich', 'Linker Stick seitlich'] }; return X[n]?.[{ tastatur: 0, gamepad: 1, xr: 2 }[this.letztes]] || n; }
