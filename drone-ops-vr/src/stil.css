@@ -1,0 +1,19 @@
+@import '@fontsource/b612/latin-400.css'; @import '@fontsource/b612/latin-700.css'; @import '@fontsource/b612-mono/latin-400.css'; @import '@fontsource/b612-mono/latin-700.css';
+:root { --grund: #15181a; --flaeche: #1f2325; --linie: #3d4447; --alu: #a9b0b3; --papier: #ece7db; --orange: #ff7a1f; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: var(--grund); color: var(--papier); font-family: B612, sans-serif; overflow: hidden; }
+#bild, #hud, #menue { position: fixed; inset: 0; width: 100%; height: 100%; }
+#bild { display: block; outline: 0; touch-action: none; } #hud { pointer-events: none; }
+#menue { display: none; place-items: center; background: rgba(8, 10, 11, .46); } #menue.an { display: grid; }
+#menue canvas { width: min(96vw, 153.6vh, 1500px); height: auto; aspect-ratio: 1.6; box-shadow: 0 24px 80px rgba(0, 0, 0, .55); border-radius: 18px; }
+#unterwegs { position: fixed; left: 50%; bottom: 12vh; transform: translateX(-50%); padding: 14px 26px; background: var(--grund); border-left: 4px solid var(--orange); font-size: 18px; display: none; } .laedt #unterwegs { display: block; }
+#start { display: none; position: fixed; inset: 0; overflow: auto; } .start #start { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding: clamp(22px, 5vh, 56px) clamp(22px, 5vw, 72px); width: min(620px, 100%); background: linear-gradient(90deg, rgba(14, 17, 18, .95), rgba(14, 17, 18, .86) 78%, rgba(14, 17, 18, 0)); }
+.marke { width: 112px; color: var(--alu); display: block; margin-bottom: 18px; } h1 { font-size: clamp(44px, 8.4vh, 78px); line-height: .98; letter-spacing: -.02em; } .unter { font-size: clamp(18px, 2.6vh, 23px); color: var(--alu); margin-top: 12px; }
+section { max-width: 440px; } fieldset { border: 0; padding: 0; margin-bottom: 22px; } legend { font-size: 15px; color: var(--alu); margin-bottom: 10px; }
+#modus label { display: block; cursor: pointer; } #modus label + label { margin-top: 8px; } #modus input { position: absolute; opacity: 0; } #modus span { display: block; padding: 13px 18px; border: 2px solid var(--linie); border-radius: 8px; background: var(--flaeche); } #modus small { display: block; color: var(--alu); font-size: 15px; margin-top: 4px; } #modus b { font-size: 19px; }
+#modus input:checked + span { border-color: var(--orange); } #modus input:focus-visible + span, button:focus-visible, a:focus-visible { outline: 3px solid var(--papier); outline-offset: 3px; }
+#knoepfe { display: grid; gap: 10px; } #knoepfe[hidden] { display: none; } button { font: inherit; font-size: 20px; padding: 17px 20px; border-radius: 8px; border: 2px solid var(--linie); background: #2a2f32; color: var(--papier); cursor: pointer; text-align: center; } button:hover { border-color: var(--alu); } button.haupt { background: var(--orange); border-color: var(--orange); color: #17110b; font-weight: 700; } button.haupt:hover { border-color: var(--papier); } button[hidden] { display: none; }
+.leiste { height: 12px; background: #2a2f32; border-radius: 3px; overflow: hidden; margin-bottom: 10px; } .leiste i { display: block; height: 100%; width: 0; background: var(--orange); transition: width .2s; } #ladetext, #hinweis { font-size: 16px; color: var(--alu); } #hinweis { margin-top: 12px; min-height: 1.4em; line-height: 1.4; } #laden[hidden] { display: none; }
+footer { font-size: 14.5px; line-height: 1.5; color: var(--alu); max-width: 440px; } footer a { color: var(--papier); display: block; margin-bottom: 8px; font-size: 16px; text-underline-offset: 4px; } noscript { position: fixed; inset: 40% 10%; font-size: 22px; }
+@media (max-height: 640px) { .start #start { gap: 16px; } .marke { display: none; } #modus span { padding: 9px 16px; } button { padding: 12px; } }
+@media (prefers-reduced-motion: reduce) { .leiste i { transition: none; } }

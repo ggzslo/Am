@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DRONE OPS VR – Leni: Master of the Sky</title>
+<meta name="description" content="Drohnenspiel für Meta Quest 2 und Bildschirm. Hangar, Werkstatt, Einsätze und Rennen mit Pilotin Leni.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#15181a">
+<link rel="icon" href="./symbol.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+</head>
+<body class="start">
+<canvas id="bild" tabindex="-1" aria-label="Spielwelt"></canvas>
+<canvas id="hud" aria-hidden="true"></canvas>
+<div id="menue"></div>
+<div id="unterwegs" role="status">Gebiet wird geladen</div>
+<main id="start">
+  <header>
+    <svg class="marke" viewBox="0 0 120 44" aria-hidden="true"><path d="M20 22H52M68 22H100M52 14h16l5 8-5 8H52l-5-8z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M4 12h32M84 12h32" stroke="#ff7a1f" stroke-width="3"/><path d="M20 12v10M100 12v10" stroke="currentColor" stroke-width="3"/></svg>
+    <h1>DRONE OPS</h1>
+    <p class="unter">Leni – Master of the Sky</p>
+  </header>
+  <section aria-label="Spiel starten">
+    <fieldset id="modus"><legend>Spielstand</legend>
+      <label><input type="radio" name="platz" value="karriere" checked><span><b>Karriere</b><small id="stand">Neu beginnen</small></span></label>
+      <label><input type="radio" name="platz" value="kreativ"><span><b>Kreativmodus</b><small>Alle Drohnen, unbegrenzte Münzen</small></span></label>
+    </fieldset>
+    <div id="laden"><div class="leiste"><i id="balken"></i></div><span id="ladetext">Oberflächen laden</span></div>
+    <div id="knoepfe" hidden>
+      <button id="vr" class="haupt" type="button">In VR spielen</button>
+      <button id="schirm" type="button">Am Bildschirm spielen</button>
+    </div>
+    <p id="hinweis" role="status"></p>
+  </section>
+  <footer><a href="./papa.html">Mit dem Smartphone als Einsatzleitung mitmachen</a><span>Ohne Werbung, ohne Käufe, ohne Anmeldung. Der Spielstand bleibt auf diesem Gerät.</span></footer>
+</main>
+<noscript>Dieses Spiel braucht JavaScript und WebGL 2.</noscript>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

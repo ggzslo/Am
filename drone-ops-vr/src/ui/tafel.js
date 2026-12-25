@@ -63,5 +63,5 @@ export class Tafel {
 }
 export { S, schrift, canvas };
 export const fmtZeit = (s) => { if (s === undefined || s === null || !isFinite(s)) return '–'; const m = Math.floor(s / 60), r = s - m * 60; return `${m}:${r.toFixed(2).padStart(5, '0').replace('.', ',')}`; };
-export const fmtGeld = (n) => `${Math.round(n).toLocaleString('de-DE')} M`;
+export const fmtGeld = (n) => `${Math.round(n).toLocaleString('de-DE')} Münzen`;
 export const fmtDauer = (s) => s < 60 ? `${Math.round(s)} s` : s < 3600 ? `${Math.floor(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`;
