@@ -54,6 +54,6 @@ export class Ton {
   schweig() { this.warte = []; const s = this.sprache; this.sprache = null; if (s) { try { s.el?.pause(); } catch { /* schon beendet */ } clearTimeout(s.timer); } this.beimSprechen?.(null); }
   _naechste() {
     if (this.sprache || !this.warte.length) return; const e = this.warte.shift(); this.sprache = e; this.beimSprechen?.(e); const dauer = 900 + e.text.length * 62; const weiter = () => { if (this.sprache !== e) return; clearTimeout(e.timer); this.sprache = null; this.beimSprechen?.(null); e.fertig?.(); this._naechste(); };
-    const p = this.stimmeAn !== false && this.texte?.[e.id]?.datei; if (p && this.an) { const a = new Audio('./assets/sprache/' + p); a.volume = Math.min(1, this.laut * 1.1); e.el = a; a.onended = () => setTimeout(weiter, 250); a.onerror = () => { e.timer = setTimeout(weiter, dauer); }; a.play().catch(() => { e.timer = setTimeout(weiter, dauer); }); } else e.timer = setTimeout(weiter, dauer);
+    const p = this.stimmeAn !== false && this.texte?.[e.id]?.text === e.text && this.texte[e.id].datei; if (p && this.an) { const a = new Audio('./assets/sprache/' + p); a.volume = Math.min(1, this.laut * 1.1); e.el = a; a.onended = () => setTimeout(weiter, 250); a.onerror = () => { e.timer = setTimeout(weiter, dauer); }; a.play().catch(() => { e.timer = setTimeout(weiter, dauer); }); } else e.timer = setTimeout(weiter, dauer);
   }
 }

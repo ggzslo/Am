@@ -16,7 +16,9 @@ export class Einsatz {
   ort(o, h = 0) { // Name, [x,z], [x,z,h] oder {x,z,h,y,oben}
     if (typeof o === 'string') { const p = this.g.def.orte[o]; if (!p) throw new Error(`Ort fehlt: ${this.g.def.id}.${o}`); o = p; } if (Array.isArray(o)) o = { x: o[0], z: o[1], h: o[2] }; if (o.y !== undefined) return { x: o.x, y: o.y + h, z: o.z }; const gel = this.g.d.hoehe(o.x, o.z), wy = this.umg.wasserY; let y = o.oben ? this.umg.kol.boden(o.x, o.z) : this.umg.kol.boden(o.x, o.z, gel + 1.6); if (wy !== undefined && y < wy) y = wy; return { x: o.x, y: y + (o.h || 0) + h, z: o.z };
   }
-  _objekt(id, o) { const p = this.ort(o.ort, o.h || 0); return this.objekte[id] = { id, typ: o.typ, x: p.x, y: p.y, z: p.z, ry: o.ry || 0, an: o.an !== false, masse: o.masse, ...(o.d || {}) }; }
+  /** Zufallsaufträge: Gesuchtes nie in ein Gebäude, unter ein Dach oder in einen Baum stellen */
+  _freiPlatz(p) { const K = this.umg.kol, frei = (x, z) => { const q = this.ort([x, z]); return K.boden(x, z) - q.y < 0.6 && !K.kugel({ x, y: q.y + 1.2, z }, 0.95) ? q : null; }; for (let r = 0; r < 26; r += 2) for (let i = 0; i < (r ? 12 : 1); i++) { const q = frei(p.x + Math.cos(i * 0.5236) * r, p.z + Math.sin(i * 0.5236) * r); if (q) return q; } return p; }
+  _objekt(id, o) { let p = this.ort(o.ort, o.h || 0); if (this.m.auftrag && !o.h && this.m.schritte.some((s) => s.t === 'suche' && s.objekt === id)) p = this._freiPlatz(p); return this.objekte[id] = { id, typ: o.typ, x: p.x, y: p.y, z: p.z, ry: o.ry || 0, an: o.an !== false, masse: o.masse, ...(o.d || {}) }; }
   get schritt() { return this.m.schritte[this.i]; }
   melde(typ, d = {}) { this.ereignisse.push({ typ, ...d }); }
   _weiter() {

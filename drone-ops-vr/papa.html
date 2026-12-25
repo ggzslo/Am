@@ -1,1 +1,36 @@
-<!doctype html><title>x</title>
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DRONE OPS Einsatzleitung</title>
+<meta name="description" content="Am Smartphone die Einsatzleitung übernehmen: Karte, Wegpunkte und Funk für die Pilotin in der Brille.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#15181a">
+<link rel="icon" href="./symbol.svg" type="image/svg+xml">
+</head>
+<body class="anmelden">
+<form id="anmeldung" autocomplete="off">
+  <h1>Einsatzleitung</h1>
+  <p>Die Pilotin eröffnet in der Brille eine Sitzung: Menü, Einsatzleitung, Sitzung eröffnen. Dort steht ein Code mit sechs Zeichen.</p>
+  <label for="code">Code</label>
+  <input id="code" name="code" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="6" placeholder="ABC234" required>
+  <button class="haupt" type="submit">Verbinden</button>
+  <p id="fehler" role="alert"></p>
+  <p class="leise">Die Verbindung gilt nur für diese Sitzung. Es werden keine Namen und keine Texte übertragen.</p>
+  <a href="./">Zum Spiel</a>
+</form>
+<main id="lage">
+  <header><div><b id="titel">Verbindung steht</b><span id="unter"></span></div><button id="trennen" type="button">Trennen</button></header>
+  <div id="feld"><canvas id="karte" aria-label="Einsatzkarte. Tippen setzt einen Wegpunkt."></canvas><div id="zoom"><button type="button" id="plus" aria-label="Karte vergrößern">+</button><button type="button" id="minus" aria-label="Karte verkleinern">−</button><button type="button" id="mitte" aria-label="Karte auf die Drohne zentrieren">◎</button></div><img id="live" alt="Livebild der Drohne" hidden></div>
+  <section id="werte" aria-label="Messwerte"><div><small>Tempo</small><b id="w_v">–</b></div><div><small>Höhe</small><b id="w_h">–</b></div><div><small>Akku</small><b id="w_a">–</b></div><div><small>Wind</small><b id="w_w">–</b></div></section>
+  <section id="ziel"><h2 id="z_name">Kein Einsatz</h2><p id="z_text">Die Pilotin ist am Boden.</p><button id="weg" type="button" hidden>Wegpunkt löschen</button></section>
+  <section id="aufgaben" hidden><h2>Aufgabe vorschlagen</h2><div id="liste"></div></section>
+  <section><h2>Funk</h2><div id="funk"></div></section>
+  <section><h2>Meldungen</h2><ol id="log"></ol></section>
+</main>
+<div id="stoerung" role="status"></div>
+<noscript>Diese Seite braucht JavaScript.</noscript>
+<script type="module" src="/src/papa/seite.js"></script>
+</body>
+</html>

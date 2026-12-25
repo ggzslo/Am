@@ -26,6 +26,11 @@ export async function knipse(a, kamera, { filter = 0, titel, art = 'frei', drohn
   const c = document.createElement('canvas'); c.width = B; c.height = H; const g = c.getContext('2d'), I = g.createImageData(B, H); for (let y = 0; y < H; y++) I.data.set(px.subarray((H - 1 - y) * B * 4, (H - y) * B * 4), y * B * 4); for (let i = 3; i < I.data.length; i += 4) I.data[i] = 255; g.putImageData(I, 0, 0); const m = document.createElement('canvas'); m.width = 384; m.height = 216; m.getContext('2d').drawImage(c, 0, 0, 384, 216);
   s.album ||= []; const nr = s.fotoNr = (s.fotoNr || 0) + 1, id = `${s.kreativ ? 'k' : 'f'}${nr}`; await lege('bild:' + id, { gross: c.toDataURL('image/jpeg', 0.88), klein: m.toDataURL('image/jpeg', 0.8) }); s.album.unshift({ id, titel: titel || GEBIET_INFO.find((q) => q.id === a.gebiet.def.id).name, gebiet: a.gebiet.def.id, tag: s.tag, uhr: +a.atmos.stunde.toFixed(2), drohne: drohne || null, art }); s.fotos++; while (s.album.length > MAXFOTOS) entferne('bild:' + s.album.pop().id); a.sp.geaendert(); return id;
 }
+let klein, kleinFertig;
+/** Kleines Livebild als JPEG für die Einsatzleitung */
+export async function kleinbild(a, kamera, b = 384, h = 216) {
+  const r = a.renderer; vorbereiten(r); klein ||= new THREE.WebGLRenderTarget(b, h, { type: THREE.HalfFloatType }); kleinFertig ||= new THREE.WebGLRenderTarget(b, h); unsichtbar(a, () => { r.setRenderTarget(klein); r.clear(); r.render(a.szene, kamera); post.uniforms.t.value = klein.texture; post.uniforms.uF.value = 0; post.uniforms.uB.value = r.toneMappingExposure; r.setRenderTarget(kleinFertig); r.render(flaeche, ortho); }); const px = new Uint8Array(b * h * 4); await r.readRenderTargetPixelsAsync(kleinFertig, 0, 0, b, h, px); const c = document.createElement('canvas'); c.width = b; c.height = h; const g = c.getContext('2d'), I = g.createImageData(b, h); for (let y = 0; y < h; y++) I.data.set(px.subarray((h - 1 - y) * b * 4, (h - y) * b * 4), y * b * 4); for (let i = 3; i < I.data.length; i += 4) I.data[i] = 255; g.putImageData(I, 0, 0); return new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.62));
+}
 /** Grundlage: hält die laufende Betriebsart an und stellt sie danach unverändert wieder her */
 class Darueber {
   eigenesMenue = true;

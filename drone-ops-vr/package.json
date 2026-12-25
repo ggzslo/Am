@@ -10,7 +10,7 @@
     "sprache": "node tools/assets/sprache.mjs",
     "build": "vite build",
     "preview": "php -S 127.0.0.1:4173 -t dist",
-    "test": "node --test tests/einheit/",
+    "test": "node --test \"tests/einheit/*.test.mjs\"",
     "test:missionen": "node tests/bot/alle-missionen.mjs",
     "test:browser": "node tests/browser/lauf.mjs",
     "zip": "node tools/paket.mjs"
