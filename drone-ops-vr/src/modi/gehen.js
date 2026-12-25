@@ -37,7 +37,7 @@ export class Gehen {
   _nimm(q) { const a = this.app; q.F.gruppe.removeFromParent(); this.funde.splice(this.funde.indexOf(q), 1); a.melde('fund', q.f); }
   station(id) { const a = this.app; if (id === 'tor') { const w = a.werkstatt; w.torZiel = w.torZiel ? 0 : 1; a.ton._stoss(140, 3.2, { v: 0.12, q: 0.5 }); a.schatten.neu = true; return; } a.melde('station', id); }
   aktualisiere(dt) {
-    const a = this.app, e = a.ein, r = a.rig, E = a.sp.s.einst; this.t += dt; a.sp.s.uhr = a.atmos.stunde; if (r.vr) this._vrBewegung(dt); else {
+    const a = this.app, e = a.ein, r = a.rig, E = a.sp.s.einst; if (!r.vr && e.kante('foto') && e.letztes !== 'gamepad') return a.melde('fotomodus', this); this.t += dt; a.sp.s.uhr = a.atmos.stunde; if (r.vr) this._vrBewegung(dt); else {
       if (e.maus.klick && !e.gesperrt) { e.fange(); if (!this.punkt) e.maus.klick = false; } if (e.gesperrt || e.maus.rechts || (e.maus.links && !e.gesperrt)) { r.gier -= e.maus.dx * 0.0023 * E.maus; r.nick = Math.max(-1.45, Math.min(1.45, r.nick - e.maus.dy * 0.0023 * E.maus)); } r.gier -= e.rechts.x * dt * 2.4; r.nick = Math.max(-1.4, Math.min(1.4, r.nick + e.rechts.y * dt * 1.8)); this._laufe(dt, e.links.x, e.links.y, e.gehalten('turbo') ? 5.2 : 2.9, r.gier); }
     this._punktwahl(); this._extras(dt); this._anzeige();
   }
