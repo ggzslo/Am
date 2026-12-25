@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 function standtext() { const p = new Speicher(); return p.lade('karriere') ? `Level ${p.level}, ${p.rang}, Tag ${p.s.tag}` : 'Neu beginnen'; }
 async function los() {
   $('stand').textContent = standtext(); const c = document.createElement('canvas'); if (!c.getContext('webgl2')) { $('laden').hidden = true; $('hinweis').textContent = 'Dieser Browser unterstützt kein WebGL 2. Bitte nimm eine aktuelle Version von Chrome, Edge, Firefox oder Safari.'; return; }
-  await Promise.all(['400 20px B612', '700 20px B612', '400 20px "B612 Mono"', '700 20px "B612 Mono"'].map((f) => document.fonts.load(f, 'DroneÄöüß0'))).catch(() => {});
+  await Promise.all(['400 20px B612', '700 20px B612'].map((f) => document.fonts.load(f, 'DroneÄöüß0'))).catch(() => {});
   const app = new App({ leinwand: $('bild'), hudEbene: $('hud'), tafelEbene: $('menue') }); window.app = app; const spiel = new Spiel(app); erweitere(app); app.starte();
   await app.lade((v, t) => { $('balken').style.width = `${Math.round(v * 100)}%`; $('ladetext').textContent = t; });
   const vrDa = await (navigator.xr?.isSessionSupported?.('immersive-vr') ?? Promise.resolve(false)).catch(() => false); const zeige = async () => { spiel.titel = true; document.body.classList.add('start'); $('stand').textContent = standtext(); $('hinweis').textContent = vrDa ? '' : istHeadset() ? 'Bitte öffne die Seite im Meta Quest Browser über https.' : 'Für VR öffne diese Adresse im Browser der Meta Quest.'; await app.wechsleGebiet('wald'); await app.setzeModus(new Titel(app)); }; $('vr').hidden = !vrDa; if (!vrDa) $('schirm').className = 'haupt'; await zeige(); app.on('startseite', zeige); $('laden').hidden = true; $('knoepfe').hidden = false; app.bereit = true;

@@ -1,4 +1,4 @@
-@import '@fontsource/b612/latin-400.css'; @import '@fontsource/b612/latin-700.css'; @import '@fontsource/b612-mono/latin-400.css'; @import '@fontsource/b612-mono/latin-700.css';
+@import '@fontsource/b612/latin-400.css'; @import '@fontsource/b612/latin-700.css';
 :root { --grund: #15181a; --flaeche: #1f2325; --linie: #3d4447; --alu: #a9b0b3; --papier: #ece7db; --orange: #ff7a1f; }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; background: var(--grund); color: var(--papier); font-family: B612, sans-serif; overflow: hidden; }

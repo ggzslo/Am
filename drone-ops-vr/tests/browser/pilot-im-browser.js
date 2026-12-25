@@ -1,0 +1,3 @@
+// Lädt den Testpiloten in die laufende Seite: window.pilot() steuert den aktuellen Einsatz
+import { Pilot } from '../bot/pilot.mjs';
+window.pilotAn = () => { const m = app.modus, P = new Pilot(m.ez, m.fk, app.gebiet, app.umg); const alt = m.aktualisiere.bind(m); let bl = null; const ab = m.blickrichtung.bind(m); m.blickrichtung = (z) => (bl ? z.copy(bl) : ab(z)); m.aktualisiere = (dt) => { if (m.ez.status === 'laeuft' && !m.ez.sperre) { const a = P.schritt(); bl = a.blick; if (a.aktion) app.ein.kanten.aktion = true; if (a.foto) app.ein.kanten.foto = true; const e = m.ein; app.ein.links.y = 0; void e; } else m.fk.auto = null; alt(dt); }; return true; };

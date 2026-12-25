@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BAU_EBENEN, GLANZ } from './layers.js';
 import { TEX } from './texturen.js';
+const BAU = { get value() { return TEX.bau; } };
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -12,7 +13,8 @@ export const U = {
   uNebel: { value: 0.0016 }, uNebelTief: { value: 0 }, uNebelY: { value: 0 },
   uZeit: { value: 0 }, uNacht: { value: 0 }, uNass: { value: 0 }, uSchnee: { value: 0 }, uWind: { value: new THREE.Vector4(1, 0, 0.4, 0) },
   uWolken: { value: 0.4 },
-  uSchatten: { value: null }, uSchattenM: { value: new THREE.Matrix4() }, uSchattenAn: { value: 0 }, uPass: { value: 0 }
+  uSchatten: { value: null }, uSchattenM: { value: new THREE.Matrix4() }, uSchattenAn: { value: 0 }, uPass: { value: 0 },
+  uKegel: { value: new THREE.Vector4() }, uKegelR: { value: V3(0, 0, -1) }, uTorlicht: { value: new THREE.Vector4() }
 };
 
 export const HIMMEL_GLSL = /* glsl */`
@@ -25,6 +27,13 @@ vec3 himmel(vec3 d) {
   float s = max(dot(d, uSonne), 0.0);
   c += uSonnenfarbe * (pow(s, 5.0) * 0.07 + pow(s, 48.0) * 0.13) * (0.35 + 0.65 * k);
   return mix(c, uBodenlicht * 0.8, smoothstep(0.0, -0.35, d.y));
+}
+uniform vec4 uKegel, uTorlicht; uniform vec3 uKegelR;
+vec3 nahlicht(vec3 w, vec3 n) { // Scheinwerfer der Drohne und Schein des nächsten Tores
+  vec3 r = vec3(0.0);
+  if (uKegel.w > 0.0) { vec3 d = w - uKegel.xyz; float l = length(d); d /= max(l, 0.01); r += vec3(1.0, 0.93, 0.8) * uKegel.w * smoothstep(0.80, 0.96, dot(d, uKegelR)) * (0.35 + 0.65 * max(dot(n, -d), 0.0)) * smoothstep(0.1, 0.9, l) / (1.0 + l * l * 0.006); }
+  if (uTorlicht.w > 0.0) { vec3 d = w - uTorlicht.xyz; float q = dot(d, d); r += vec3(1.0, 0.45, 0.13) * uTorlicht.w * (0.4 + 0.6 * max(dot(n, -d / sqrt(q + 0.01)), 0.0)) / (1.0 + q * 0.05); }
+  return r;
 }
 vec3 mitNebel(vec3 c, vec3 w) {
   vec3 v = w - cameraPosition; float d = length(v); vec3 r = v / max(d, 0.001);
@@ -57,7 +66,7 @@ const glanzTabelle = BAU_EBENEN.map((n) => V3(...GLANZ[n]));
 /** Universalmaterial für alle Bauteile der Welt: Textur-Array, gebackenes Licht, Glanz. */
 export function bauMaterial({ dyn = false, lampen = null, relief = false, blitz = false } = {}) {
   const u = {
-    ...U, uBau: { value: TEX.bau }, uGlanz: { value: glanzTabelle },
+    ...U, uBau: BAU, uGlanz: { value: glanzTabelle },
     uLampen: { value: lampen || [V3(), V3(), V3(), V3()] },
     uDynSonne: { value: 1 }, uDynLampe: { value: V3() }, uFarbe: { value: V3(1, 1, 1) }, uDeck: { value: 1 }, uGlut: { value: 0 }
   };
@@ -108,7 +117,7 @@ export function bauMaterial({ dyn = false, lampen = null, relief = false, blitz 
         float nl = max(dot(n, uSonne), 0.0);
         float s = sm > 0.01 ? schatten(vW, nl) * sm : 0.0;
         vec3 amb = mix(uBodenlicht, uUmgebung, n.y * 0.5 + 0.5) * ao * mix(0.1, 1.0, sm);
-        vec3 lampe = vLampe + uDynLampe * (0.65 + 0.35 * n.y);
+        vec3 lampe = vLampe + uDynLampe * (0.65 + 0.35 * n.y) + nahlicht(vW, n);
         vec3 c = alb * (amb + lampe + uSonnenfarbe * nl * s);
         vec3 g = uGlanz[int(eb)]; float gm = t.a * vDat.w / 128.0;
         float fr = pow(1.0 - max(dot(n, V), 0.0), 4.0);
@@ -162,7 +171,7 @@ export function bodenMaterial({ schichten, karte, groesse, kachel = 2.6, farbton
         alb *= 1.0 - uNass * 0.38;
         float nl = max(dot(n, uSonne), 0.0);
         float s = schatten(vW, nl) * mix(ka.b, 1.0, 0.35 + rand);
-        vec3 c = alb * (mix(uBodenlicht, uUmgebung, n.y * 0.5 + 0.5) * (ka.b * 0.75 + 0.25) + uSonnenfarbe * nl * s);
+        vec3 c = alb * (mix(uBodenlicht, uUmgebung, n.y * 0.5 + 0.5) * (ka.b * 0.75 + 0.25) + uSonnenfarbe * nl * s + nahlicht(vW, n));
         if (pfuetze > 0.01) { vec3 V = normalize(vW - cameraPosition); vec3 R = reflect(V, vec3(0.0, 1.0, 0.0)); float fr = 0.12 + 0.88 * pow(1.0 - max(R.y, 0.0), 4.0); c = mix(c, c * 0.55 + himmel(R) * fr, pfuetze); }
         gl_FragColor = vec4(mitNebel(c, vW), 1.0);
         ${ENDE}
@@ -186,13 +195,13 @@ vec3 pflanzenlicht(vec3 alb, vec3 n, vec3 w, float ao) {
   vec3 V = normalize(cameraPosition - w);
   float nl = max(dot(n, uSonne) * 0.7 + 0.3, 0.0), s = schatten(w, 0.6);
   float durch = pow(max(dot(-V, uSonne), 0.0), 3.0) * 0.55;
-  return alb * (mix(uBodenlicht, uUmgebung, n.y * 0.5 + 0.5) * ao + uSonnenfarbe * (nl + durch) * s * (0.35 + 0.65 * ao));
+  return alb * (mix(uBodenlicht, uUmgebung, n.y * 0.5 + 0.5) * ao + uSonnenfarbe * (nl + durch) * s * (0.35 + 0.65 * ao) + nahlicht(w, n) * 0.8);
 }
 `;
 /** Bäume nah: Instanzen mit eigenen Attributen. aOrt = xyz + Höhe, aArt = cos, sin, Farbton, Breite */
 export function baumMaterial() {
   return new THREE.ShaderMaterial({
-    side: THREE.DoubleSide, uniforms: { ...U, uLaub: { value: TEX.laub }, uBau: { value: TEX.bau } },
+    side: THREE.DoubleSide, uniforms: { ...U, uLaub: { value: TEX.laub }, uBau: BAU },
     vertexShader: /* glsl */`
       attribute vec4 aOrt, aArt; attribute vec3 aDet; // aDet: Biegung, AO, Rinde(1)/Laub(0)
       varying vec2 vUv; varying vec3 vN, vW; varying vec3 vD; varying float vTon;
@@ -413,8 +422,9 @@ export function fleckMaterial(farbe = 0x000000, deck = 0.45) {
   const f = new THREE.Color(farbe);
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, uniforms: { ...U, uFarbe: { value: V3(f.r, f.g, f.b) }, uDeck: { value: deck } },
     vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform vec3 uFarbe; uniform float uDeck, uPass; varying vec2 vUv; void main() { if (uPass > 0.5) discard; float a = smoothstep(0.5, 0.1, length(vUv - 0.5)) * uDeck; gl_FragColor = vec4(uFarbe, a); #include <colorspace_fragment>
- }` });
+    fragmentShader: `uniform vec3 uFarbe; uniform float uDeck, uPass; varying vec2 vUv; void main() { if (uPass > 0.5) discard; float a = smoothstep(0.5, 0.1, length(vUv - 0.5)) * uDeck; gl_FragColor = vec4(uFarbe, a);
+#include <colorspace_fragment>
+}` });
 }
 /** Fallendes Wasser: Streckenbauteil und Wasserfälle der Berglandschaft */
 let fallMat; export const fallMaterial = () => fallMat ||= new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U, uR: { value: TEX.rauschen } }, vertexShader: 'varying vec2 u; void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}', fragmentShader: 'uniform float uZeit; uniform vec3 uUmgebung,uSonnenfarbe; uniform sampler2D uR; varying vec2 u; void main(){float n=texture2D(uR,vec2(u.x*1.3,u.y*0.35+uZeit*0.55)).r, m=texture2D(uR,vec2(u.x*3.1+0.3,u.y*0.7+uZeit*0.9)).g; float a=smoothstep(0.25,0.85,n*0.7+m*0.5); vec3 c=(uUmgebung*1.1+uSonnenfarbe*0.14)*(0.75+0.5*m); gl_FragColor=vec4(c,(0.22+a*0.6)*smoothstep(0.0,0.05,u.x)*smoothstep(1.0,0.95,u.x));\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
