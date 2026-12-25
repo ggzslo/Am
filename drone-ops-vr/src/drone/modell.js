@@ -1,5 +1,6 @@
 // Sichtbares Drohnenmodell aus Klasse und Bauteilen. Jede Klasse hat eine eigene Silhouette.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Kit } from '../gfx/kit.js';
 import { bauMaterial, leuchtMaterial, fleckMaterial } from '../gfx/materialien.js';
 import { KLASSE, TEIL } from './daten.js';
@@ -80,6 +81,11 @@ export class Drohnenmodell {
     if (this.beine) { const ein = an && hoehe > 2 ? 1 : 0; this.beinT = (this.beinT ?? ein) + (ein - (this.beinT ?? ein)) * Math.min(1, dt * 2.5); for (const b of this.beine) b.rotation.z = b.userData.x * this.beinT * 1.45; }
     if (this.greifer) { const z = greift ? 0.82 : 1.12; this.greifer.scale.x += (z - this.greifer.scale.x) * Math.min(1, dt * 6); this.greifer.scale.z = this.greifer.scale.x; }
     if (this.kamera) this.kamera.rotation.x = blickNick; if (this.strahl) { this.strahl.visible = this.anScheinwerfer; this.strahl.material.uniforms.uA.value = 1; } const bl = (zeit % 1.2) < 0.12; for (let i = 0; i < this.lichter.length; i++) this.lichter[i].scale.setScalar(bl ? 1.7 : 1);
+  }
+  /** Für abgestellte Drohnen: alle Teile zu einem einzigen Netz verschmelzen (ein Zeichenaufruf statt 12 bis 20) */
+  stelleAb() {
+    for (const [i, r] of this.rotoren.entries()) r.m.rotation.y = 0.7 + i * 1.3; this.gruppe.updateMatrixWorld(true); const L = [this.koerper, ...this.rotoren.map((r) => r.m), ...(this.beine || []), this.greifer, this.kamera].filter((m) => m?.isMesh), g = mergeGeometries(L.map((m) => m.geometry.clone().applyMatrix4(m.matrixWorld))); if (!g) return this;
+    const netz = new THREE.Mesh(g, this.koerper.material); netz.name = 'Rumpf'; this.gruppe.traverse((o) => o.geometry?.dispose()); this.gruppe.clear(); this.gruppe.add(netz); this.koerper = netz; this.rotoren = []; this.lichter = []; this.beine = this.greifer = this.kamera = this.strahl = null; return this;
   }
   entsorge() { this.gruppe.traverse((o) => o.geometry?.dispose()); this.gruppe.removeFromParent(); }
 }

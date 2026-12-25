@@ -13,6 +13,7 @@
     "test": "node --test \"tests/einheit/*.test.mjs\"",
     "test:missionen": "node tests/bot/alle-missionen.mjs",
     "test:browser": "node tests/browser/lauf.mjs",
+    "protokoll": "node tools/protokoll.mjs",
     "zip": "node tools/paket.mjs"
   },
   "dependencies": {

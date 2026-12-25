@@ -1,0 +1,24 @@
+DRONE OPS VR - Leni: Master of the Sky
+Version 1.0
+
+So kommt das Spiel auf den Server:
+1. Ordner "1-Hochladen" öffnen.
+2. spiel.zip und install.php in den Ordner der Subdomain drone.web-hafen.de laden.
+3. https://drone.web-hafen.de/install.php öffnen und "Jetzt einrichten" klicken.
+4. In der Quest 2 den Browser öffnen und drone.web-hafen.de eingeben.
+
+Ausführlich mit allen Klicks: "2-Anleitungen", Datei 1-Installation-IONOS.pdf
+
+Was ist wo?
+1-Hochladen     das fertige Spiel für den Webspace
+2-Anleitungen   Installation, Quest 2, Steuerung, Prüfprotokoll,
+                offene Punkte, Lizenzen
+3-Quellcode     alles zum Weiterentwickeln
+Lizenzen        Lizenztexte der verwendeten Bibliotheken
+
+Wichtig:
+- VR startet nur über https.
+- Auf einer echten Quest 2 wurde noch nicht getestet. Bitte zuerst selbst
+  ausprobieren und dabei auf Ruckeln und Schwindel achten.
+- Spielstände liegen im Browser der Brille. In den Einstellungen lassen sie
+  sich als Datei sichern.
