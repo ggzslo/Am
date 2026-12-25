@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000}</style>
+<script type="module">
+import * as THREE from 'three';
+import { ladeTexturen, erzeugeLader } from '/src/gfx/texturen.js';
+import { Gebiet } from '/src/world/gebiet.js';
+import { Atmosphaere, Sonnenschatten } from '/src/gfx/atmosphaere.js';
+import { STUFEN } from '/src/core/qualitaet.js';
+import { bauMaterial } from '/src/gfx/materialien.js';
+import { Werkstatt } from '/src/world/werkstatt.js';
+const P = new URLSearchParams(location.search); const q = STUFEN[P.get('q') || 'mittel'];
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
+const l = erzeugeLader(r); await ladeTexturen(l); const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.08, 2600);
+const at = new Atmosphaere(q); s.add(at.gruppe); const sch = new Sonnenschatten(r, 1024, q.schattenReich || 40);
+const g = await Gebiet.daten(P.get('g') || 'wald'); g.baueWelt(); await g.baueGrafik(r, l, q); s.add(g.gruppe);
+let w; if (g.def.basisgebiet) { Werkstatt.aussen = bauMaterial({}); w = new Werkstatt({ stufe: 0, ...(P.get('neu') ? { boden: 1, licht: 1, waende: 1, moebel: 1, aussen: 1, hund: 1, pflanze: 1, poster: 1 } : {}) }); w.gruppe.position.set(-60, 12.02, -6); s.add(w.gruppe); }
+window.zeig = ({ x, y, z, ry = 0, rx = 0, h = 10, wetter = 'heiter', ab = true, tor = 1 }) => {
+  at.setze({ stunde: h, wetter }); if (w) { w.torAuf = w.torZiel = tor; w._torStand(); w.aktualisiere(1); } c.position.set(x, ab ? g.h(x, z) + y : y, z); c.rotation.set(rx, ry, 0, 'YXZ'); at.baueStrahlen(g.strahlenOrte.map((o) => o)); at.aktualisiere(0.016, c); g.aktualisiere(0.016, c.position, { x: 3, z: 1 }); g.veg.aktualisiere(c.position, true); c.updateMatrixWorld(); sch.neu = true; if (q.schatten) sch.aktualisiere(s, c.position.clone().add(new THREE.Vector3(0, 0, -20).applyEuler(new THREE.Euler(0, ry, 0)))); r.info.autoReset = false; r.info.reset(); r.render(s, c); return JSON.stringify({ calls: r.info.render.calls, tris: r.info.render.triangles, prog: r.info.programs.length });
+};
+import { Drohnenmodell } from '/src/drone/modell.js';
+import { KLASSEN, neueDrohne } from '/src/drone/daten.js';
+window.modelle = (extra = {}) => { const mat = bauMaterial({ dyn: true }); r.setSize(innerWidth, innerHeight);
+ const s = new THREE.Scene(); s.add(at.gruppe); at.setze({ stunde: 9.5, wetter: 'heiter' }); sch.aus(); const c = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 200); c.position.set(0, 2.3, 4.6); c.lookAt(0, 0, 0.1); c.updateMatrixWorld();
+ KLASSEN.forEach((k, i) => { const d = { ...neueDrohne(k.id, i), ...extra }; if (extra.teile) d.teile = { ...neueDrohne(k.id, i).teile, ...extra.teile }; if (extra.farben === undefined) d.farben = [...k.farben]; const m = new Drohnenmodell(d, { material: mat }); const sk = 0.42 / k.radius * 0.95; m.gruppe.scale.setScalar(sk); m.gruppe.position.set(-2.1 + (i % 5) * 1.05, 0, -0.55 + Math.floor(i / 5) * 1.15); m.gruppe.rotation.y = 0.6 + Math.PI * 0.08; s.add(m.gruppe); }); r.render(s, c); };
+window.bereit = true;
+</script>
+

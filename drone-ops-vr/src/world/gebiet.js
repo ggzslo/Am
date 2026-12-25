@@ -1,0 +1,76 @@
+// Lädt und verwaltet ein Spielgebiet: Gelände, Wasser, Bewuchs, Bauten, Kollision.
+import * as THREE from 'three';
+import { baueGelaendedaten, GROESSE } from './gelaendedaten.js';
+import { Gelaende, baueWasser } from '../gfx/gelaende.js';
+import { Vegetation } from '../gfx/vegetation.js';
+import { Kit } from '../gfx/kit.js';
+import { bauMaterial, tafelMaterial, U, glasMaterial, bodenMaterial } from '../gfx/materialien.js';
+import { leinwandTextur } from '../gfx/texturen.js';
+import { Kollisionswelt } from '../core/kollision.js';
+import { hash2 } from '../core/noise.js';
+import { B } from '../gfx/layers.js';
+import { S, schrift } from '../ui/stil.js';
+
+export const GEBIETE = {
+  wald: () => import('./gebiete/wald.js'), industrie: () => import('./gebiete/industrie.js'), berge: () => import('./gebiete/berge.js'),
+  kueste: () => import('./gebiete/kueste.js'), rennpark: () => import('./gebiete/rennpark.js'), emsland: () => import('./gebiete/emsland.js')
+};
+export const GEBIET_INFO = [
+  { id: 'wald', name: 'Wald und Flugplatz', level: 1 }, { id: 'rennpark', name: 'Motocross- und Rennpark', level: 4 }, { id: 'industrie', name: 'Verlassenes Industriegelände', level: 6 },
+  { id: 'emsland', name: 'Flusslandschaft Emsland', level: 9 }, { id: 'kueste', name: 'Küstenregion', level: 13 }, { id: 'berge', name: 'Berglandschaft', level: 17 }
+];
+
+let matBau, matFlach, matInnen; export const nachtLampen = [0, 1, 2, 3].map(() => new THREE.Vector3());
+export function weltMaterialien(relief = false) {
+  if (!matBau) { matBau = bauMaterial({ lampen: nachtLampen, relief }); matFlach = bauMaterial({ lampen: nachtLampen }); matFlach.polygonOffset = true; matFlach.polygonOffsetFactor = -3; matFlach.polygonOffsetUnits = -8; matInnen = matBau; }
+  return { bau: matBau, flach: matFlach, innen: matInnen };
+}
+
+export class Gebiet {
+  constructor(def, daten) { this.def = def; this.d = daten; this.gruppe = new THREE.Group(); this.gruppe.name = 'Gebiet-' + def.id; this.kits = []; this.bewegt = []; this.loecher = []; this.unten = []; this.schilder = []; this.kol = new Kollisionswelt((x, z) => this.d.hoehe(x, z)); }
+  /** Aufbau ohne Grafik: genügt für Physik, Bot und Tests */
+  static async daten(id) { const def = (await GEBIETE[id]()).default; return new Gebiet(def, baueGelaendedaten(def)); }
+  baueWelt() {
+    this.def.bauen(this); for (const { k } of this.kits) for (const c of k.kollider) this.kol.add(c);
+    for (const b of this.d.baeume) if (!b.ohneK) this.kol.add({ typ: 'zyl', x: b.x, y: b.y, z: b.z, r: Math.max(0.16, b.h * 0.017), h: b.h * 0.92, baum: true });
+    if (this.loecher.length) this._untergrundRegeln(); return this;
+  }
+  _untergrundRegeln() {
+    const roh = (x, z) => this.d.hoehe(x, z), L = this.loecher, K = this.kol, in_ = (r, x, z) => Math.abs(x - r.x) < r.hx && Math.abs(z - r.z) < r.hz;
+    const basis = K.boden.bind(K), kugel = K.kugel.bind(K); K.hoehe = roh;
+    K.boden = (x, z, y = 1e9) => { for (const l of L) if (in_(l.offen, x, z) || (in_(l.kammer, x, z) && y < roh(x, z) - 0.4)) { const h = K.hoehe; K.hoehe = () => -999; const r = basis(x, z, y); K.hoehe = h; return r; } return basis(x, z, y); };
+    K.kugel = (p, r, a) => { for (const l of L) if (in_(l.offen, p.x, p.z) || (in_(l.kammer, p.x, p.z) && p.y < roh(p.x, p.z) - 0.3)) { const h = K.hoehe; K.hoehe = () => -999; const e = kugel(p, r, a); K.hoehe = h; return e; } return kugel(p, r, a); };
+  }
+  // ---- Schnittstelle für die Gebietsdefinitionen
+  h(x, z) { return this.d.hoehe(x, z); }
+  kit(name, mat = 'bau', o = {}) { const k = new Kit(); this.kits.push({ k, name, mat, ...o }); return k; }
+  kollider(k) { this.kol.add(k); return k; }
+  windsack(p) { this.windsackOrt = p; }
+  untergrund(offen, kammer, y) { this.loecher.push({ offen, kammer, y }); }
+  schild(x, y, z, ry, b, h, text, o = {}) { this.schilder.push({ x, y, z, ry, b, h, text, o }); }
+  dreher(o) { this.bewegt.push(o); return o; } // {kit(k), x,y,z, achse, tempo, ry, kollider?}
+  // ---- Grafik
+  async baueGrafik(renderer, lader, q) {
+    const karte = await lader.loadAsync(`./assets/karten/${this.def.id}.ktx2`); karte.wrapS = karte.wrapT = THREE.ClampToEdgeWrapping; karte.anisotropy = 4; karte.colorSpace = THREE.NoColorSpace;
+    this.karte = karte; this.gel = new Gelaende(this.d, karte); this.gruppe.add(this.gel.gruppe); this._schneideLoecher();
+    if (this.def.wasserY !== undefined) { this.wasser = baueWasser(this.d, this.def.wasser || {}); this.gruppe.add(this.wasser); }
+    this.veg = new Vegetation(renderer, this.d, q); this.gruppe.add(this.veg.gruppe); this.q = q;
+    const M = weltMaterialien(q.relief); this.dreiecke = 0;
+    for (const { k, name, mat, sicht } of this.kits) { if (k.leer) continue; const m = k.baue(M[mat] || M.bau, name); m.matrixAutoUpdate = false; m.userData.sicht = sicht; this.dreiecke += k.dreiecke; this.gruppe.add(m); }
+    for (const s of this.schilder) this._schild(s);
+    for (const b of this.bewegt) { const k = new Kit(); b.kit(k); b.netz = k.baue(M.bau, b.name || 'bewegt'); b.netz.position.set(b.x, b.y, b.z); b.netz.rotation.set(b.rx || 0, b.ry || 0, 0, 'YXZ'); this.gruppe.add(b.netz); }
+    if (this.windsackOrt) this._windsack(); this.kits = this.kits.map(({ name, mat }) => ({ name, mat }));
+    const st = []; for (let i = 0; i < 260 && this.d.baeume.length; i++) { const b = this.d.baeume[Math.floor(hash2(i, 3) * this.d.baeume.length)]; if (b.h > 9) st.push([b.x + 3, b.y, b.z + 2]); } this.strahlenOrte = st; return this;
+  }
+  _schneideLoecher() { // Treppenschacht aus dem Gelände schneiden (nur betroffene Abschnitte bekommen den teureren Shader)
+    for (const l of this.loecher) for (const a of this.gel.abschnitte) { if (Math.abs(a.x - l.offen.x) > 70 || Math.abs(a.z - l.offen.z) > 70) continue; const m = this.gel.mat.clone(); m.uniforms = { ...this.gel.mat.uniforms, uLoch: { value: new THREE.Vector4(l.offen.x, l.offen.z, l.offen.hx, l.offen.hz) } }; m.fragmentShader = m.fragmentShader.replace('varying vec3 vW, vN;', 'varying vec3 vW, vN; uniform vec4 uLoch;').replace('void main() {', 'void main() { vec2 lo = abs(vW.xz - uLoch.xy); if (lo.x < uLoch.z && lo.y < uLoch.w) discard;'); a.nah.material = a.mit.material = m; } }
+  _schild({ x, y, z, ry, b, h, text, o }) { const px = 220, t = leinwandTextur(Math.min(1024, Math.round(b * px)), Math.round(Math.min(1024, b * px) * h / b), (g, w, hh) => { g.fillStyle = o.grund || S.flaeche; g.fillRect(0, 0, w, hh); g.fillStyle = o.farbe || S.papier; g.fillRect(0, hh * 0.9, w, hh * 0.1); g.fillStyle = o.schrift || S.papier; g.textAlign = 'center'; g.textBaseline = 'middle'; let s = hh * 0.56; g.font = schrift(s, true); const l = g.measureText(text).width; if (l > w * 0.9) s *= w * 0.9 / l; g.font = schrift(s, true); g.fillText(text, w / 2, hh * 0.47); }); const m = new THREE.Mesh(new THREE.PlaneGeometry(b, h), tafelMaterial(t, { leuchtet: o.leuchtet || 0 })); m.position.set(x, y, z); m.rotation.y = ry; this.gruppe.add(m); }
+  _windsack() { const k = new Kit(), n = 5; for (let i = 0; i < n; i++) k.zyl('plane', 0.34 - i * 0.045, 0.295 - i * 0.045, 0.55, i * 0.55 + 0.3, 0, 0, { achse: 'x', offen: true, seg: 12, farbe: i % 2 ? 0xe9e7e0 : 0xe2661c }); const m = this.sack = k.baue(weltMaterialien().bau, 'Windsack'); m.material.side = THREE.FrontSide; m.position.set(this.windsackOrt.x, this.windsackOrt.y, this.windsackOrt.z); this.gruppe.add(m); }
+  aktualisiere(dt, p, wind) {
+    if (this.gel) { this.gel.aktualisiere(p, this.q.sichtNah); this.veg.aktualisiere(p); }
+    for (const b of this.bewegt) { b.t = (b.t || 0) + dt; b.zustand?.(b, dt, wind); if (b.netz) { if (b.achse) b.netz.rotation[b.achse] += dt * (typeof b.tempo === 'function' ? b.tempo(b, wind) : b.tempo); if (b.px !== undefined) b.netz.position.set(b.px, b.py, b.pz); } if (b.koll && b.px !== undefined) this.kol.bewege(b.koll, b.px + (b.kox || 0), b.py + (b.koy || 0), b.pz + (b.koz || 0), b.kry); }
+    if (this.sack && wind) { const v = Math.hypot(wind.x, wind.z); this.sack.rotation.set(0, -Math.atan2(wind.z, wind.x), -1.25 + Math.min(1.2, v * 0.16) + Math.sin(U.uZeit.value * 5) * 0.03 * v * 0.3, 'YXZ'); }
+  }
+  entsorge() { this.gel?.entsorge(); this.veg?.entsorge(); this.karte?.dispose(); this.wasser?.material.dispose(); this.spiegel?.dispose(); this.gruppe.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material?.uniforms?.uBild) { o.material.uniforms.uBild.value?.dispose?.(); o.material.dispose(); } }); this.gruppe.removeFromParent(); }
+}
+export { glasMaterial, bodenMaterial, B, GROESSE };
