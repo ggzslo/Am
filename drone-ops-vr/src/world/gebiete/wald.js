@@ -57,6 +57,10 @@ export default {
     start: [-40, 34], see: SEE, steg: [146, -181], insel1: [185, -215], insel2: [248, -262], wetterstation: [-330, 300], hochsitz1: [-268, -218], hochsitz2: [162, 296], bruecke: [-226, -141],
     lichtung1: [-255, -205], lichtung2: [150, 285], lichtung3: [-120, -330], lichtung4: [345, 60], testplatz: [115, -6], landebahn: [20, 60], turm: [-24, -8]
   },
+  strecken: [
+    { id: 'wa_training', name: 'Trainingsparcours', runden: 2, start: [92, 22], tore: [[104, 14, 2.6, 'tor'], [126, 6, 3], [138, -14, 3.4], [126, -34, 2.8, 'tor'], [100, -36, 4.4], [84, -20, 3], [86, 2, 2.6, 'ziel']] },
+    { id: 'wa_rennen', name: 'Waldrennen', runden: 1, zu: false, schneise: 5.2, start: [-120, 78], tore: [[-150, 74, 3.2, 'tor'], [-184, 78, 3.6], [-214, 96, 3.4], [-236, 132, 4], [-240, 168, 3.4, 'tor'], [-258, 200, 4], [-284, 230, 5], [-276, 264, 3.6], [-240, 284, 3.4, 'tor'], [-200, 296, 4.4], [-160, 286, 5.6], [-122, 270, 4], [-84, 268, 3.4, 'tor'], [-46, 284, 4.6], [-6, 296, 5.4], [36, 296, 3.8], [76, 290, 3.4, 'tor'], [112, 282, 4.6], [148, 274, 6], [186, 256, 4.4], [222, 232, 3.4, 'tor'], [252, 200, 4.8], [262, 158, 4], [240, 112, 4.4], [190, 84, 3.2, 'ziel']] }
+  ],
   bauen(g) {
     const H = 12, k = g.kit('Flugplatz');
     // Landebahn mit Markierungen

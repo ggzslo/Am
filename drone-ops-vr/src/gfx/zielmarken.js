@@ -1,7 +1,7 @@
 // Zielhilfen im Raum (Ringe, Lichtsäulen, Richtungspfeil) und sichtbare Streckenbauteile.
 import * as THREE from 'three';
 import { Kit } from './kit.js';
-import { leuchtMaterial, U, tafelMaterial } from './materialien.js';
+import { leuchtMaterial, U, tafelMaterial, fallMaterial } from './materialien.js';
 import { leinwandTextur, TEX } from './texturen.js';
 import { STRECKENTEILE } from '../strecke/strecke.js';
 import { S, schrift } from '../ui/stil.js';
@@ -28,7 +28,6 @@ export class Zielmarken {
   zeigePfeil(z, ort, skala = 1) { if (!z) { this.pfeil.visible = false; return; } const dx = z.x - ort.x, dy = z.y - ort.y, dz = z.z - ort.z, h = Math.hypot(dx, dz); this.pfeil.visible = Math.hypot(h, dy) > Math.max(5, (z.r || 3) * 1.1); this.pfeil.position.copy(ort); this.pfeil.rotation.set(Math.atan2(dy, h) * 0.75, Math.atan2(-dx, -dz), 0, 'YXZ'); this.pfeil.scale.setScalar(skala); }
 }
 
-let fallMat; const wasserfall = () => fallMat ||= new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U, uR: { value: TEX.rauschen } }, vertexShader: 'varying vec2 u; void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}', fragmentShader: 'uniform float uZeit; uniform vec3 uUmgebung,uSonnenfarbe; uniform sampler2D uR; varying vec2 u; void main(){float n=texture2D(uR,vec2(u.x*1.3,u.y*0.35+uZeit*0.55)).r, m=texture2D(uR,vec2(u.x*3.1+0.3,u.y*0.7+uZeit*0.9)).g; float a=smoothstep(0.25,0.85,n*0.7+m*0.5); vec3 c=(uUmgebung*1.1+uSonnenfarbe*0.14)*(0.75+0.5*m); gl_FragColor=vec4(c,(0.22+a*0.6)*smoothstep(0.0,0.05,u.x)*smoothstep(1.0,0.95,u.x));\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
 let banner; const bannerMat = (t) => (banner ||= {})[t] ||= tafelMaterial(leinwandTextur(512, 64, (g, b, h) => { g.fillStyle = t === 'ZIEL' ? S.papier : S.grund; g.fillRect(0, 0, b, h); if (t === 'ZIEL') { g.fillStyle = S.grund; for (let i = 0; i < 32; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) g.fillRect(i * 16 + (i > 7 && i < 24 ? 1e4 : 0), j * 16, 16, 16); } g.fillStyle = t === 'ZIEL' ? S.grund : S.orange; g.font = schrift(42, true); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, b / 2, h / 2 + 3); }), { leuchtet: 0.25 });
 
 /** Zeichnet ein Streckenbauteil in den Kit k (statischer Teil) */
@@ -54,7 +53,7 @@ export class StreckenBild {
   }
   baue() {
     const s = this.s, k = new Kit(); for (const p of s.d.teile) baueTeil(k, p); if (!k.leer) { this.netz = k.baue(this.mat, 'Strecke'); this.g.add(this.netz); } this.bewegt = s.bewegt.map((p) => { const m = beweglich(p).baue(this.mat, 'Hindernis'); this.g.add(m); return { p, m }; });
-    for (const p of s.d.teile) { const A = STRECKENTEILE[p.t], q = p.s || 1; if (p.t === 'wasserfall') { const m = new THREE.Mesh(new THREE.PlaneGeometry(A.tor.hb * 2 * q, (A.tor.my + A.tor.hh) * q), wasserfall()); m.position.set(p.x, p.y + (A.tor.my + A.tor.hh) * q / 2, p.z); m.rotation.y = p.ry; m.renderOrder = 6; this.g.add(m); } if (p.t === 'ziel' || p.t === 'zeit') for (const d of [0, Math.PI]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(A.tor.hb * 1.8 * q, 0.36 * q), bannerMat(p.t === 'ziel' ? 'ZIEL' : 'ZEIT')); m.position.set(p.x + Math.sin(p.ry + d) * 0.1 * q, p.y + (A.tor.my + A.tor.hh + 0.25) * q, p.z + Math.cos(p.ry + d) * 0.1 * q); m.rotation.y = p.ry + d; this.g.add(m); } }
+    for (const p of s.d.teile) { const A = STRECKENTEILE[p.t], q = p.s || 1; if (p.t === 'wasserfall') { const m = new THREE.Mesh(new THREE.PlaneGeometry(A.tor.hb * 2 * q, (A.tor.my + A.tor.hh) * q), fallMaterial()); m.position.set(p.x, p.y + (A.tor.my + A.tor.hh) * q / 2, p.z); m.rotation.y = p.ry; m.renderOrder = 6; this.g.add(m); } if (p.t === 'ziel' || p.t === 'zeit') for (const d of [0, Math.PI]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(A.tor.hb * 1.8 * q, 0.36 * q), bannerMat(p.t === 'ziel' ? 'ZIEL' : 'ZEIT')); m.position.set(p.x + Math.sin(p.ry + d) * 0.1 * q, p.y + (A.tor.my + A.tor.hh + 0.25) * q, p.z + Math.cos(p.ry + d) * 0.1 * q); m.rotation.y = p.ry + d; this.g.add(m); } }
     // Leuchtrahmen: ein Netz je Tor, Material nach Zustand
     const M = this.lm = { an: leuchtMaterial({ farbe: 0xff7a1f, staerke: 2.4 }), nah: leuchtMaterial({ farbe: 0xffc48a, staerke: 0.85 }), ruhig: leuchtMaterial({ farbe: 0x8a6a4a, staerke: 0.4 }), fertig: leuchtMaterial({ farbe: 0x3f9a5a, staerke: 0.9 }) };
     this.rahmen = s.tore.map((t) => { let g; if (t.rund) g = new THREE.TorusGeometry(t.hb, 0.05, 6, 40); else { const a = [], q = 0.05; for (const [b, h, x, y] of [[t.hb * 2, q * 2, 0, t.hh], [t.hb * 2, q * 2, 0, -t.hh], [q * 2, t.hh * 2, t.hb, 0], [q * 2, t.hh * 2, -t.hb, 0]]) { const c = new THREE.BoxGeometry(b, h, q * 2.4); c.translate(x, y, 0); a.push(c); } g = verbinde(a); } const m = new THREE.Mesh(g, M.ruhig); m.position.set(t.x, t.y, t.z); m.rotation.y = t.ry; this.g.add(m); return m; });

@@ -4,7 +4,7 @@ import { baueGelaendedaten, GROESSE } from './gelaendedaten.js';
 import { Gelaende, baueWasser } from '../gfx/gelaende.js';
 import { Vegetation } from '../gfx/vegetation.js';
 import { Kit } from '../gfx/kit.js';
-import { bauMaterial, tafelMaterial, U, glasMaterial, bodenMaterial } from '../gfx/materialien.js';
+import { bauMaterial, tafelMaterial, U, glasMaterial, bodenMaterial, fallMaterial, leuchtMaterial } from '../gfx/materialien.js';
 import { leinwandTextur } from '../gfx/texturen.js';
 import { Kollisionswelt } from '../core/kollision.js';
 import { hash2 } from '../core/noise.js';
@@ -50,6 +50,7 @@ export class Gebiet {
   untergrund(offen, kammer, y) { this.loecher.push({ offen, kammer, y }); }
   schild(x, y, z, ry, b, h, text, o = {}) { this.schilder.push({ x, y, z, ry, b, h, text, o }); }
   dreher(o) { this.bewegt.push(o); return o; } // {kit(k), x,y,z, achse, tempo, ry, kollider?}
+  wasserfall(pts, b) { (this.faelle ||= []).push({ pts, b }); } // folgt dem Gelände bergab
   // ---- Grafik
   async baueGrafik(renderer, lader, q) {
     const karte = await lader.loadAsync(`./assets/karten/${this.def.id}.ktx2`); karte.wrapS = karte.wrapT = THREE.ClampToEdgeWrapping; karte.anisotropy = 4; karte.colorSpace = THREE.NoColorSpace;
@@ -60,6 +61,7 @@ export class Gebiet {
     for (const { k, name, mat, sicht } of this.kits) { if (k.leer) continue; const m = k.baue(M[mat] || M.bau, name); m.matrixAutoUpdate = false; m.userData.sicht = sicht; this.dreiecke += k.dreiecke; this.gruppe.add(m); }
     for (const s of this.schilder) this._schild(s);
     for (const b of this.bewegt) { const k = new Kit(); b.kit(k); b.netz = k.baue(M.bau, b.name || 'bewegt'); b.netz.position.set(b.x, b.y, b.z); b.netz.rotation.set(b.rx || 0, b.ry || 0, 0, 'YXZ'); this.gruppe.add(b.netz); }
+    for (const f of this.faelle || []) this._fall(f); if (this.leuchtfeuer) this._feuer();
     if (this.windsackOrt) this._windsack(); this.kits = this.kits.map(({ name, mat }) => ({ name, mat }));
     const st = []; for (let i = 0; i < 260 && this.d.baeume.length; i++) { const b = this.d.baeume[Math.floor(hash2(i, 3) * this.d.baeume.length)]; if (b.h > 9) st.push([b.x + 3, b.y, b.z + 2]); } this.strahlenOrte = st; return this;
   }
@@ -68,10 +70,13 @@ export class Gebiet {
   _schneideLoecher() { // Treppenschacht aus dem Gelände schneiden (nur betroffene Abschnitte bekommen den teureren Shader)
     for (const l of this.loecher) for (const a of this.gel.abschnitte) { if (Math.abs(a.x - l.offen.x) > 70 || Math.abs(a.z - l.offen.z) > 70) continue; const m = this.gel.mat.clone(); m.uniforms = { ...this.gel.mat.uniforms, uLoch: { value: new THREE.Vector4(l.offen.x, l.offen.z, l.offen.hx, l.offen.hz) } }; m.fragmentShader = m.fragmentShader.replace('varying vec3 vW, vN;', 'varying vec3 vW, vN; uniform vec4 uLoch;').replace('void main() {', 'void main() { vec2 lo = abs(vW.xz - uLoch.xy); if (lo.x < uLoch.z && lo.y < uLoch.w) discard;'); a.nah.material = a.mit.material = m; } }
   _schild({ x, y, z, ry, b, h, text, o }) { const px = 220, t = leinwandTextur(Math.min(1024, Math.round(b * px)), Math.round(Math.min(1024, b * px) * h / b), (g, w, hh) => { g.fillStyle = o.grund || S.flaeche; g.fillRect(0, 0, w, hh); g.fillStyle = o.farbe || S.papier; g.fillRect(0, hh * 0.9, w, hh * 0.1); g.fillStyle = o.schrift || S.papier; g.textAlign = 'center'; g.textBaseline = 'middle'; let s = hh * 0.56; g.font = schrift(s, true); const l = g.measureText(text).width; if (l > w * 0.9) s *= w * 0.9 / l; g.font = schrift(s, true); g.fillText(text, w / 2, hh * 0.47); }); const m = new THREE.Mesh(new THREE.PlaneGeometry(b, h), tafelMaterial(t, { leuchtet: o.leuchtet || 0 })); m.position.set(x, y, z); m.rotation.y = ry; this.gruppe.add(m); }
+  _fall({ pts, b }) { const P = [], T = [], I = [], v = pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), c = new THREE.CatmullRomCurve3(v), n = 48; let l = 0, alt = null; for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n), t = c.getTangent(i / n), qx = -t.z * b / 2, qz = t.x * b / 2, mit = this.h(p.x, p.z); if (alt) l += Math.hypot(p.x - alt.x, mit - alt.y, p.z - alt.z); alt = { x: p.x, y: mit, z: p.z }; for (const s of [-1, 1]) { P.push(p.x + qx * s, Math.max(mit, this.h(p.x + qx * s * 0.8, p.z + qz * s * 0.8) * 0.4 + mit * 0.6) + 0.9, p.z + qz * s); T.push((s + 1) / 2, -l / 9); } if (i) { const k = i * 2; I.push(k - 2, k - 1, k, k - 1, k + 1, k); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setIndex(I); g.computeBoundingSphere(); const m = new THREE.Mesh(g, fallMaterial()); m.name = 'Wasserfall'; m.renderOrder = 4; this.gruppe.add(m); }
+  _feuer() { const L = this.leuchtfeuer, g = new THREE.ConeGeometry(7, 130, 20, 1, true); g.translate(0, -65, 0); g.rotateX(-Math.PI / 2); const G = new THREE.Group(); G.position.set(L.x, L.y, L.z); for (const r of [0, Math.PI]) { const m = new THREE.Mesh(g, leuchtMaterial({ farbe: 0xffdf9a, staerke: 0.5, deck: 0.1, additiv: true, doppelt: true })); m.rotation.y = r; G.add(m); } this.gruppe.add(G); this.feuer = G; }
   _windsack() { const k = new Kit(), n = 5; for (let i = 0; i < n; i++) k.zyl('plane', 0.34 - i * 0.045, 0.295 - i * 0.045, 0.55, i * 0.55 + 0.3, 0, 0, { achse: 'x', offen: true, seg: 12, farbe: i % 2 ? 0xe9e7e0 : 0xe2661c }); const m = this.sack = k.baue(weltMaterialien().bau, 'Windsack'); m.material.side = THREE.FrontSide; m.position.set(this.windsackOrt.x, this.windsackOrt.y, this.windsackOrt.z); this.gruppe.add(m); }
   aktualisiere(dt, p, wind) {
     if (this.gel) { this.gel.aktualisiere(p, this.q.sichtNah); this.veg.aktualisiere(p); }
     for (const b of this.bewegt) { b.t = (b.t || 0) + dt; b.zustand?.(b, dt, wind); if (b.netz) { if (b.achse) b.netz.rotation[b.achse] += dt * (typeof b.tempo === 'function' ? b.tempo(b, wind) : b.tempo); if (b.px !== undefined) b.netz.position.set(b.px, b.py, b.pz); } if (b.koll && b.px !== undefined) this.kol.bewege(b.koll, b.px + (b.kox || 0), b.py + (b.koy || 0), b.pz + (b.koz || 0), b.kry); }
+    if (this.feuer) { this.feuer.rotation.y += dt * 0.5; this.feuer.visible = (U.uNacht?.value ?? 0) > 0.35; }
     if (this.sack && wind) { const v = Math.hypot(wind.x, wind.z); this.sack.rotation.set(0, -Math.atan2(wind.z, wind.x), -1.25 + Math.min(1.2, v * 0.16) + Math.sin(U.uZeit.value * 5) * 0.03 * v * 0.3, 'YXZ'); }
   }
   entsorge() { if (this.pegel !== undefined) this.def.wasserY = this.pegel; this.gel?.entsorge(); this.veg?.entsorge(); this.karte?.dispose(); this.wasser?.material.dispose(); this.spiegel?.dispose(); this.gruppe.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material?.uniforms?.uBild) { o.material.uniforms.uBild.value?.dispose?.(); o.material.dispose(); } }); this.gruppe.removeFromParent(); }

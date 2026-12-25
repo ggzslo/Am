@@ -45,7 +45,7 @@ export class Flugkoerper {
       } else { const a = Math.tan(tm) * G * turbo * (0.55 + 0.45 * this.tempoFaktor), n = Math.hypot(ein.nick, ein.roll), nl = n > 1 ? 1 / n : 1; ax = (fx * ein.nick + rx * ein.roll) * a * nl; az = (fz * ein.nick + rz * ein.roll) * a * nl; }
       const amax = Math.tan(tm) * G * turbo, al = Math.hypot(ax, az); if (al > amax) { ax *= amax / al; az *= amax / al; }
       if (stufe === 0 && this.taumeln > 0) { const s = this.taumeln * 3; ax += Math.sin(this.flugzeit * 13) * s; az += Math.cos(this.flugzeit * 11) * s; }
-      const steig = this.notlandung ? -1.4 : ein.schub >= 0 ? ein.schub * (5.2 + (stufe ? 2 : 0)) : ein.schub * (3.6 + (stufe ? 1.6 : 0)); let ay = cl((steig - this.vel.y) * 4.2, -7, 11) - Fy / m;
+      const steig = this.notlandung ? (this.pos.y - umg.kol.boden(this.pos.x, this.pos.z, this.pos.y) > 9 ? -3.2 : -1.3) : ein.schub >= 0 ? ein.schub * (5.2 + (stufe ? 2 : 0)) : ein.schub * (3.6 + (stufe ? 1.6 : 0)); let ay = cl((steig - this.vel.y) * 4.2, -7, 11) - Fy / m;
       v1.set(ax, Math.max(1.5, G + ay), az); Tz = v1.length() * m; const nach = v1.normalize(); // gewünschte Schubrichtung
       q1.setFromUnitVectors(UP, nach); q2.setFromAxisAngle(UP, this.gier - ein.gier * 0.001); q1.multiply(q2); // Soll-Lage
       q2.copy(this.q).invert().premultiply(q1); if (q2.w < 0) q2.set(-q2.x, -q2.y, -q2.z, -q2.w); // Fehlerdrehung in Weltkoordinaten
@@ -60,7 +60,7 @@ export class Flugkoerper {
     this.vel.x += (v1.x + Fx / m + lx) * dt; this.vel.y += (v1.y + Fy / m - G) * dt; this.vel.z += (v1.z + Fz / m + lz) * dt;
     this.pos.addScaledVector(this.vel, dt); const t = this.vel.length(); this.strecke += t * dt; if (t > this.maxTempo) this.maxTempo = t;
     // Energie
-    if (!this.unendlich) { const vor = this.akku; const P = 6 + w.kP * Math.pow(this.schub, 1.5) / 10; this.energie = Math.max(0, this.energie - P * dt / 360); const n = this.akku; for (const g of [30, 20, 10, 3]) if (vor > g && n <= g) this.melde('akku', { stand: g }); if (n < 3 && !this.notlandung && !this.gelandet) { this.notlandung = true; this.auto = null; this.melde('notlandung'); } }
+    if (!this.unendlich) { const vor = this.akku; const P = 6 + w.kP * Math.pow(this.schub, 1.5) / 10; this.energie = Math.max(this.notlandung ? this.w.wh * 0.004 : 0, this.energie - P * dt / 360); const n = this.akku; for (const g of [30, 20, 10, 3]) if (vor > g && n <= g) this.melde('akku', { stand: g }); if (n < 3 && !this.notlandung && !this.gelandet) { this.notlandung = true; this.auto = null; this.melde('notlandung'); } }
     this._abnutzung(dt); this._kollision(dt, ein, umg, stufe);
   }
   _abnutzung(dt) { const s = this.schub / Math.max(1, this.w.schubMax), h = this.w.haltbar; this.schaden.motor += dt * 0.012 * (0.4 + s * 1.6) / h; this.schaden.propeller += dt * 0.010 * (0.4 + s) / h; this.schaden.akku += dt * 0.0045; }
@@ -83,7 +83,7 @@ export class Flugkoerper {
       if (c.ny > 0.75) { const flach = Math.abs(this.q.x) + Math.abs(this.q.z); if (stufe === 2 && flach > 0.65 && this.tempo < 3) { this.sturzT += dt; if (this.sturzT > 0.8) { this.setze(this.pos.x, this.pos.y + 0.05, this.pos.z, this.gier); this.melde('aufgerichtet'); } } else this.sturzT = 0; if ((ein.schub < -0.1 || this.notlandung || (Math.abs(ein.schub) < 0.05 && stufe < 2) || this.energie <= 0) && this.tempo < 1.6) this._gelandet(c.k ? 'plattform' : 'boden'); }
     } else this.sturzT = 0;
   }
-  _gelandet(auf) { this.an = false; this.gelandet = true; this.vel.set(0, 0, 0); this.om.set(0, 0, 0); this.q.setFromAxisAngle(UP, this.gier); this.melde('landung', { auf, not: this.notlandung }); this.notlandung = this.energie <= 0 && this.notlandung; }
+  _gelandet(auf) { this.an = false; this.gelandet = true; this.vel.set(0, 0, 0); this.om.set(0, 0, 0); this.q.setFromAxisAngle(UP, this.gier); this.melde('landung', { auf, not: this.notlandung }); if (this.notlandung) { this.energie = 0; this.notlandung = false; } }
   _aufprall(v, c) { const s = Math.min(38, v * v * 0.42 + v * 0.8) / this.w.robust; this.schaden.propeller += s * 1.15; this.schaden.rahmen += s * 0.85; this.schaden.motor += s * 0.3; this.taumeln = Math.min(1, this.taumeln + v * 0.12); this.beruehrungen++; this.melde('aufprall', { wucht: v, schaden: s, k: c?.k }); }
   _ruhe(dt, umg) { this.vel.y -= G * dt; this.vel.x *= 0.9; this.vel.z *= 0.9; this.pos.addScaledVector(this.vel, dt); const r = this.w.radius * 0.72, wy = umg.wasserY; const c = umg.kol.kugel(this.pos, r, this.eigen); if (c && this.vel.y < 0) this.vel.y = 0; if (wy !== undefined && this.w.schwimmt && this.pos.y < wy + r * 0.5) { this.pos.y = wy + r * 0.5; this.vel.y = 0; } else if (wy !== undefined && this.pos.y < wy - 1) { this.pos.y = wy - 1; this.vel.set(0, 0, 0); } if (this.last) { this._seil(dt, umg.wind || v3.set(0, 0, 0), umg); } }
   haenge(last) { this.last = last; if (last) { last.vel ||= new THREE.Vector3(); last.vel.copy(this.vel); } }

@@ -1,0 +1,10 @@
+// Fliegt jede Mission vollständig. Aufruf: node tests/bot/alle-missionen.mjs [--zeiten] [gebiet|mission ...]
+import fs from 'node:fs';
+import { spawn } from 'node:child_process';
+import { Gebiet, GEBIETE } from '../../src/world/gebiet.js';
+import { MISSIONEN } from '../../src/missionen/missionen.js';
+import { fliege } from './pilot.mjs';
+const arg = process.argv.slice(2), schreibe = arg.includes('--zeiten'), nur = arg.filter((a) => a[0] !== '-'); const ziel = new URL('../../src/missionen/zeiten.json', import.meta.url);
+if (!nur.length) { const Z = {}, zeilen = []; let schlecht = 0; await Promise.all(Object.keys(GEBIETE).map((r) => new Promise((ok) => { const p = spawn(process.execPath, [process.argv[1], r, '--roh'], { stdio: ['ignore', 'pipe', 'inherit'] }); let t = ''; p.stdout.on('data', (d) => (t += d)); p.on('exit', (c) => { schlecht += c ? 1 : 0; for (const l of t.split('\n')) { const m = l.match(/^#(\w+) ([\d.]+)$/); if (m) Z[m[1]] = +m[2]; else if (l) zeilen.push(l); } ok(); }); }))); console.log(zeilen.sort().join('\n')); console.log(`${Object.keys(Z).length} von ${MISSIONEN.length} Einsätzen geschafft`); if (schreibe) fs.writeFileSync(ziel, JSON.stringify(Object.fromEntries(Object.entries(Z).sort()), null, 1) + '\n'); process.exit(schlecht ? 1 : 0); }
+const gebiete = new Map(); let fehler = 0; for (const m of MISSIONEN.filter((q) => nur.includes(q.gebiet) || nur.includes(q.id))) { if (!gebiete.has(m.gebiet)) { const g = await Gebiet.daten(m.gebiet); g.baueWelt(); gebiete.set(m.gebiet, g); } const r = fliege(m, gebiete.get(m.gebiet)); if (!r.ok) fehler++; console.log(`${m.id} ${r.ok ? 'ok    ' : 'FEHLER'} ${m.name.padEnd(28)} ${r.zeit.toFixed(0).padStart(4)} s  Akku ${r.akku.toFixed(0).padStart(3)} %  Stöße ${r.stoss}  ${r.klasse}${r.leih ? ' (Leihe)' : ''}${r.platz ? `  Platz ${r.platz}` : ''}${r.log.length ? '\n' + r.log.slice(0, 6).map((l) => `${m.id}      ${l}`).join('\n') : ''}`); if (r.ok && arg.includes('--roh')) console.log(`#${m.id} ${r.zeit.toFixed(1)}`); }
+process.exitCode = fehler ? 1 : 0;
