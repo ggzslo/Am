@@ -16,6 +16,7 @@ export const WETTER = {
   klar: { name: 'Klar', wolken: 0.12, sonne: 1, grau: 0, nebel: 0.0008, tief: 0, wind: 1.5, nass: 0, schnee: 0, regen: 0, flocken: 0, sicht: 'über 10 km' },
   heiter: { name: 'Heiter', wolken: 0.42, sonne: 0.95, grau: 0.08, nebel: 0.0010, tief: 0, wind: 3, nass: 0, schnee: 0, regen: 0, flocken: 0, sicht: '10 km' },
   morgennebel: { name: 'Morgennebel', wolken: 0.2, sonne: 0.85, grau: 0.05, nebel: 0.0032, tief: 0.013, wind: 0.8, nass: 0.25, schnee: 0, regen: 0, flocken: 0, sicht: '400 m' },
+  nebel: { name: 'Dichter Nebel', wolken: 0.9, sonne: 0.3, grau: 0.7, nebel: 0.0085, tief: 0.006, wind: 1.2, nass: 0.4, schnee: 0, regen: 0, flocken: 0, sicht: '250 m' },
   bewoelkt: { name: 'Bewölkt', wolken: 0.85, sonne: 0.34, grau: 0.65, nebel: 0.0017, tief: 0, wind: 4.5, nass: 0, schnee: 0, regen: 0, flocken: 0, sicht: '8 km' },
   regen: { name: 'Regen', wolken: 0.97, sonne: 0.12, grau: 0.85, nebel: 0.0030, tief: 0, wind: 5.5, nass: 1, schnee: 0, regen: 1, flocken: 0, sicht: '3 km' },
   sturm: { name: 'Sturm', wolken: 1, sonne: 0.08, grau: 0.9, nebel: 0.0034, tief: 0, wind: 10, nass: 1, schnee: 0, regen: 1, flocken: 0, sicht: '2 km' },
