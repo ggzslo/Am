@@ -12,14 +12,14 @@ const MAX_BEFEHLE = 24;
 const ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 $ORDNER = getenv('DRONEOPS_DATEN') ?: __DIR__ . '/daten';
 
-function antwort(int $code, array $daten): never {
+function antwort(int $code, array $daten) {
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($daten, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
-function fehler(int $code, string $kennung, string $text): never { antwort($code, ['fehler' => $kennung, 'text' => $text]); }
-function stoerung(string $was): never { error_log('[drone-ops sitzung] ' . $was); fehler(500, 'stoerung', 'Der Server kann die Sitzung gerade nicht speichern.'); }
+function fehler(int $code, string $kennung, string $text) { antwort($code, ['fehler' => $kennung, 'text' => $text]); }
+function stoerung(string $was) { error_log('[drone-ops sitzung] ' . $was); fehler(500, 'stoerung', 'Der Server kann die Sitzung gerade nicht speichern.'); }
 
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');

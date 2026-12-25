@@ -6,7 +6,7 @@
   "description": "DRONE OPS VR – Leni: Master of the Sky. WebXR-Drohnenspiel für Meta Quest 2 und Desktop.",
   "scripts": {
     "dev": "vite",
-    "assets": "node tools/assets/texturen.mjs && node tools/assets/karten.mjs",
+    "assets": "node tools/assets/texturen.mjs && node tools/assets/karten.mjs && node tools/assets/uebersicht.mjs",
     "sprache": "node tools/assets/sprache.mjs",
     "build": "vite build",
     "preview": "php -S 127.0.0.1:4173 -t dist",

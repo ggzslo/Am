@@ -1,7 +1,7 @@
 // Freies Ausprobieren: node tests/browser/spiele.cjs '<js mit p, foto(name), vor(sek), js(ausdruck), start(platz,{intro})>'
 const { chromium } = require('playwright'); const fs = require('fs');
 async function oeffne(b, o = {}) {
-  const p = await b.newPage({ viewport: { width: +(process.env.B || 1280), height: +(process.env.H || 720) } }); p.fehler = [];
+  const p = await b.newPage({ bypassCSP: !!process.env.URL, viewport: { width: +(process.env.B || 1280), height: +(process.env.H || 720) } }); p.fehler = [];
   p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|vite|THREE.Clock|AudioContext/.test(m.text())) { p.fehler.push(m.text().slice(0, 500)); if (p.fehler.length < 14) console.log('[' + m.type() + ']', m.text().slice(0, 900)); } }); p.on('pageerror', (e) => { p.fehler.push(e.message); if (p.fehler.length < 14) console.log('FEHLER', e.stack?.slice(0, 900)); });
   if (o.init) await p.addInitScript(o.init); await p.goto(process.env.URL || 'http://127.0.0.1:5173/'); await p.waitForFunction('window.app?.bereit', null, { timeout: 60000 }); await p.evaluate('app.steht = true');
   const js = (t) => p.evaluate((t) => { const r = (0, eval)(t); return r instanceof Promise ? null : r; }, t), vor = (s) => p.evaluate((s) => app.vor(s), s), foto = async (x) => { fs.mkdirSync('.cache/bild', { recursive: true }); await p.evaluate('app.zeig()'); await p.screenshot({ path: `.cache/bild/${x}.png` }); console.log('foto', x); };
