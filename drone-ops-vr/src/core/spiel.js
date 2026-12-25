@@ -15,6 +15,8 @@ import { FUNDORTE, FUND_LOHN } from '../missionen/fundorte.js';
 import { KLASSEN, TEILE, DRUCK } from '../drone/daten.js';
 import { neuerTag } from '../missionen/auftraege.js';
 import { maleBildschirme } from '../ui/bildschirme.js';
+import { Fahrt } from '../modi/fahrt.js';
+import { FAHRZEUG, EINFAHRT } from '../fahrzeuge/daten.js';
 
 const GN = Object.fromEntries(GEBIET_INFO.map((g) => [g.id, g.name]));
 export class Spiel {
@@ -32,6 +34,11 @@ export class Spiel {
   training(q) { const a = this.a; a.tafel.schliesse(); const m = { id: 'training_' + q.id, auftrag: true, name: q.name, kurz: 'Freies Training gegen deine Bestzeit.', gebiet: q.gebiet, level: 1, wetter: q.id === 'rp_nacht' ? 'klar' : 'heiter', stunde: q.id === 'rp_nacht' ? 22 : 13, geld: 60, ep: 25, gold: 90, schritte: [{ t: 'rennen', strecke: q.id, text: 'Fliege alle Tore der Reihe nach ab.' }] }; return this.einsatz(m, a.sp.drohne.montiert === false ? undefined : a.sp.drohne); }
   reise(id, o) { return this._mit(async () => { const a = this.a; await this.wechsle(id); this.uhrzeit(); await a.setzeModus(new Gehen(a, o || {})); }); }
   zurWerkstatt(o) { return this.reise('wald', o ? { ort: { x: o.x, z: o.z }, gier: o.gier } : { ort: { x: W.x + 0.4, z: W.z + 0.6 }, gier: 0 }); }
+  gehe(o) { return this._mit(() => this.a.setzeModus(new Gehen(this.a, o))); }
+  /** Mit einem Fahrzeug losfahren; mit ziel geht es in ein anderes Gebiet */
+  fahre(id, o = {}) { return this._mit(async () => { const a = this.a; a.tafel.schliesse(); if (o.ziel) { const [p, q] = EINFAHRT[o.ziel]; await this.wechsle(o.ziel); this.uhrzeit(); await a.setzeModus(new Fahrt(a, { id, ziel: true, ort: { x: p[0], z: p[1], gier: Math.atan2(-(q[0] - p[0]), -(q[1] - p[1])) } })); } else await a.setzeModus(new Fahrt(a, { id, ...o })); }); }
+  /** Startet eine geladene Drohne direkt neben dem Fahrzeug */
+  startVomFahrzeug(id) { const a = this.a, P = a.parkplatz, d = P.drohnen(id)[0], o = P.ort(id); if (!d) return; if (d.montiert === false) return a.hud.meldung('Diese Drohne liegt noch in Einzelteilen', 'warn'); a.sp.s.aktiv = d.uid; const l = FAHRZEUG[id].lang / 2 + 2.6, k = a.gebiet.kol; let ort = null; for (const w of [0, 0.7, -0.7, 1.4, -1.4, 2.2, -2.2]) { const x = o.x + Math.sin(o.gier + w) * l, z = o.z + Math.cos(o.gier + w) * l, y = k.boden(x, z, a.gebiet.h(x, z) + 1.4), p = { x, y, z }; k.person(p, 0.6, 1.2, 0.2); if (Math.hypot(p.x - x, p.z - z) < 0.05 && !(y < (a.gebiet.def.wasserY ?? -1e9))) { ort = { x, y, z }; break; } } if (!ort) { a.ton.spiele('nein'); return a.hud.meldung('Neben dem Fahrzeug ist kein Platz zum Starten', 'warn'); } return this._mit(() => a.setzeModus(new Flug(a, { drohne: d, ort, gier: o.gier + Math.PI }))); }
   aussteigen() { return this._mit(async () => { const a = this.a, g = a.gebiet, F = a.modus?.id === 'flug' ? a.modus : null; let o = {}; if (F && !F.mission) { const h = F.standort; o = { ort: { x: h.x, y: h.y, z: h.z }, gier: F.kamGier }; } else { const p = g.def.pad, w = g.def.startGier || 0; o = { ort: { x: p.x + Math.sin(w) * 5, z: p.z + Math.cos(w) * 5 }, gier: w }; } this.uhrzeitNach = !!F?.mission; if (F?.mission) { a.sp.s.uhr = Math.min(23.9, a.sp.s.uhr + 0.5); } await a.setzeModus(new Gehen(a, o)); this.uhrzeit(); }); }
   freiflug() { const a = this.a, s = a.sp.s; if (a.sp.drohne.montiert === false) { a.ton.spiele('nein'); a.hud.meldung('Bau zuerst deine Drohne am Montagetisch zusammen', 'warn'); return; } if (!s.kreativ && !s.missionen.w01?.geschafft && a.gebiet.def.id === 'wald') return a.oeffne(seiteDetail, { m: MISSION.w01 }); return this._mit(() => a.setzeModus(new Flug(a, { drohne: a.sp.drohne }))); }
   montage() { return this._mit(async () => { const a = this.a; await this.wechsle('wald'); this.uhrzeit(); await a.setzeModus(new Montage(a)); }); }

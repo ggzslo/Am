@@ -19,8 +19,8 @@ export default {
   },
   fluesse: [{ pts: [...TAL].reverse(), b: 9, y: WY, tiefe: 1.8, ufer: 9 }],
   wege: [
-    { b: 3.4, pts: [[96, 512], [84, 400], [118, 300], [88, 210], [36, 128]], glatt: 0.9 }, { b: 2.4, pts: [[88, 210], [150, 150], [170, 60], [130, -10], [118, -90]], glatt: 0.85 }, { b: 2.4, pts: [[118, -90], [160, -170], [210, -210]], glatt: 0.7 },
-    { b: 2.4, pts: [[96, 330], [20, 350], [-90, 300], [-140, 200], [-150, 90], [-120, 0], [-70, -60]], glatt: 0.85 }, { b: 2.2, pts: [[-70, -60], [-90, -150], [-110, -240], [-70, -340], [30, -350]], glatt: 0.8 }
+    { b: 3.4, pts: [[96, 512], [84, 400], [118, 300], [88, 210], [36, 128]], glatt: 0.9 }, { b: 2.4, pts: [[88, 210], [150, 150], [154, 72], [130, -10], [118, -90]], glatt: 0.85 }, { b: 2.4, pts: [[118, -90], [160, -170], [210, -210]], glatt: 0.7 },
+    { b: 2.4, pts: [[96, 330], [20, 350], [-84, 282], [-140, 200], [-128, 92], [-120, 0], [-70, -60]], glatt: 0.85 }, { b: 2.2, pts: [[-70, -60], [-90, -150], [-98, -240], [-70, -340], [30, -350]], glatt: 0.8 }
   ],
   flaechen: [{ x: 104, z: 262, b: 74, t: 60, rand: 22, h: 23 }, { x: -150, z: 90, b: 28, t: 24, rand: 16 }, { x: -112, z: -236, b: 24, t: 20, rand: 16 }, { x: 252, z: -214, b: 34, t: 28, rand: 20 }, { x: 172, z: 62, b: 24, t: 20, rand: 14 }, { x: -96, z: 304, b: 34, t: 26, rand: 16 }, { x: 330, z: 92, b: 16, t: 14, rand: 12 }],
   zwei(x, z, h, ny) { return schneeMaske(x, z, h) * smooth(0.45, 0.72, ny); },
@@ -50,7 +50,7 @@ export default {
     // Hängebrücke über die Schlucht
     { const a = [-34, -46], b = [72, -46], yA = g.h(...a) + 0.3, yB = g.h(...b) + 0.3, n = 60; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, x = a[0] + (b[0] - a[0]) * u, y = yA + (yB - yA) * u - 4 * u * (1 - u) * 3.4; k.box('bretter', 1.66, 0.07, 1.7, x, y, -46, { quer: true, ...(i % 2 ? {} : {}) }); g.kollider({ typ: 'box', x, y: y + 0.02, z: -46, hx: 1.05, hy: 0.06, hz: 0.9, ry: 0 }); if (i % 3 === 0) for (const q of [-1, 1]) k.box('stahl', 0.03, 1.1, 0.03, x, y, -46 + q * 0.86, { farbe: F.schwarz }); } for (const q of [-1, 1]) { const P = []; for (let i = 0; i <= 24; i++) { const u = i / 24; P.push([a[0] + (b[0] - a[0]) * u, yA + (yB - yA) * u - 4 * u * (1 - u) * 3.4 + 1.1, -46 + q * 0.86]); } k.rohr('stahl', P, 0.03, { seg: 4, farbe: F.schwarz, offen: true }); for (const [px, py] of [[a[0], yA], [b[0], yB]]) k.zyl('rinde', 0.18, 0.16, 2.6, px, py - 0.6, -46 + q * 0.95, { seg: 8, k: true }); } }
     // Wasserfall und Bachlauf auf der Hochfläche
-    g.wasserfall([[-62, -336], [-54, -322], [-48, -310], [-44, -300], [-40, -290], [-37, -281], [-34, -272]], 8); BT.felsen(k, -48, g.h(-48, -276), -276, 3.4); BT.felsen(k, -24, g.h(-24, -282), -282, 2.8);
+    k.in(44.5, 16.2, 346.6, 0.17, () => BT.holzbruecke(k, 56, 4.4, { pfeiler: [-14, -4, 6, 16], tief: 4 })); g.wasserfall([[-62, -336], [-54, -322], [-48, -310], [-44, -300], [-40, -290], [-37, -281], [-34, -272]], 8); BT.felsen(k, -48, g.h(-48, -276), -276, 3.4); BT.felsen(k, -24, g.h(-24, -282), -282, 2.8);
     // Felssturz auf dem Höhenweg und verstreute Felsen
     for (let i = 0; i < 26; i++) { const a = hash2(i, 91) * 6.283, r = hash2(i, 92) * 13, x = 130 + Math.cos(a) * r, z = -10 + Math.sin(a) * r * 0.8; BT.felsen(k, x, g.h(x, z), z, 0.6 + hash2(i, 93) * 2.2, { fein: 1 }); } for (let i = 0; i < 90; i++) { const x = (hash2(i, 94) - 0.5) * 900, z = (hash2(i, 95) - 0.5) * 900; if (g.d.wegAbstand(x, z) < 4 || !g.d.frei(x, z, 5)) continue; BT.felsen(k, x, g.h(x, z), z, 0.7 + hash2(i, 96) ** 3 * 4.5, { fein: 1 }); }
     // Gipfelkreuz, Zäune, Lawinenschutz, Masten
