@@ -64,13 +64,15 @@ export function baueGelaendedaten(def) {
 
 /** Verteilt Bäume auf einem verrauschten Raster; deterministisch je Gebiet */
 function pflanze(def, d) {
-  const arten = def.baeume || [], r = [], g = def.baumraster || 7, n = Math.floor(GROESSE / g), sd = def.saat || 1;
+  const arten = def.baeume || [], bahnen = (def.strecken || []).filter((s) => s.schneise !== 0).map((s) => ({ b: s.schneise || 4.6, pts: kurve(s.tore.map((t) => [t[0], t[1]]), 4, s.zu !== false) }));
+  const inSchneise = (x, z, e) => bahnen.some((s) => { for (let i = 0; i < s.pts.length - 1; i++) { const [ax, az] = s.pts[i], [bx, bz] = s.pts[i + 1], dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)); if (Math.hypot(x - ax - dx * t, z - az - dz * t) < s.b + e) return true; } return false; });
+  const r = [], g = def.baumraster || 7, n = Math.floor(GROESSE / g), sd = def.saat || 1;
   if (!arten.length) return r;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = (i + 0.15 + hash2(i, j, sd) * 0.7) * g - GROESSE / 2, z = (j + 0.15 + hash2(i, j, sd + 1) * 0.7) * g - GROESSE / 2;
     let w = hash2(i, j, sd + 2), art = -1;
     for (let k = 0; k < arten.length; k++) { const p = arten[k].dichte(x, z, d); if (w < p) { art = k; break; } w -= p; }
-    if (art < 0 || !d.frei(x, z, arten[art].abstand ?? 3.2)) continue;
+    if (art < 0 || !d.frei(x, z, arten[art].abstand ?? 3.2) || (bahnen.length && inSchneise(x, z, arten[art].ohneK ? -2 : 0))) continue;
     const A = arten[art], h = lerp(A.hoehe[0], A.hoehe[1], hash2(i, j, sd + 3)) * (0.85 + 0.3 * (perlin(x * 0.02, z * 0.02, sd + 9) * 0.5 + 0.5)), dreh = hash2(i, j, sd + 4) * 6.283;
     r.push({ art: A.art, x, z, y: d.hoehe(x, z) - 0.12, h, b: h * (A.breite || 0.34) * (0.88 + hash2(i, j, sd + 5) * 0.26), dreh, ton: hash2(i, j, sd + 6), ohneK: A.ohneK });
   }
