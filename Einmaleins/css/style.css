@@ -1,0 +1,178 @@
+@font-face{font-family:"Bagel Fat One";src:url(../vendor/fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Andika;src:url(../vendor/fonts/andika-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Andika;src:url(../vendor/fonts/andika-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+/* Eine Tageszeit für alle: Die Insel liegt immer in der Sonne, auch im dunklen Modus */
+:root{color-scheme:light;--meer:#0a5f7a;--tief:#083f55;--tinte:#12364a;--leise:#4a6675;--honig:#ffc02e;--honig2:#d98c00;--koralle:#f04a3e;--koralle2:#b52a21;--schaum:#e4f5f3;--schaum2:#b7dcd9;--blatt:#4d9a35;--zahl:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:radial-gradient(circle at 60% 50%,#1fa3a8,#0a5f7a 70%);color:var(--tinte);font:17px/1.45 Andika,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#welt{position:fixed;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .7s}
+.laedt #welt{opacity:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--tief);outline-offset:3px;box-shadow:0 0 0 3px #fff}
+h1,h2,h3{font-family:var(--zahl);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+
+/* Tasten wie Bauklötze: Fläche plus sichtbare Unterkante, die beim Drücken einsinkt */
+.gross,.taste,.rund,.tastatur button,.wahl button,.dreher button{--k:var(--schaum2);--h:5px;background:#fff;border-radius:16px;box-shadow:0 var(--h) 0 var(--k);transition:transform .07s,box-shadow .07s;min-height:48px}
+:is(.gross,.taste,.rund,.tastatur button,.wahl button,.dreher button):active{transform:translateY(calc(var(--h) - 1px));box-shadow:0 1px 0 var(--k)}
+.gross{--k:var(--koralle2);--h:7px;background:var(--koralle);color:#fff;font:400 28px/1.1 var(--zahl);padding:15px 30px 14px;border-radius:22px}
+.gross small{display:block;font:400 16px/1.3 Andika,system-ui,sans-serif;margin-top:4px}
+.gross small:empty{display:none}
+.gross:disabled{cursor:progress}
+.gross.klein{font-size:21px;padding:12px 24px;border-radius:18px;--h:5px}
+.taste{padding:9px 17px;font-weight:700}
+.taste.hell,.dreher button,.wahl button{background:var(--schaum)}
+.rot{color:var(--koralle2)}
+.reihe{display:flex;flex-wrap:wrap;gap:12px}
+.rund{width:48px;height:48px;flex:none;display:grid;place-items:center;padding:0;--h:4px}
+.rund.breit{width:auto;padding:0 18px;font-weight:700}
+svg{width:26px;height:26px;fill:currentColor;display:block}
+.strich,.wellen,.stumm{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+[aria-pressed=true] .stumm,[aria-pressed=false] .wellen{display:none}
+
+#leiste{position:fixed;z-index:2;top:20px;right:20px;display:flex;gap:10px}
+body:not([data-ansicht=start]) #leiste{display:none}
+
+/* Start */
+#start{position:fixed;inset:0;display:grid;pointer-events:none;padding:clamp(18px,3vw,40px);grid-template:auto auto 1fr auto/minmax(0,min(33vw,440px)) 1fr;gap:0}
+#start>*>*{pointer-events:auto}
+body:not([data-ansicht=start]) #start{display:none}
+.titel{color:#fff;padding-top:clamp(0px,9vh,90px)}
+h1{font-size:clamp(52px,7.4vw,112px);letter-spacing:-.01em;margin-left:-.04em}
+.titel p{font-size:clamp(17px,1.6vw,21px);max-width:25em;margin-top:.7em}
+.aktionen{margin-top:28px;display:grid;gap:22px;justify-items:start;align-content:start;grid-row:2}
+#etappen{grid-row:4;grid-column:1/-1;pointer-events:auto;background:#fff;border-radius:24px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:6px;box-shadow:0 6px 0 var(--schaum2)}
+#etappen button{background:none;border-radius:18px;padding:8px 6px 10px;display:grid;justify-items:center;gap:2px;line-height:1.2;font-weight:700;align-content:start}
+#etappen button:hover{background:var(--schaum)}
+#etappen img{width:76px;height:76px;margin-top:-34px;transition:transform .2s}
+#etappen button:hover img{transform:translateY(-5px)}
+#etappen .bald img{filter:grayscale(1) opacity(.42)}
+#etappen small{font-weight:400;font-size:14.5px;color:var(--leise)}
+
+/* Übungstafel */
+#spiel,#ergebnis,#erkunden{position:fixed;z-index:3;background:#fff;border-radius:28px;padding:18px;box-shadow:0 8px 0 var(--schaum2);right:24px;top:50%;transform:translateY(-50%);width:clamp(310px,31vw,410px);max-height:calc(100% - 32px);overflow-y:auto}
+.kopf{display:flex;align-items:center;gap:14px}
+.kopf .rund,dialog .rund{background:var(--schaum)}
+.balken{flex:1;height:18px;border-radius:9px;background:var(--schaum);overflow:hidden}
+.balken i{display:block;height:100%;width:0;background:var(--honig);border-radius:9px;transition:width .45s}
+.blitz .balken i{background:var(--koralle);transition:none}
+#zaehler{font:400 24px/1 var(--zahl);min-width:1.6em;text-align:right}
+#zaehler:empty{display:none}
+.tafel{min-height:236px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 0 14px;gap:8px}
+#art{color:var(--leise)}
+#frage{font:400 clamp(46px,4.7vw,68px)/1 var(--zahl);display:flex;align-items:center;justify-content:center;gap:.2em;white-space:nowrap}
+#frage .lang{font-size:.88em;display:flex;align-items:center;gap:.2em}
+.slot{display:inline-grid;place-items:center;min-width:1.5em;height:1.3em;padding:0 .14em;border-radius:.26em;background:var(--schaum);box-shadow:inset 0 .06em 0 var(--schaum2)}
+.slot.gut{background:#c9efaa;box-shadow:none;animation:hopp .4s}
+.slot.schlecht{background:#ffd9d3;box-shadow:none;animation:ruck .35s}
+@keyframes hopp{40%{transform:scale(1.18)}}
+@keyframes ruck{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#meldung{min-height:50px;display:grid;align-content:center;gap:4px}
+#meldung b{font:400 25px/1.15 var(--zahl)}
+#meldung .rechnung{font:400 23px/1.2 var(--zahl)}
+.tastatur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;padding-bottom:6px}
+.tastatur button{--k:var(--honig2);background:var(--honig);font:400 31px/1 var(--zahl);min-height:clamp(50px,8.4vh,68px);display:grid;place-items:center;padding:0 4px}
+.tastatur [data-t]{--k:var(--schaum2);background:var(--schaum);font:700 16px/1.15 Andika,system-ui,sans-serif}
+.tastatur button:disabled{cursor:default}.tastatur #b-hilfe:disabled{color:#8fa9ad}
+
+#ergebnis{padding:26px}
+#ergebnis h2{font-size:36px;outline:0}
+#ergebnis .reihe{margin-top:22px;padding-bottom:6px}
+.werte{list-style:none;margin:18px 0;padding:0;display:grid;gap:10px}
+.werte li{display:flex;align-items:baseline;gap:12px}
+.werte b{font:400 38px/1 var(--zahl);min-width:1.55em;text-align:right}
+.fakten{list-style:none;padding:0;margin:8px 0 16px;display:flex;flex-wrap:wrap;gap:8px}
+.fakten li{background:var(--schaum);border-radius:10px;padding:4px 11px;font-weight:700;white-space:nowrap}
+.fakten li.sitzt{background:#c9efaa}
+
+#erkunden .kopf p{color:var(--leise);line-height:1.3}
+.waehler{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 8px;font:400 44px/1 var(--zahl)}
+.dreher{display:grid;justify-items:center;gap:8px}
+.dreher button{width:52px;min-height:44px;font:400 26px/1 var(--zahl);--h:4px;order:3}
+.dreher button:last-child{order:1}.dreher b{font-weight:400;order:2}
+#wp{min-width:2.3em;text-align:left}
+#erk-text{text-align:center;min-height:98px;display:grid;gap:4px;align-content:center;margin-bottom:12px}
+#erk-text .rechnung{font:400 21px/1.2 var(--zahl)}
+#erk-text small{font-size:15px;color:var(--leise)}
+#b-kloetze{display:block;margin:0 auto 6px}
+
+#banner{position:fixed;z-index:4;left:50%;top:22px;transform:translate(-50%,-160%);background:var(--honig);border-radius:20px;box-shadow:0 6px 0 var(--honig2);padding:13px 24px;text-align:center;width:max-content;max-width:min(92vw,520px);transition:transform .45s cubic-bezier(.3,1.5,.5,1),visibility .45s;visibility:hidden}
+#banner.da{transform:translate(-50%,0);visibility:visible}
+#banner b{display:block;font:400 25px/1.15 var(--zahl)}
+
+dialog{border:0;border-radius:28px;color:inherit;background:#fff;padding:28px;width:min(94vw,480px);max-height:92%;overflow-y:auto;box-shadow:0 8px 0 var(--schaum2)}
+dialog.weit{width:min(95vw,900px)}
+dialog::backdrop{background:rgb(8 63 85/.62)}
+dialog h2{font-size:33px;padding-right:58px}
+dialog h2+p{margin-top:16px}
+dialog label[for=code]{display:block;margin-top:14px}#el-name~.zweisp .reihe{margin:8px 0 5px}
+dialog h3{font-size:20px;margin:22px 0 5px}
+.zu{position:absolute;top:18px;right:18px}
+.et-kopf{display:flex;align-items:center;gap:14px}
+.et-kopf h2{padding-right:44px}
+.trick{font-size:20px;margin:12px 0 18px}
+#et-deko{color:var(--leise);margin-bottom:18px}
+.zweisp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 36px;margin-top:4px}
+.wahl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 10px;margin:18px 0 26px}
+#tempo{grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0}
+.wahl button{font:400 25px/1 var(--zahl);min-height:54px}
+.wahl [aria-pressed=true]{background:var(--honig);--k:var(--honig2)}
+.schalter{display:flex;gap:12px;align-items:center;min-height:44px}
+.schalter input{width:26px;height:26px;flex:none;accent-color:var(--koralle)}
+textarea{display:block;width:100%;font:16px/1.4 Andika,sans-serif;color:inherit;border:2px solid var(--schaum2);border-radius:12px;padding:9px;margin:4px 0 12px;resize:vertical}
+#el-meldung{min-height:1.5em;margin-top:12px;font-weight:700}
+.fuss{margin-top:16px;color:var(--leise)}
+#fo-tafel{width:100%;border-spacing:3px;table-layout:fixed;margin:16px 0 10px;font-size:15px;line-height:1}
+#fo-tafel td,#fo-tafel th{height:33px;padding:0;text-align:center;border-radius:7px;font-weight:400}
+#fo-tafel th{font-family:var(--zahl)}
+.s0{background:#efe4db;color:#6d5140}.s1{background:#dcb893}.s2{background:#e9f3c9}.s3{background:#c3e59a}.s4{background:#8fcb62}.s5{background:#ffc02e}
+.legende{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:5px 15px;font-size:15px}
+.legende i{display:inline-block;width:16px;height:16px;border-radius:5px;margin-right:6px;vertical-align:-2px}
+
+/* Hochformat: Insel oben, Bedienung unten */
+@media (max-aspect-ratio:1/1){
+  #start{grid-template:auto 1fr auto auto/minmax(0,1fr);padding:18px 16px 16px}
+  .titel{padding-top:0;grid-row:1}
+  .titel h1{padding-right:190px}
+  .titel p{margin-top:.5em;max-width:30em;text-shadow:0 1px 8px #083f55aa}
+  .aktionen{grid-row:3;margin:0 0 52px;gap:16px;justify-items:stretch}
+  .aktionen .reihe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .aktionen .taste{padding:8px 4px;font-size:16px;line-height:1.15}
+  #etappen{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;margin:0 -16px -16px;border-radius:24px 24px 0 0;box-shadow:none;padding:4px 8px 12px;scrollbar-width:none}
+  #etappen button{flex:1 0 108px;scroll-snap-align:start}
+  #etappen img{margin-top:0;width:64px;height:64px}
+  .aktionen{margin-bottom:20px}
+  #spiel,#ergebnis,#erkunden{right:0;left:0;width:auto;top:auto;bottom:0;transform:none;border-radius:28px 28px 0 0;box-shadow:none;max-height:76%;padding:14px 16px 16px}
+  .tafel{min-height:134px;padding:8px 0 10px;gap:4px}
+  #frage{font-size:clamp(46px,13vw,64px)}
+  .tastatur button{min-height:clamp(46px,7.2vh,62px)}
+  #erkunden .waehler{margin:8px 0 4px}#erk-text{min-height:80px}
+  #ergebnis{padding:22px 20px}
+}
+@media (max-aspect-ratio:1/1) and (min-width:620px){
+  #spiel{display:grid;grid-template-columns:1fr minmax(290px,42%);gap:0 22px;padding:20px}
+  .kopf{align-self:start}#spiel .tastatur{grid-column:2;grid-row:1/3}
+}
+@media (max-width:640px){
+  #leiste{top:16px;right:14px;gap:8px}
+  .zweisp{grid-template-columns:minmax(0,1fr)}
+  dialog{padding:22px 18px}
+  #fo-tafel{font-size:13.5px;border-spacing:2px}#fo-tafel td,#fo-tafel th{height:29px}
+  .rund.breit{padding:0 13px}
+}
+@media (max-width:640px) and (max-aspect-ratio:1/1){.titel h1{padding:0;font-size:46px;margin-top:58px}.gross{font-size:25px}}
+/* Handy quer */
+@media (min-aspect-ratio:1/1) and (max-height:560px){
+  #start{padding:14px 18px 10px}.titel{padding-top:0}h1{font-size:44px}.titel p{font-size:16px;line-height:1.3;margin-top:.3em}
+  .aktionen{margin-top:12px;gap:12px}.gross{font-size:21px;padding:9px 20px;border-radius:16px}.gross small{font-size:14px;margin:0}
+  .taste{padding:6px 11px;font-size:15px;min-height:44px}
+  #etappen{display:none}#leiste{top:12px}
+  #spiel{width:min(54vw,460px);display:grid;grid-template-columns:1fr 1.05fr;gap:0 14px;padding:12px;right:12px;border-radius:20px}
+  #spiel .kopf{align-self:start}#spiel .tastatur{grid-column:2;grid-row:1/3;gap:9px 7px}.tastatur button{min-height:min(48px,16vh);font-size:24px}
+  .tastatur [data-t]{font-size:14px}
+  .tafel{min-height:0}#frage{font-size:38px}#meldung{font-size:15px;line-height:1.3}#meldung .rechnung{font-size:18px}
+  #erkunden{width:330px;padding:12px;right:12px}.waehler{margin:6px 0;font-size:34px}#erk-text{min-height:0;margin-bottom:8px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

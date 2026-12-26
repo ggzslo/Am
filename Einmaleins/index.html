@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Malinsel</title>
+<meta name="claude:search" content="Ein Lernspiel für das kleine Einmaleins auf Deutsch. Das Kind beantwortet Malaufgaben über ein Zahlenfeld, und jede gelernte Aufgabe wächst als Pflanze auf einer 3D-Insel mit 10 mal 10 Beeten. Mit Karteikasten-Wiederholung, Rechentricks aus Klötzen, Blitzrunde, Reihen üben und Fortschrittstafel. Auch: Einmaleins-Trainer, Multiplikation üben, Vokabeltrainer für Mathe.">
+<meta name="description" content="Das kleine Einmaleins spielerisch auswendig lernen: 10 Minuten am Tag, und eine 3D-Insel blüht auf.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a5f7a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a5f7a'/%3E%3Cpath d='M10 10l12 12M22 10L10 22' stroke='%23ffc02e' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-ansicht="start" class="laedt">
+<canvas id="welt" aria-hidden="true"></canvas>
+
+<header id="leiste">
+  <button class="rund" id="b-fortschritt" type="button" aria-label="Fortschritt"><svg viewBox="0 0 24 24"><path d="M4 4h4.5v4.5H4zM10 4h4.5v4.5H10zM16 4h4v4.5h-4zM4 10h4.5v4.5H4zM10 10h4.5v4.5H10zM4 16h4.5v4H4z"/></svg></button>
+  <button class="rund" id="b-ton" type="button" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4.5v-15L8 9z"/><path class="wellen" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/><path class="stumm" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
+  <button class="rund breit" id="b-eltern" type="button">Für Eltern</button>
+</header>
+
+<main id="start">
+  <div class="titel">
+    <h1>Malinsel</h1>
+    <p id="start-text">Lerne das kleine Einmaleins. Jede Aufgabe, die du im Kopf hast, wird zu einer Pflanze.</p>
+  </div>
+  <div class="aktionen">
+    <button class="gross" id="b-los" type="button" disabled><span id="los-text">Die Insel lädt …</span><small id="los-info"></small></button>
+    <div class="reihe" id="extras">
+      <button class="taste" id="b-blitz" type="button">Blitzrunde</button>
+      <button class="taste" id="b-reihen" type="button">Reihen üben</button>
+      <button class="taste" id="b-erkunden" type="button">Insel ansehen</button>
+    </div>
+  </div>
+  <nav id="etappen" aria-label="Etappen"></nav>
+</main>
+
+<section id="spiel" aria-label="Übung" hidden>
+  <div class="kopf">
+    <button class="rund" id="b-ende" type="button" aria-label="Runde beenden"><svg viewBox="0 0 24 24"><path class="strich" d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="balken" id="balken" role="progressbar" aria-label="Fortschritt der Runde" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <b id="zaehler"></b>
+  </div>
+  <div class="tafel">
+    <p id="art"></p>
+    <p id="frage" aria-live="polite"></p>
+    <div id="meldung" aria-live="assertive"></div>
+  </div>
+  <div class="tastatur" id="tastatur">
+    <button type="button">1</button><button type="button">2</button><button type="button">3</button>
+    <button type="button">4</button><button type="button">5</button><button type="button">6</button>
+    <button type="button">7</button><button type="button">8</button><button type="button">9</button>
+    <button type="button" data-t="hilfe" id="b-hilfe">Zeig es mir</button><button type="button">0</button><button type="button" data-t="weg" aria-label="Löschen"><svg viewBox="0 0 24 24"><path class="strich" d="M9 5h11v14H9l-6-7zM12 9.5l5 5m0-5l-5 5"/></svg></button>
+  </div>
+</section>
+
+<section id="ergebnis" hidden aria-labelledby="erg-titel">
+  <h2 id="erg-titel" tabindex="-1"></h2>
+  <div id="erg-inhalt"></div>
+  <div class="reihe"><button class="gross klein" id="b-fertig" type="button">Zur Insel</button><button class="taste hell" id="b-nochmal" type="button">Noch eine Runde</button></div>
+</section>
+
+<section id="erkunden" hidden aria-label="Insel ansehen">
+  <div class="kopf"><button class="rund" id="b-zurueck" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path class="strich" d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><p>Tippe auf ein Beet. Ziehen dreht die Insel.</p></div>
+  <div class="waehler">
+    <span class="dreher"><button type="button" data-d="a-1" aria-label="Erste Zahl kleiner">−</button><b id="wa"></b><button type="button" data-d="a1" aria-label="Erste Zahl größer">+</button></span>
+    <span class="mal">×</span>
+    <span class="dreher"><button type="button" data-d="b-1" aria-label="Zweite Zahl kleiner">−</button><b id="wb"></b><button type="button" data-d="b1" aria-label="Zweite Zahl größer">+</button></span>
+    <span class="mal" id="wp"></span>
+  </div>
+  <div id="erk-text" aria-live="polite"></div>
+  <button class="gross klein" id="b-kloetze" type="button">Mit Klötzen zeigen</button>
+</section>
+
+<div id="banner" role="status"></div>
+
+<dialog id="d-etappe" aria-labelledby="et-name">
+  <form method="dialog"><button class="rund zu" aria-label="Schließen"><svg viewBox="0 0 24 24"><path class="strich" d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+  <div class="et-kopf"><img id="et-bild" alt="" width="120" height="120"><h2 id="et-name"></h2></div>
+  <p id="et-trick" class="trick"></p>
+  <ul id="et-liste" class="fakten"></ul>
+  <p id="et-deko"></p>
+  <form method="dialog"><button class="gross klein" id="et-ok">Alles klar</button></form>
+</dialog>
+
+<dialog id="d-reihen" aria-labelledby="re-name">
+  <form method="dialog"><button class="rund zu" aria-label="Schließen"><svg viewBox="0 0 24 24"><path class="strich" d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+  <h2 id="re-name">Welche Reihen?</h2>
+  <div id="re-wahl" class="wahl"></div>
+  <button class="gross klein" id="b-reihen-los" type="button">Üben</button>
+</dialog>
+
+<dialog id="d-fortschritt" class="weit" aria-labelledby="fo-name">
+  <form method="dialog"><button class="rund zu" aria-label="Schließen"><svg viewBox="0 0 24 24"><path class="strich" d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+  <h2 id="fo-name"></h2>
+  <div class="zweisp">
+    <div><table id="fo-tafel"></table><ul class="legende" id="fo-legende"></ul></div>
+    <div id="fo-text"></div>
+  </div>
+</dialog>
+
+<dialog id="d-eltern" class="weit" aria-labelledby="el-name">
+  <form method="dialog"><button class="rund zu" aria-label="Schließen"><svg viewBox="0 0 24 24"><path class="strich" d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+  <h2 id="el-name">So lernt man hier</h2>
+  <p>Am besten eine Runde am Tag, etwa 5 bis 10 Minuten. Als Richtwert sind alle Aufgaben nach rund zwei Wochen eingeprägt, nach etwa drei Wochen sitzen sie sicher.</p>
+  <div class="zweisp">
+    <div>
+      <h3>Weniger als gedacht</h3><p>6 × 7 und 7 × 6 sind eine Aufgabe. So bleiben 55 statt 100, und 19 davon sind Einer und Zehner.</p>
+      <h3>Verstehen, dann merken</h3><p>Neue Aufgaben kommen mit einem Rechentrick, der auf schon gelernten aufbaut. Die Klötze zeigen, warum er stimmt.</p>
+      <h3>Wiederholen kurz vor dem Vergessen</h3><p>Neues wird in der Runde dreimal mit wachsendem Abstand abgefragt, danach nach 1, 2, 4 und 10 Tagen. Was schwerfällt, kommt öfter.</p>
+      <h3>Wissen statt rechnen</h3><p>Eine Pflanze blüht erst, wenn die Antwort schnell kommt. Was schnell ist, richtet sich nach dem Tipptempo des Kindes. Die Uhr läuft unsichtbar mit.</p>
+    </div>
+    <div>
+      <h3 id="tempo-t">Neue Aufgaben pro Runde</h3>
+      <div class="wahl" id="tempo" role="group" aria-labelledby="tempo-t"><button type="button" data-w="ruhig">3</button><button type="button" data-w="normal">5</button><button type="button" data-w="flott">8</button></div>
+      <h3>Einstellungen</h3>
+      <label class="schalter"><input type="checkbox" id="e-zeit"><span>Tempo zählt für die Blüte</span></label>
+      <label class="schalter"><input type="checkbox" id="e-umkehr"><span>Gelerntes auch rückwärts fragen, wie 6&nbsp;×&nbsp;?&nbsp;=&nbsp;42</span></label>
+      <label class="schalter"><input type="checkbox" id="e-sprache"><span>Aufgaben vorlesen</span></label>
+      <h3>Spielstand</h3>
+      <p>Der Spielstand liegt nur in diesem Browser. Mit dem Code nimmst du ihn auf ein anderes Gerät mit.</p>
+      <div class="reihe"><button class="taste hell" id="b-kopieren" type="button">Code kopieren</button></div>
+      <label for="code">Code einfügen</label>
+      <textarea id="code" rows="2" spellcheck="false" autocomplete="off"></textarea>
+      <div class="reihe"><button class="taste hell" id="b-laden" type="button">Spielstand laden</button><button class="taste hell rot" id="b-reset" type="button">Alles löschen</button></div>
+      <p id="el-meldung" role="status"></p>
+    </div>
+  </div>
+  <p class="fuss">Keine Anmeldung, keine Werbung, keine Datenübertragung.</p>
+</dialog>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/lernen.js"></script>
+<script src="js/ton.js"></script>
+<script src="js/welt.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
