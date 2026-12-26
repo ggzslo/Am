@@ -12,6 +12,7 @@ Lernspiel für das kleine Einmaleins. Jede der 55 Aufgaben ist ein Beet auf eine
 | `js/welt.js` | 3D-Insel mit three.js, alle Modelle entstehen im Code |
 | `js/app.js` | Ablauf und Oberfläche |
 | `js/ton.js` | Klänge und Vorlesen |
+| `malinsel.zip` | Installer für den Webspace (`install.php`), gebaut mit `python3 Einmaleins/paket/bauen.py` |
 | `tests/` | `node --test Einmaleins/tests/*.test.js` |
 
 ## Lernsystem

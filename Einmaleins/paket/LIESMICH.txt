@@ -1,0 +1,16 @@
+Malinsel installieren
+=====================
+
+1. install.php auf deinen Webspace hochladen (per FTP oder Dateimanager).
+2. Im Browser aufrufen: https://deine-domain.de/install.php
+3. Ordnernamen bestätigen und auf "Installieren" klicken.
+
+Danach läuft das Spiel unter https://deine-domain.de/malinsel/
+install.php löscht sich nach der Installation selbst.
+
+Nötig ist PHP 7 oder neuer, eine Datenbank braucht es nicht.
+Rufe install.php gleich nach dem Hochladen auf und lass die Datei
+nicht ungenutzt auf dem Server liegen.
+
+Aktualisieren: neue install.php hochladen und denselben Ordner angeben.
+Die Spielstände bleiben erhalten, sie liegen im Browser der Kinder.
