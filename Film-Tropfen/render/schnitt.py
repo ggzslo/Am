@@ -3,13 +3,14 @@ Aufruf: schnitt.py <bilder_ordner> <ton.wav> <ausgabe.mp4>
 """
 import os, subprocess, sys
 import numpy as np
+from scipy.ndimage import gaussian_filter
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 SRC, WAV, OUT = sys.argv[1:4]; W, H, FPS = 1920, 804, 24
 SHOTS = [('haengen', 144), ('fall', 62), ('krone', 115), ('unterwasser', 101), ('strahl', 110), ('still', 144)]; HOLD = 72
 FONT = '/usr/share/fonts/opentype/inter/InterDisplay-ExtraLight.otf'
 g = np.random.default_rng(1); yy, xx = np.mgrid[:H, :W]
-vig = (1-.34*np.clip(((xx/W-.5)**2*2.0+(yy/H-.5)**2*1.5)*2, 0, 1)**1.2)[..., None].astype('f4')
-grain = [np.asarray(Image.fromarray(g.standard_normal((H, W)).astype('f4')).filter(ImageFilter.GaussianBlur(.6)))[..., None] for _ in range(8)]
+vig = (1-.32*(((xx/W-.5)**2*2.0+(yy/H-.5)**2*1.2)/.8)**1.25)[..., None].astype('f4')
+grain = [gaussian_filter(g.standard_normal((H, W)).astype('f4'), .6)[..., None] for _ in range(8)]
 
 def text_mask(s, size, y, track):
     f = ImageFont.truetype(FONT, size); im = Image.new('L', (W*2, H*2)); d = ImageDraw.Draw(im); f2 = ImageFont.truetype(FONT, size*2)
@@ -33,7 +34,7 @@ if __name__ == '__main__':
     t1 = text_mask('TROPFEN', 92, 286, 46); t2 = text_mask('70 Mikroliter Wasser  ·  200 Millisekunden', 23, 424, 5)
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb48le', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', WAV,
         '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
-        '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
+        '-af', 'loudnorm=I=-17:TP=-1.5:LRA=14', '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
     total = sum(n for _, n in SHOTS)+HOLD; k = 0; last = None
     for name, n in SHOTS+[('titel', HOLD)]:
         for i in range(n):
