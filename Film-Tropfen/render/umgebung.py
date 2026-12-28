@@ -72,8 +72,10 @@ for _ in range(S*S):
     u = (np.arange(M)+rng.random())/M; ux, uy = np.meshgrid(u, u); co = [uy*M-.5, ux*M-.5]
     lx = (ux-gain*map_coordinates(hx, co, order=1, mode='grid-wrap')) % 1; ly = (uy-gain*map_coordinates(hy, co, order=1, mode='grid-wrap')) % 1
     C += np.bincount(((ly*M).astype(int).clip(0, M-1)*M+(lx*M).astype(int).clip(0, M-1)).ravel(), minlength=M*M)
-C = gaussian_filter(C.reshape(M, M)/S/S, 1.1, mode='wrap'); C = np.minimum(C, 7)
-low = np.array([.000, .055, .085]); mid = np.array([.004, .34, .42]); hi = np.array([.62, 1., 1.]); t = np.clip(C/3.2, 0, 1)[..., None]
+C = C.reshape(M, M)/S/S; fein = np.tile(np.rot90(C)[::2, ::2], (2, 2))                    # zweite, feinere Lage: natuerlicher als ein einzelnes Netz
+C = gaussian_filter(C, 1., mode='wrap'); weich = gaussian_filter(C, 14, mode='wrap'); fein = gaussian_filter(fein, 1.3, mode='wrap')
+C = np.minimum(C, 9)*(.45+.55*np.clip(weich, .3, 1.7))*.80+np.minimum(fein, 5)*.20
+low = np.array([.000, .045, .080]); mid = np.array([.003, .30, .40]); hi = np.array([.66, 1., 1.]); t = (np.clip(C/5.2, 0, 1)**.85)[..., None]
 col = np.where(t < .33, low+(mid-low)*t/.33, mid+(hi-mid)*(t-.33)/.67); np.save(D+'/grund.npy', col.astype('f4'))
 Image.fromarray((np.clip(col, 0, 1)**(1/2.2)*255).astype('u1')).save(D+'/grund.png')
 nn = np.stack([-hx*gain*9, -hy*gain*9, np.ones_like(h)], -1); nn /= np.linalg.norm(nn, axis=-1, keepdims=True); Image.fromarray(((nn*.5+.5)*255).round().astype('u1')).save(D+'/grund_n.png')
