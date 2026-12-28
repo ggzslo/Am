@@ -11,7 +11,7 @@ from mathutils import Vector
 ap = argparse.ArgumentParser()
 ap.add_argument('shot'); ap.add_argument('frames'); ap.add_argument('--breite', type=int, default=1536)
 ap.add_argument('--spp', type=int, default=48); ap.add_argument('--aus', default='bilder'); ap.add_argument('--daten', default='.')
-ap.add_argument('--netze', default='netze'); ap.add_argument('--schwelle', type=float, default=.02); ap.add_argument('--threads', type=int, default=0); ap.add_argument('--zeit', type=float); ap.add_argument('--stufen', type=int, default=12); ap.add_argument('--filter', default='ACCURATE'); ap.add_argument('--guete', default='BALANCED')
+ap.add_argument('--netze', default='netze'); ap.add_argument('--schwelle', type=float, default=.02); ap.add_argument('--threads', type=int, default=0); ap.add_argument('--zeit', type=float); ap.add_argument('--min', type=int, default=4); ap.add_argument('--stufen', type=int, default=12); ap.add_argument('--filter', default='ACCURATE'); ap.add_argument('--guete', default='BALANCED')
 A = ap.parse_args()
 FPS = 24; MM = .1
 META = {l.split()[0]: float(l.split()[1]) for l in open(f'{A.daten}/{A.netze}/meta.txt')}
@@ -44,7 +44,7 @@ EXPO = dict(haengen=-.2, fall=.25, krone=.2, quer=-.05, unterwasser=0, auge=.25,
 # ---------- Blender-Grundeinstellung ----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; sc.render.engine = 'CYCLES'; cy = sc.cycles
-cy.device = 'CPU'; cy.samples = A.spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = A.schwelle; cy.adaptive_min_samples = 6
+cy.device = 'CPU'; cy.samples = A.spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = A.schwelle; cy.adaptive_min_samples = A.min
 cy.use_denoising = True; cy.use_light_tree = False; cy.denoiser = 'OPENIMAGEDENOISE'; cy.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; cy.denoising_prefilter = A.filter; cy.denoising_quality = A.guete
 cy.max_bounces = A.stufen; cy.transmission_bounces = A.stufen; cy.glossy_bounces = 5; cy.diffuse_bounces = 2; cy.transparent_max_bounces = 8
 cy.caustics_reflective = True; cy.caustics_refractive = True; cy.blur_glossy = .3; cy.sample_clamp_indirect = 12; cy.sample_clamp_direct = 0
@@ -243,7 +243,7 @@ def setup(shot, frame):
         if o.name.startswith(('wasser', 'glas', 'tropfen')) and o.name not in NASS.objects: NASS.objects.link(o)
     for o in bpy.data.objects:
         if o.name.startswith('tropfen') and shot not in ('haengen', 'fall'): o.hide_render = True
-FST = dict(haengen=.30, fall=.42, krone=.30, quer=.40, unterwasser=.8, auge=.13, strahl=.22, still=.17)
+FST = dict(haengen=.40, fall=.50, krone=.65, quer=.75, unterwasser=1.0, auge=.13, strahl=.38, still=.30)
 
 def still_water():
     """Ruhende Wasseroberflaeche mit Meniskus (vor dem Aufprall)."""
