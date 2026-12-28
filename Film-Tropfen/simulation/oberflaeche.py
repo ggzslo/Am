@@ -8,7 +8,7 @@ import os, sys
 from multiprocessing import Pool
 import numpy as np
 from numba import njit
-from scipy.ndimage import gaussian_filter1d, map_coordinates
+from scipy.ndimage import gaussian_filter1d, label, map_coordinates
 from skimage.measure import marching_cubes
 
 def meta(d): return {l.split()[0]: float(l.split()[1]) for l in open(f'{d}/meta.txt')}
@@ -104,6 +104,9 @@ def gitterfehler(p, M):
 
 def mesh(d, k, M):
     p, ix, t = load(f'{d}/f{k:05d}.bin'); dx = M['dx']; mm = dx*1e3
+    # Mikrospritzer unter 0.15 ul (< 17 Zellen) sind nicht aufgeloest und fallen im Gitter zu langsam: weglassen
+    lb, _ = label(p > 0, np.ones((3, 3, 3), int)); vol = np.bincount(lb.ravel(), weights=p.ravel())*mm**3
+    if t > .044: p[(vol < .15)[lb] & (lb > 0)] = 0; ix = ix[p.ravel()[ix] > 0]
     nz = min(p.shape[0], int(ix.max()//(p.shape[1]*p.shape[2]))+6); p = p[:nz]
     g, r = glass_sdf(M, p.shape); rim = M['rimZ']
     solid = (g > 0) & (np.arange(nz)[:, None, None] < rim)

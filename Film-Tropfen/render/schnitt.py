@@ -41,7 +41,7 @@ if __name__ == '__main__':
             if name != 'titel':
                 last = grade(load(f'{SRC}/{name}_{i:04d}.png')); a = last
                 if name == 'haengen': a = a*smooth(i/36)
-                if name == 'still': a = a*(1-smooth((i-84)/58)*.93)
+                if name == 'still': a = a*(1-smooth((i-120)/23)*.93)
             else: a = last*.07*(1-smooth(i/40))
             tt = k-(total-HOLD)+4                             # Titel erscheint mit dem Schluss-Plink
             if tt > 0:

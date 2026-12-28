@@ -108,7 +108,10 @@ add(boom(60, 120, .5, 1.6), S0+.15, .30, 0, .4)
 for _ in range(16): add(plink(rng.uniform(1.4, 4), .4, 20, .25), S0+rng.uniform(.1, 3.8), rng.uniform(.05, .13), rng.uniform(-.7, .7), .8)
 # ---------- 6. Ruhe: leise Wellen am Glas; Schluss-"Plink" in Echtzeit zum Titel ----------
 lap = bp(rng.standard_normal((N, 2)), 300, 1600)*(np.maximum(0, np.sin(2*np.pi*.62*(t-22.4)))**3*swell(22.2, 28.4, .8, 2.))[:, None]; add(lap*.24, 0, 1, 0, .5)
-add(plink(2.35, .8, 34, .12), 28.35, .80, 0, .8); add(plink(1.5, .4, 22, .2), 28.46, .16, .2, .85); add(glass(1890, 3, .6), 28.35, .05, -.2, .9)
+# drei zurueckfallende Tropfen, Zeitpunkte aus der Simulation: 158 ms (57 ul), 208 ms (27 ul), 218 ms (6.5 ul)
+for ms, rb, g, p in ((158, 3.3, .75, -.1), (208, 2.5, .70, .1), (218, 1.55, .42, -.15)):
+    at = CUTS['still']+(ms-112)/126*6.0; add(plink(rb, .8, 34, .14), at, g, p, .75); add(plink(rb*.62, .4, 20, .25), at+.09, g*.28, -p, .8); add(boom(140, 70, .09, .5), at, g*.30, p, .3)
+add(plink(2.35, .8, 34, .12), 28.35, .34, 0, .85); add(glass(1890, 3, .6), 28.35, .05, -.2, .9)
 
 # ---------- Raum: synthetische Impulsantwort ----------
 L = int(3.4*SR); x = np.arange(L)/SR; ir = rng.standard_normal((L, 2)); hi = hp(ir, 2500)*np.exp(-x/.28)[:, None]; mid = bp(ir, 250, 2500)*np.exp(-x/.62)[:, None]; lo = lp(ir, 250)*np.exp(-x/.5)[:, None]*.6
