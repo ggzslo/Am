@@ -207,7 +207,7 @@ def setup(shot, frame):
         p = orbit(c, d, az, el); a = math.radians(az); q = lerp(1.6, 3.0, smooth(u))     # Blick etwas unterhalb des Tropfens
         camera(p, (c[0]+q*math.sin(a)*.6, c[1]-q*math.cos(a)*.6, c[2]), 33, c, FST[shot])
     elif shot == 'krone':
-        put_water(t) if t >= 0 else put_water(0); c = (O[0]*.7, O[1]*.7, SURF+lerp(1.2, 1.8, u))
+        put_water(t) if t >= 0 else put_water(0); c = (O[0]*.7, O[1]*.7, SURF+lerp(1.6, 3.6, smooth(u*1.8)))
         camera(orbit(c, lerp(128, 112, smooth(u)), lerp(-8, 9, u), lerp(27, 22, smooth(u))), c, 80, (O[0], O[1]-4, SURF+3), FST[shot])
     elif shot == 'unterwasser':
         put_water(t); c = (O[0], O[1], SURF-lerp(4.6, 5.6, u)); a = math.radians(lerp(-20, 12, smooth(u)))

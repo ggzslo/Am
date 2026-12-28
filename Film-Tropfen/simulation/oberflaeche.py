@@ -8,6 +8,7 @@ import os, sys
 from multiprocessing import Pool
 import numpy as np
 from numba import njit
+from scipy.ndimage import gaussian_filter1d, map_coordinates
 from skimage.measure import marching_cubes
 
 def meta(d): return {l.split()[0]: float(l.split()[1]) for l in open(f'{d}/meta.txt')}
@@ -79,6 +80,28 @@ def glass_sdf(M, shape):
     d = np.hypot(np.maximum(qx, 0), np.maximum(qz, 0))+np.minimum(np.maximum(qx, qz), 0)-fr
     return d.astype('f4'), r
 
+def gitterfehler(p, M):
+    """Relative Vierer-Verformung e(z) der Kraterwand entlang der Gitterachsen.
+    Das wuerfelfoermige Rechengitter praegt dem Krater einen quadratischen Anteil auf (bis ca. 6 %,
+    Nachbarmoden < 1 %). Physikalisch gibt es ihn nicht; er wird hier gemessen und abgezogen."""
+    mm = M['dx']*1e3; th = np.arange(128)*2*np.pi/128; r = np.arange(1/mm, 22/mm, .25); R, T = np.meshgrid(r, th)
+    zs = np.arange(int(M['surf']-16/mm), min(len(p)-1, int(M['surf']+11/mm))); e = np.full(len(zs), np.nan); rad = np.full(len(zs), np.nan)
+    for i, z in enumerate(zs):
+        q = map_coordinates(p[z], [M['dcy']+R*np.sin(T), M['dcx']+R*np.cos(T)], order=1, mode='nearest') < .5
+        if z < M['surf']-.3/mm:                      # Kraterwand: aeusserste Luft
+            if not q.any(1).all(): continue
+            a = r[len(r)-1-q[:, ::-1].argmax(1)]
+        else:                                        # Kronenwand: erstes Wasser von innen
+            if (~q).any(1).mean() < .97: continue
+            a = r[(~q).argmax(1)]; a = np.where((~q).any(1), a, np.median(a))
+        if a.mean()*mm < 2.5 or a.max()*mm > 20: continue
+        rad[i] = a.mean(); e[i] = 2*(a*np.cos(4*th)).mean()/a.mean()
+    ok = np.isfinite(e)
+    if ok.sum() < 4: return None
+    e = np.interp(zs, zs[ok], e[ok]); rad = np.interp(zs, zs[ok], rad[ok]); e = gaussian_filter1d(np.clip(e, -.12, .12), 3, mode='nearest')
+    h = (zs-M['surf'])*mm; top = h[ok].max()                       # ueber der letzten Messung sanft auslaufen
+    f = np.clip(1-(h-top)/(6 if top > .5 else 2), 0, 1); return zs-M['z0'], e*f*f*(3-2*f), rad
+
 def mesh(d, k, M):
     p, ix, t = load(f'{d}/f{k:05d}.bin'); dx = M['dx']; mm = dx*1e3
     nz = min(p.shape[0], int(ix.max()//(p.shape[1]*p.shape[2]))+6); p = p[:nz]
@@ -103,6 +126,12 @@ def mesh(d, k, M):
     e = np.where((np.abs(gv-over) < .75) & (v[:, 2] < rim-M['z0']), over-gv, 0)
     v[:, 0] += e*nr*v[:, 0]/rr; v[:, 1] += e*nr*v[:, 1]/rr; v[:, 2] -= e*nzv
     rr = np.hypot(v[:, 0], v[:, 1])
+    c = gitterfehler(p, M)
+    if c is not None:
+        ex, ey = M['dcx']-M['c0x'], M['dcy']-M['c0y']; ax, ay = v[:, 0]-ex, v[:, 1]-ey; q = np.hypot(ax, ay)
+        el, rl = np.interp(v[:, 2], c[0], c[1], left=0, right=0), np.interp(v[:, 2], c[0], c[2]); x = q/rl
+        g = np.clip((x-.3)/.4, 0, 1)*np.clip((1.9-x)/.6, 0, 1); w = 1-el*np.cos(4*np.arctan2(ay, ax))*g*(rr < Rg-1)
+        v[:, 0], v[:, 1] = ex+ax*w, ey+ay*w
     # sanftes, volumenerhaltendes Glaetten der freien Oberflaeche; Glaskontakt bleibt fest
     free = np.clip((Rg-1-rr)/3, 0, 1)*(v[:, 2] > 2.5*M['fillet']/dx*.5)
     taubin(v, f, free, 6)
