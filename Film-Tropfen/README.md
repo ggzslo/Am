@@ -1,6 +1,6 @@
 # TROPFEN
 
-Kurzfilm (ca. 31 s): Ein Wassertropfen fällt in ein Glas. Strömung, Licht und Ton sind berechnet.
+Fertiger Film: `Tropfen.mp4` (ca. 31 s): Ein Wassertropfen fällt in ein Glas. Strömung, Licht und Ton sind berechnet.
 
 | Schritt | Datei | Zweck |
 |---|---|---|
