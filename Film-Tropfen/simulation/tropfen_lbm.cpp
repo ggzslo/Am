@@ -5,6 +5,7 @@
 //
 // Aufruf: tropfen_lbm <zellen_pro_tropfendurchmesser> <t_ende_s> <ausgabe_ordner> [modus]
 //   modus "film" (Standard) | "test" (schwingender Tropfen, Vergleich mit Rayleigh-Frequenz)
+//         | "fall" (freier Fall aus der Ruhe, Kontrolle der Erdbeschleunigung)
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -95,7 +96,7 @@ template <int n> static inline void collide(float h[Q][B], float *rhoOut) {
       float qp = CX[q]*CX[q]*pxx[j] + CY[q]*CY[q]*pyy[j] + CZ[q]*CZ[q]*pzz[j]
                + 2.f*(CX[q]*CY[q]*pxy[j] + CX[q]*CZ[q]*pxz[j] + CY[q]*CZ[q]*pyz[j]) - tr;
       h[q][j] = e[q][j] + (1.f - om[j]) * W[q] * 4.5f * qp
-              - (1.f - 0.5f*om[j]) * W[q] * 3.f * CZ[q] * grav * (1.f + r[j]);
+              - 0.5f * W[q] * 3.f * CZ[q] * grav * (1.f + r[j]);   // andere Haelfte steckt in uz (regularisiert: kein 1-om/2)
     }
   for (int j = 0; j < n; j++) rhoOut[j] = 1.f + r[j];
 }
@@ -185,13 +186,13 @@ static void dump(const string &dir, int k, double t) {
 
 int main(int argc, char **argv) {
   double cells = argc > 1 ? atof(argv[1]) : 12, tEnd = argc > 2 ? atof(argv[2]) : 0.05;
-  string dir = argc > 3 ? argv[3] : "out"; bool test = argc > 4 && string(argv[4]) == "test";
+  string dir = argc > 3 ? argv[3] : "out"; bool fall = argc > 4 && string(argv[4]) == "fall", test = fall || (argc > 4 && string(argv[4]) == "test");
   double dx = D_DROP/cells, dt = U_LB*dx/V_IMPACT;
   double H = DEPTH + AIR;
-  if (test) { nx = ny = nz = lround(2.2*cells) + 4; }
+  if (test) { ny = nz = lround(2.2*cells) + 4; nx = (ny + B - 1)/B*B; }
   else { nx = ny = 2*lround((R_GLASS/dx + 2)) + 2; nx = (nx + B - 1)/B*B; nz = lround(H/dx) + 4; }
   N = nx*ny*nz;
-  tau0 = 0.5 + 3*NU*dt/(dx*dx); grav = test ? 0 : G*dt*dt/dx; double sigma = SIGMA/RHO*dt*dt/(dx*dx*dx); sig6 = 6*sigma;
+  tau0 = 0.5 + 3*NU*dt/(dx*dx); grav = test && !fall ? 0 : G*dt*dt/dx; double sigma = SIGMA/RHO*dt*dt/(dx*dx*dx); sig6 = 6*sigma;
   for (int q = 0; q < Q; q++) off[q] = CX[q] + nx*(CY[q] + ny*CZ[q]);
   fa = alloc<float>(N*Q); fb = alloc<float>(N*Q); phi = alloc<float>(N); mass = alloc<float>(N); flag = alloc<uint8_t>(N);
   printf("Gitter %ld x %ld x %ld = %.1f Mio, dx %.3f mm, dt %.2f us, tau-1/2 %.2e, sigma %.2e, g %.2e\n",
@@ -360,6 +361,8 @@ int main(int argc, char **argv) {
     if (test) { // Achsenverhaeltnis verfolgen -> Schwingungsfrequenz
       double sz = 0, sx = 0, mm = 0;
       for (long n = 0; n < N; n++) { int t = flag[n] & TYPE; if (t == FLUID || t == IFACE) { double p = phi[n]; double x = n%nx - c0x, z = n/(nx*ny) - (nz - 1)/2.; sz += p*z*z; sx += p*x*x; mm += p; } }
+      if (fall) { double c = 0, m = 0; for (long n = 0; n < N; n++) { int t = flag[n] & TYPE; if (t == FLUID || t == IFACE) { c += phi[n]*(n/(nx*ny)); m += phi[n]; } }
+        static double c0 = c/m; if (s == steps) printf("Erdbeschleunigung gemessen %.3f m/s^2 (soll %.2f)\n", 2*(c0 - c/m)*dx/(tPhys*tPhys), G); }
       double a = sz/sx - 1; if (s && a*lastAmp < 0) { if (!crossings) tFirst = tPhys; tLast = tPhys; crossings++; } lastAmp = a;
     }
     if (s % 500 == 0 || s == steps) {
@@ -369,7 +372,7 @@ int main(int argc, char **argv) {
       uint64_t mb; memcpy(&mb, &M, 8); if ((mb >> 52 & 2047) == 2047) { puts("NaN!"); return 1; }
     }
   }
-  if (test) {
+  if (test && !fall) {
     double R = D_DROP/2, f = sqrt(8*SIGMA/(RHO*R*R*R))/(2*M_PI);
     printf("Eigenfrequenz gemessen %.2f Hz, Rayleigh-Theorie %.2f Hz\n", (crossings - 1)/2./(tLast - tFirst), f);
   }
