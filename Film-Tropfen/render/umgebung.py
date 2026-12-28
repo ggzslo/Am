@@ -17,10 +17,25 @@ def farbrampe(L):
 # ---------- Himmel aus der HDR-Aufnahme, in Wasserfarben ----------
 im = bpy.data.images.load(D+'/env.hdr'); W, H = im.size; px = np.empty(W*H*4, 'f4'); im.pixels.foreach_get(px); px = px.reshape(H, W, 4)[..., :3].astype('f8')
 L = lum(px); j, i = np.unravel_index(np.argmax(L), L.shape); az_s, el_s = ((i+.5)/W-.5)*2*np.pi, ((j+.5)/H-.5)*np.pi
-# Strommasten und Leitungen retuschieren (duenne dunkle Strukturen vor dem Himmel schliessen)
-q0, q1, h0, h1 = int(W*.612), int(W*.94), int(H*(.5+2.0/180)), int(H*(.5+34/180)); P = np.log(L[h0:h1, q0:q1]); P2 = gaussian_filter(grey_closing(P, (9, 75)), 5)
-kx = np.clip(np.minimum(np.arange(q1-q0), np.arange(q1-q0)[::-1])/60, 0, 1)[None]; ky = np.clip(np.arange(h1-h0)/16, 0, 1)[:, None]*np.clip(np.arange(h1-h0)[::-1]/60, 0, 1)[:, None]
-L[h0:h1, q0:q1] = np.exp(P+(P2-P)*kx*ky)
+# Baeume, Masten, Leitungen entfernen: klaren Himmel als f(Abstand zur Sonne) + h(Hoehe) robust anpassen und unten einsetzen
+el = ((np.arange(H)+.5)/H-.5)*np.pi; az = ((np.arange(W)+.5)/W-.5)*2*np.pi; AZ, EL = np.meshgrid(az, el)
+TH = np.degrees(np.arccos(np.clip(np.sin(EL)*np.sin(el_s)+np.cos(EL)*np.cos(el_s)*np.cos(AZ-az_s), -1, 1))); Ed = np.degrees(EL)
+q = (slice(H//2+4, int(H*.5+H*70/180), 4), slice(None, None, 4)); Y0 = np.log(np.maximum(L[q], 1e-4)); tq = TH[q]; eq = Ed[q]
+tb = np.concatenate([np.arange(0, 20, 1.), np.arange(20, 181, 5.)]); eb = np.arange(0, 71, 3.5); it = np.digitize(tq, tb)-1; ie = np.digitize(eq, eb)-1
+f = np.zeros(len(tb)); hh = np.zeros(len(eb)); ok = np.ones(Y0.shape, bool)
+for _ in range(14):
+    for arr, ix, oth in ((f, it, lambda: hh[ie]), (hh, ie, lambda: f[it])):
+        R = Y0-oth()
+        for k in range(len(arr)):
+            m = ok & (ix == k)
+            if m.sum() > 20: arr[k] = np.percentile(R[m], 62)
+    hh -= hh[8]; ok = Y0-f[it]-hh[ie] > -.22
+fc = tb+np.r_[np.diff(tb), 5]/2; f[fc > 140] = f[np.argmin(abs(fc-140))]                     # Gegenseite der Sonne: konstant
+m = (fc > 14) & (fc < 27); sl, c0 = np.polyfit(fc[m], f[m], 1); f = np.where(fc < 15, c0+sl*fc, f)           # weicher Schein bis zur Sonne statt harter Scheibe
+g1 = np.interp(TH, fc, gaussian_filter(f, .8, mode='nearest')); g2 = np.interp(Ed, eb+1.75, gaussian_filter(hh, 1., mode='nearest')); F0 = np.exp(g1+g2)
+F0 = F0+45*np.exp(-(TH/1.5)**2)+5*np.exp(-(TH/3.6)**2)
+w = np.clip((Ed-34)/12, 0, 1)*np.clip((TH-24)/10, 0, 1); w = w*w*(3-2*w); neu = np.where(Ed > 0, np.exp(np.log(np.maximum(L, 1e-4))*w+np.log(F0)*(1-w)), L)
+L = neu; print('Himmel: verworfen %.0f %%' % (100*(~ok).mean()))
 L = np.minimum(L, 60.); el = ((np.arange(H)+.5)/H-.5)*np.pi; az = ((np.arange(W)+.5)/W-.5)*2*np.pi; AZ, EL = np.meshgrid(az, el)
 L = .62*L**1.22                                              # mehr Kontrast: hell leuchtender Horizont, tiefer Zenit
 sky = farbrampe(L); up = EL > 0; hz = sky[H//2+int(H*.035):H//2+int(H*.05)].mean(0); hz = gaussian_filter(hz, (60, 0), mode='wrap')

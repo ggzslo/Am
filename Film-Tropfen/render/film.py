@@ -40,7 +40,7 @@ def T(shot, s):
         strahl=[(0, .048), (4.4, .120)],
         still=[(0, .116), (5.6, .238)])[shot])
 
-EXPO = dict(haengen=.1, fall=.25, krone=.2, quer=.1, unterwasser=0, auge=.25, strahl=.1, still=.1)
+EXPO = dict(haengen=-.2, fall=.25, krone=.2, quer=-.05, unterwasser=0, auge=.25, strahl=.1, still=.1)
 # ---------- Blender-Grundeinstellung ----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; sc.render.engine = 'CYCLES'; cy = sc.cycles
@@ -66,7 +66,7 @@ def world():
     px = np.load(f'{A.daten}/assets/meer.npy'); H, W = px.shape[:2]; az, el = np.load(f'{A.daten}/assets/sonne.npy')
     out = bpy.data.images.new('env', W, H, float_buffer=True); out.pixels.foreach_set(np.concatenate([px, np.ones((H, W, 1), 'f4')], 2).ravel()); out.update()
     la = bpy.data.lights.new('sonne', 'SUN'); la.energy = SONNE_STAERKE; la.color = (1., .93, .82); la.angle = math.radians(SONNE_WINKEL)
-    so = bpy.data.objects.new('sonne', la); sc.collection.objects.link(so); hoch = el+math.radians(7)
+    so = bpy.data.objects.new('sonne', la); sc.collection.objects.link(so); hoch = el+math.radians(0 if A.shot == 'unterwasser' else 7)
     so.rotation_euler = Vector((math.cos(SONNE)*math.cos(hoch), math.sin(SONNE)*math.cos(hoch), math.sin(hoch))).to_track_quat('Z', 'Y').to_euler()
     w = bpy.data.worlds.new('w'); sc.world = w; t, n, l = nodes(w)
     e = n.new('ShaderNodeTexEnvironment'); e.image = out; m = n.new('ShaderNodeMapping'); c = n.new('ShaderNodeTexCoord')
@@ -152,7 +152,7 @@ def build_glass():
     v, f = lathe(r*MM, z*MM, 360); set_mesh('glas', v, f, M['glas'])
 
 def build_table():
-    x0, x1, y0, y1, zt, h = -90, 90, -90, 60, (-BASE-.05)*MM, 3.
+    x0, x1, y0, y1, zt, h = -400, 400, -400, 400, (-BASE-.05)*MM, 3.
     v = np.array([(x0, y0, zt), (x1, y0, zt), (x1, y1, zt), (x0, y1, zt), (x0, y0, zt-h), (x1, y0, zt-h), (x1, y1, zt-h), (x0, y1, zt-h)])
     f = np.array([(0, 1, 2, 3), (7, 6, 5, 4), (3, 2, 6, 7), (0, 4, 5, 1), (1, 5, 6, 2), (0, 3, 7, 4)])
     set_mesh('tisch', v, f, M['boden'], False)
@@ -215,16 +215,16 @@ def setup(shot, frame):
         camera(p, (c[0]+q*math.sin(a)*.6, c[1]-q*math.cos(a)*.6, c[2]), 33, c, FST[shot])
     elif shot == 'krone':                                          # mit eingefrorener Zeit: volle Kreisfahrt um die Krone
         put_water(t); fr = smooth(np.clip((s-2.75)/3.95, 0, 1)); az = lerp(-10, -4, min(1, s/2.75))+360*fr+lerp(0, 6, np.clip((s-6.7)/1.3, 0, 1))
-        w = math.sin(math.pi*fr)**2; sc.view_settings.exposure = EXPO[shot]+.45*w; c = (O[0]*.8, O[1]*.8, SURF+lerp(1.6, 4.4, smooth(s/2.6))+1.0*w)
+        w = math.sin(math.pi*fr)**2; sc.view_settings.exposure = EXPO[shot]+.65*w; c = (O[0]*.8, O[1]*.8, SURF+lerp(1.6, 4.4, smooth(s/2.6))+1.0*w)
         camera(orbit(c, lerp(118, 106, smooth(s/3))+6*w, az, lerp(lerp(27, 24, smooth(s/3)), 25, w)), c, 80, (O[0], O[1], SURF+4) if w > .02 else (O[0], O[1]-4, SURF+3), FST[shot])
     elif shot == 'quer':                                           # auf Hoehe der Wasserlinie: Krone oben, Krater unten
         put_water(t); c = (O[0]*.6, O[1]*.6, SURF-lerp(2.2, 1.0, smooth(u)))
         camera(orbit(c, lerp(158, 142, smooth(u)), lerp(-16, -4, u), lerp(-2.5, -1.0, u)), c, 85, (O[0], O[1]-6, SURF), FST[shot])
     elif shot == 'auge':                                           # senkrecht von oben, die Tropfen steigen zur Kamera auf
         put_water(t); ts = [.034, .052, .056, .060, .064, .0682, .0722, .0762, .0802]      # Bahn der obersten Tropfenspitze (gemessen)
-        zf = float(np.interp(t, ts, [0, 4.2, 11.5, 17.4, 21.8, 27.8, 32.9, 38.2, 42.8])); xf = float(np.interp(t, ts, [1.2, 1.2, 1.2, 1.4, 2.0, 2.7, 3.2, 3.8, 4.4]))
-        d = lerp(78, 51.5, smooth(u)); cam.location = Vector((xf, -.6, SURF+d))*MM; cam.rotation_euler = (0, 0, math.radians(lerp(-30, 25, smooth(u)))); cam.data.lens = 34
-        cam.data.dof.focus_distance = (d-zf)*MM; cam.data.dof.aperture_fstop = .034/(FST[shot]*(d-zf)*MM)   # Oeffnung waechst mit dem Abstand: Tiefe immer weich
+        zf = float(np.interp(t, ts, [0, 4.2, 11.5, 17.4, 21.8, 27.8, 32.9, 38.2, 42.8])); xf = float(np.interp(t, ts, [1.2, 1.2, 1.2, 1.4, 2.0, 2.7, 3.3, 3.95, 4.6]))
+        d = lerp(66, 49.4, smooth(u)); cam.location = Vector((xf, -.6, SURF+d))*MM; cam.rotation_euler = (0, 0, math.radians(lerp(-30, 25, smooth(u)))); cam.data.lens = 45
+        cam.data.dof.focus_distance = (d-zf)*MM; cam.data.dof.aperture_fstop = .045/(FST[shot]*(d-zf)*MM)   # Oeffnung waechst mit dem Abstand: Tiefe immer weich
     elif shot == 'unterwasser':
         put_water(t); c = (O[0], O[1], SURF-lerp(4.6, 5.6, u)); a = math.radians(lerp(-20, 12, smooth(u)))
         p = (O[0]+23.5*math.sin(a), O[1]-23.5*math.cos(a), lerp(6.5, 9.5, smooth(u))); camera(p, c, 17, (O[0], O[1]-5, SURF-6), FST[shot])
@@ -238,7 +238,7 @@ def setup(shot, frame):
     ca = math.atan2(cam.location.y, cam.location.x)
     for o, a, dist, z in LICHTER:
         a = a if shot in ('fall', 'auge') else a+ca+math.pi/2; q = Vector((dist*math.cos(a), dist*math.sin(a), z)); o.location = q; o.rotation_euler = (q-Vector((0, 0, 2.2))).to_track_quat('Z', 'Y').to_euler()
-        o.light_linking.receiver_collection = NASS
+        o.light_linking.receiver_collection = NASS; o.hide_render = shot == 'unterwasser'
     for o in bpy.data.objects:
         if o.name.startswith(('wasser', 'glas', 'tropfen')) and o.name not in NASS.objects: NASS.objects.link(o)
     for o in bpy.data.objects:

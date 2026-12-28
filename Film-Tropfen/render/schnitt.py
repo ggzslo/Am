@@ -29,7 +29,7 @@ def grade(a):
     s = sum(np.asarray(im.filter(ImageFilter.GaussianBlur(q)).resize((W, H), Image.BICUBIC), 'f4')/255*g for q, g in ((3, .14), (14, .16)))
     a = 1-(1-a)*(1-s); l = a@np.array([.25, .60, .15], 'f4'); l = l[..., None]
     a = l+(a-l)*(1.42-.25*l); w = np.clip((l-.55)*2, -1, 1); a = a*(1+np.where(w > 0, w*np.array([-.045, .012, .02], 'f4'), -w*np.array([-.22, -.03, .10], 'f4')))
-    a = np.clip(a, 0, 1); a = a+.42*(a*a*(3-2*a)-a); return a*vig
+    a = np.clip(a*1.06, 0, 1); a = a+.42*(a*a*(3-2*a)-a); return a*vig
 smooth = lambda x: (lambda t: t*t*(3-2*t))(float(np.clip(x, 0, 1)))
 
 if __name__ == '__main__':
