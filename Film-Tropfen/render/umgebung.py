@@ -11,7 +11,7 @@ lum = lambda c: c[..., 0]*.2126+c[..., 1]*.7152+c[..., 2]*.0722
 
 def farbrampe(L):
     """Helligkeit -> Wasserfarbe (Nachtblau, Petrol, Tuerkis, Weiss), Helligkeit bleibt erhalten."""
-    st = np.array([-7, -3.2, -1.2, .4, 2.2, 5.]); c = np.array([(.02, .14, .60), (.015, .24, .74), (.02, .44, .90), (.12, .80, 1.), (.74, .97, .98), (1., .92, .76)])
+    st = np.array([-7, -3.2, -1.2, .4, 2.2, 5.]); c = np.array([(.02, .14, .60), (.015, .24, .74), (.02, .44, .90), (.12, .80, 1.), (.46, .95, 1.), (.93, .98, .96)])
     c = c/lum(c)[:, None]; x = np.log2(np.maximum(L, 1e-4)); return np.stack([np.interp(x, st, c[:, k]) for k in range(3)], -1)*L[..., None]
 
 # ---------- Himmel aus der HDR-Aufnahme, in Wasserfarben ----------

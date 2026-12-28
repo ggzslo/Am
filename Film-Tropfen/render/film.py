@@ -65,7 +65,7 @@ def tex(n, path, linear=False):
 def world():
     px = np.load(f'{A.daten}/assets/meer.npy'); H, W = px.shape[:2]; az, el = np.load(f'{A.daten}/assets/sonne.npy')
     out = bpy.data.images.new('env', W, H, float_buffer=True); out.pixels.foreach_set(np.concatenate([px, np.ones((H, W, 1), 'f4')], 2).ravel()); out.update()
-    la = bpy.data.lights.new('sonne', 'SUN'); la.energy = SONNE_STAERKE; la.color = (1., .93, .82); la.angle = math.radians(SONNE_WINKEL)
+    la = bpy.data.lights.new('sonne', 'SUN'); la.energy = SONNE_STAERKE; la.color = (1., .97, .92); la.angle = math.radians(SONNE_WINKEL)
     so = bpy.data.objects.new('sonne', la); sc.collection.objects.link(so); hoch = el+math.radians(0 if A.shot == 'unterwasser' else 7)
     so.rotation_euler = Vector((math.cos(SONNE)*math.cos(hoch), math.sin(SONNE)*math.cos(hoch), math.sin(hoch))).to_track_quat('Z', 'Y').to_euler()
     w = bpy.data.worlds.new('w'); sc.world = w; t, n, l = nodes(w)
