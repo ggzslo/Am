@@ -31,7 +31,7 @@ def grade(a):
 smooth = lambda x: (lambda t: t*t*(3-2*t))(float(np.clip(x, 0, 1)))
 
 if __name__ == '__main__':
-    t1 = text_mask('TROPFEN', 92, 286, 46); t2 = text_mask('70 Mikroliter Wasser  ·  200 Millisekunden', 23, 424, 5)
+    t1 = text_mask('TROPFEN', 92, 286, 46); t2 = text_mask('70 Mikroliter Wasser  ·  240 Millisekunden', 23, 424, 5)
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb48le', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', WAV,
         '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
         '-af', 'loudnorm=I=-17:TP=-1.5:LRA=14', '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
