@@ -1,0 +1,51 @@
+"""Schnitt, Farbkorrektur, Titel und Ton -> fertiger Film (1920x804, 24 B/s).
+Aufruf: schnitt.py <bilder_ordner> <ton.wav> <ausgabe.mp4>
+"""
+import os, subprocess, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+SRC, WAV, OUT = sys.argv[1:4]; W, H, FPS = 1920, 804, 24
+SHOTS = [('haengen', 144), ('fall', 62), ('krone', 115), ('unterwasser', 101), ('strahl', 110), ('still', 144)]; HOLD = 72
+FONT = '/usr/share/fonts/opentype/inter/InterDisplay-ExtraLight.otf'
+g = np.random.default_rng(1); yy, xx = np.mgrid[:H, :W]
+vig = (1-.34*np.clip(((xx/W-.5)**2*2.0+(yy/H-.5)**2*1.5)*2, 0, 1)**1.2)[..., None].astype('f4')
+grain = [np.asarray(Image.fromarray(g.standard_normal((H, W)).astype('f4')).filter(ImageFilter.GaussianBlur(.6)))[..., None] for _ in range(8)]
+
+def text_mask(s, size, y, track):
+    f = ImageFont.truetype(FONT, size); im = Image.new('L', (W*2, H*2)); d = ImageDraw.Draw(im); f2 = ImageFont.truetype(FONT, size*2)
+    w = sum(d.textlength(c, font=f2)+track*2 for c in s)-track*2; x = W-w/2
+    for c in s: d.text((x, y*2), c, font=f2, fill=255); x += d.textlength(c, font=f2)+track*2
+    return (np.asarray(im.resize((W, H), Image.LANCZOS))/255.)[..., None].astype('f4')
+
+def load(p):
+    im = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-vf', f'scale={W}:{H}:flags=lanczos+accurate_rnd,unsharp=5:5:0.45:5:5:0', '-f', 'rawvideo', '-pix_fmt', 'rgb48le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(im, '<u2').reshape(H, W, 3).astype('f4')/65535
+
+def grade(a):
+    # sanftes Leuchten um Glanzlichter, warme Lichter / kuehle Schatten, Vignette
+    b = np.clip(a-.72, 0, 1); s = Image.fromarray((np.clip(b*3, 0, 1)*255).astype('u1')).resize((W//8, H//8)).filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BICUBIC)
+    a = 1-(1-a)*(1-np.asarray(s, 'f4')/255*.16); l = a.mean(2, keepdims=True)
+    a = l+(a-l)*1.12; w = (l-.5)*2; a = a*(1+w*np.array([.035, .005, -.04], 'f4'))
+    a = np.clip(a, 0, 1); a = a+.10*(a*a*(3-2*a)-a); return a*vig
+smooth = lambda x: (lambda t: t*t*(3-2*t))(float(np.clip(x, 0, 1)))
+
+if __name__ == '__main__':
+    t1 = text_mask('TROPFEN', 92, 286, 46); t2 = text_mask('70 Mikroliter Wasser  ·  200 Millisekunden', 23, 424, 5)
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb48le', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', WAV,
+        '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
+        '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
+    total = sum(n for _, n in SHOTS)+HOLD; k = 0; last = None
+    for name, n in SHOTS+[('titel', HOLD)]:
+        for i in range(n):
+            if name != 'titel':
+                last = grade(load(f'{SRC}/{name}_{i:04d}.png')); a = last
+                if name == 'haengen': a = a*smooth(i/36)
+                if name == 'still': a = a*(1-smooth((i-84)/58)*.93)
+            else: a = last*.07*(1-smooth(i/40))
+            tt = k-(total-HOLD)+4                             # Titel erscheint mit dem Schluss-Plink
+            if tt > 0:
+                o = smooth(tt/14)*(1-smooth((tt-54)/20)); o2 = smooth((tt-14)/18)*(1-smooth((tt-54)/20))
+                a = a+(np.array([.96, .93, .87], 'f4')-a)*np.clip(t1*o+t2*o2*.62, 0, 1)
+            a = a+grain[k % 8]*.011*(.35+a.mean(2, keepdims=True))*(1 if k < total-6 else 0)
+            p.stdin.write((np.clip(a, 0, 1)*65535).astype('<u2').tobytes()); k += 1
+    p.stdin.close(); sys.exit(p.wait())
