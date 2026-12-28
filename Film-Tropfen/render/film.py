@@ -34,8 +34,8 @@ def T(shot, s):
         haengen=[(0, .45), (1.7, .80), (3.0, TP-.030), (4.2, TP-.004), (5.0, TP+.004), (6.0, TP+.052)],
         fall=[(0, .10), (1.5, .235), (2.6, .3035)],            # Fallzeit seit Abriss
         krone=[(0, 0), (1.2, .0055), (4.8, .036)],
-        unterwasser=[(0, .003), (1.6, .022), (4.2, .072)],
-        strahl=[(0, .060), (4.6, .128)],
+        unterwasser=[(0, .003), (1.6, .020), (4.2, .051)],
+        strahl=[(0, .046), (4.6, .120)],
         still=[(0, .112), (6.0, .238)])[shot])
 
 EXPO = dict(haengen=-.45, fall=-.1, krone=-.15, unterwasser=-.25, strahl=-.3, still=-.1)
@@ -213,8 +213,8 @@ def setup(shot, frame):
         put_water(t); c = (O[0], O[1], SURF-lerp(4.6, 5.6, u)); a = math.radians(lerp(-20, 12, smooth(u)))
         p = (O[0]+23.5*math.sin(a), O[1]-23.5*math.cos(a), lerp(6.5, 9.5, smooth(u))); camera(p, c, 17, (O[0], O[1]-5, SURF-6), FST[shot])
     elif shot == 'strahl':
-        put_water(t); c = (O[0]*.8, O[1]*.8, lerp(30, 46, smooth(u*1.08)))
-        camera(orbit(c, lerp(168, 215, smooth(u)), lerp(5, -7, smooth(u)), lerp(21, 13, smooth(u))), c, 72, (O[0], O[1], SURF+5), FST[shot])
+        put_water(t); c = (O[0]*.8, O[1]*.8, lerp(27, 45, smooth(u*1.8+.08)))
+        camera(orbit(c, lerp(168, 228, smooth(u*1.4)), lerp(5, -7, smooth(u)), lerp(21, 13, smooth(u))), c, 72, (O[0], O[1], SURF+5), FST[shot])
     elif shot == 'still':
         put_water(t); c = (0, 0, lerp(28.5, 26, smooth(u)))
         camera(orbit(c, lerp(440, 460, smooth(u)), lerp(-14, -5, smooth(u)), lerp(13, 10.5, smooth(u))), c, 80, (0, -20, 26), FST[shot])
