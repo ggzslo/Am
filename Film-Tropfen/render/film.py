@@ -36,9 +36,9 @@ def T(shot, s):
         krone=[(0, 0), (1.2, .0055), (4.8, .036)],
         unterwasser=[(0, .003), (1.6, .022), (4.2, .072)],
         strahl=[(0, .060), (4.6, .128)],
-        still=[(0, .112), (6.0, .199)])[shot])
+        still=[(0, .112), (6.0, .238)])[shot])
 
-EXPO = dict(haengen=-.45, fall=-.1, krone=-.15, unterwasser=-.25, strahl=-.1, still=-.1)
+EXPO = dict(haengen=-.45, fall=-.1, krone=-.15, unterwasser=-.25, strahl=-.3, still=-.1)
 # ---------- Blender-Grundeinstellung ----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; sc.render.engine = 'CYCLES'; cy = sc.cycles
@@ -213,11 +213,11 @@ def setup(shot, frame):
         put_water(t); c = (O[0], O[1], SURF-lerp(4.6, 5.6, u)); a = math.radians(lerp(-20, 12, smooth(u)))
         p = (O[0]+23.5*math.sin(a), O[1]-23.5*math.cos(a), lerp(6.5, 9.5, smooth(u))); camera(p, c, 17, (O[0], O[1]-5, SURF-6), FST[shot])
     elif shot == 'strahl':
-        put_water(t); c = (O[0]*.8, O[1]*.8, SURF+lerp(3.0, 10.0, smooth(u*1.3)))
-        camera(orbit(c, lerp(150, 168, u), lerp(14, 2, smooth(u)), lerp(21, 13, smooth(u))), c, 72, (O[0], O[1], SURF+5), FST[shot])
+        put_water(t); c = (O[0]*.8, O[1]*.8, lerp(30, 46, smooth(u*1.08)))
+        camera(orbit(c, lerp(168, 215, smooth(u)), lerp(5, -7, smooth(u)), lerp(21, 13, smooth(u))), c, 72, (O[0], O[1], SURF+5), FST[shot])
     elif shot == 'still':
-        put_water(t); c = (0, 0, lerp(22, 24, smooth(u)))
-        camera(orbit(c, lerp(350, 420, smooth(u)), lerp(-14, -5, smooth(u)), lerp(13, 10.5, smooth(u))), c, 80, (0, -20, 26), FST[shot])
+        put_water(t); c = (0, 0, lerp(28.5, 26, smooth(u)))
+        camera(orbit(c, lerp(440, 460, smooth(u)), lerp(-14, -5, smooth(u)), lerp(13, 10.5, smooth(u))), c, 80, (0, -20, 26), FST[shot])
     for o in bpy.data.objects:
         if o.name.startswith('tropfen') and shot not in ('haengen', 'fall'): o.hide_render = True
 FST = dict(haengen=.16, fall=.3, krone=.17, unterwasser=.4, strahl=.12, still=.09)
