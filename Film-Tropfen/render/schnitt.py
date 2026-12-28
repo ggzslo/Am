@@ -24,11 +24,16 @@ def load(p):
     im = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-vf', f'scale={W}:{H}:flags=lanczos+accurate_rnd,unsharp=5:5:0.55:5:5:0', '-f', 'rawvideo', '-pix_fmt', 'rgb48le', '-'], capture_output=True, check=True).stdout
     return np.frombuffer(im, '<u2').reshape(H, W, 3).astype('f4')/65535
 
+weich = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1))
+
 def grade(a):
     # Leuchten um Glanzlichter, dichte Wasserfarben, warme Lichter gegen tiefblaue Schatten, Kontrast, Vignette
     b = np.clip(a-.70, 0, 1); im = Image.fromarray((np.clip(b*3.3, 0, 1)*255).astype('u1')).resize((W//4, H//4), Image.BOX)
     s = sum(np.asarray(im.filter(ImageFilter.GaussianBlur(q*Z)).resize((W, H), Image.BICUBIC), 'f4')/255*g for q, g in ((3, .14), (14, .16)))
     a = 1-(1-a)*(1-s); l = a@np.array([.25, .60, .15], 'f4'); l = l[..., None]
+    # Grauer Sonnendunst bekommt die Farbe des Meeres; dunkle Kanten und echte Glanzlichter bleiben neutral
+    m = a.max(2, keepdims=True); sat = (m-a.min(2, keepdims=True))/np.maximum(m, .02)
+    d = weich((.45-sat)/.35)*weich((l-.12)/.2)*weich((.86-l)/.22); a = a*(1+d*np.array([-.30, .035, .10], 'f4'))
     a = l+(a-l)*(1.42-.25*l); w = np.clip((l-.55)*2, -1, 1); a = a*(1+np.where(w > 0, w*np.array([-.045, .012, .02], 'f4'), -w*np.array([-.22, -.03, .10], 'f4')))
     a = np.clip(a*1.06, 0, 1); a = a+.42*(a*a*(3-2*a)-a); return a*vig
 smooth = lambda x: (lambda t: t*t*(3-2*t))(float(np.clip(x, 0, 1)))
