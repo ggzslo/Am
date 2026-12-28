@@ -1,15 +1,16 @@
 """Schnitt, Farbkorrektur, Titel und Ton -> fertiger Film (1920x804, 24 B/s).
 Aufruf: schnitt.py <bilder_ordner> <ton.wav> <ausgabe.mp4>
 """
-import os, subprocess, sys
+import os, re, subprocess, sys
 import numpy as np
 from scipy.ndimage import gaussian_filter
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 SRC, WAV, OUT = sys.argv[1:4]; W, H, FPS = 1920, 804, 24
-SHOTS = [('haengen', 144), ('fall', 62), ('krone', 115), ('unterwasser', 101), ('strahl', 110), ('still', 144)]; HOLD = 72
+DUR = re.search(r'^DUR = dict\((.*)\)', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'film.py')).read(), re.M)[1]
+SHOTS = [(k, round(float(v)*24)) for k, v in re.findall(r'(\w+)=([\d.]+)', DUR)]; HOLD = 72
 FONT = '/usr/share/fonts/opentype/inter/InterDisplay-ExtraLight.otf'
 g = np.random.default_rng(1); yy, xx = np.mgrid[:H, :W]
-vig = (1-.32*(((xx/W-.5)**2*2.0+(yy/H-.5)**2*1.2)/.8)**1.25)[..., None].astype('f4')
+vig = (1-.22*(((xx/W-.5)**2*2.0+(yy/H-.5)**2*1.2)/.8)**1.25)[..., None].astype('f4')
 grain = [gaussian_filter(g.standard_normal((H, W)).astype('f4'), .6)[..., None] for _ in range(8)]
 
 def text_mask(s, size, y, track):
@@ -19,15 +20,16 @@ def text_mask(s, size, y, track):
     return (np.asarray(im.resize((W, H), Image.LANCZOS))/255.)[..., None].astype('f4')
 
 def load(p):
-    im = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-vf', f'scale={W}:{H}:flags=lanczos+accurate_rnd,unsharp=5:5:0.45:5:5:0', '-f', 'rawvideo', '-pix_fmt', 'rgb48le', '-'], capture_output=True, check=True).stdout
+    im = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-vf', f'scale={W}:{H}:flags=lanczos+accurate_rnd,unsharp=5:5:0.55:5:5:0', '-f', 'rawvideo', '-pix_fmt', 'rgb48le', '-'], capture_output=True, check=True).stdout
     return np.frombuffer(im, '<u2').reshape(H, W, 3).astype('f4')/65535
 
 def grade(a):
-    # sanftes Leuchten um Glanzlichter, warme Lichter / kuehle Schatten, Vignette
-    b = np.clip(a-.72, 0, 1); s = Image.fromarray((np.clip(b*3, 0, 1)*255).astype('u1')).resize((W//8, H//8)).filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BICUBIC)
-    a = 1-(1-a)*(1-np.asarray(s, 'f4')/255*.16); l = a.mean(2, keepdims=True)
-    a = l+(a-l)*1.12; w = (l-.5)*2; a = a*(1+w*np.array([.035, .005, -.04], 'f4'))
-    a = np.clip(a, 0, 1); a = a+.10*(a*a*(3-2*a)-a); return a*vig
+    # Leuchten um Glanzlichter, dichte Wasserfarben, warme Lichter gegen tiefblaue Schatten, Kontrast, Vignette
+    b = np.clip(a-.70, 0, 1); im = Image.fromarray((np.clip(b*3.3, 0, 1)*255).astype('u1')).resize((W//4, H//4), Image.BOX)
+    s = sum(np.asarray(im.filter(ImageFilter.GaussianBlur(q)).resize((W, H), Image.BICUBIC), 'f4')/255*g for q, g in ((3, .14), (14, .16)))
+    a = 1-(1-a)*(1-s); l = a@np.array([.25, .60, .15], 'f4'); l = l[..., None]
+    a = l+(a-l)*(1.42-.25*l); w = np.clip((l-.55)*2, -1, 1); a = a*(1+np.where(w > 0, w*np.array([-.045, .012, .02], 'f4'), -w*np.array([-.22, -.03, .10], 'f4')))
+    a = np.clip(a, 0, 1); a = a+.42*(a*a*(3-2*a)-a); return a*vig
 smooth = lambda x: (lambda t: t*t*(3-2*t))(float(np.clip(x, 0, 1)))
 
 if __name__ == '__main__':
@@ -40,8 +42,8 @@ if __name__ == '__main__':
         for i in range(n):
             if name != 'titel':
                 last = grade(load(f'{SRC}/{name}_{i:04d}.png')); a = last
-                if name == 'haengen': a = a*smooth(i/36)
-                if name == 'still': a = a*(1-smooth((i-120)/23)*.93)
+                if name == 'haengen': a = a*smooth(i/30)
+                if name == 'still': a = a*(1-smooth((i-(n-24))/23)*.93)
             else: a = last*.07*(1-smooth(i/40))
             tt = k-(total-HOLD)+4                             # Titel erscheint mit dem Schluss-Plink
             if tt > 0:
