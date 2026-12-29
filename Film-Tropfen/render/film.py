@@ -61,7 +61,7 @@ def tex(n, path, linear=False):
     if linear: i.image.colorspace_settings.name = 'Non-Color'
     return i
 
-# ---------- Umgebung: Morgensonne ueber nebliger Wiese ----------
+# ---------- Umgebung: Sonne ueber dem offenen Meer ----------
 def world():
     px = np.load(f'{A.daten}/assets/meer.npy'); H, W = px.shape[:2]; az, el = np.load(f'{A.daten}/assets/sonne.npy')
     out = bpy.data.images.new('env', W, H, float_buffer=True); out.pixels.foreach_set(np.concatenate([px, np.ones((H, W, 1), 'f4')], 2).ravel()); out.update()
