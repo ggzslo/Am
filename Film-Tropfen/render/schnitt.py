@@ -35,7 +35,8 @@ def grade(a):
     m = a.max(2, keepdims=True); sat = (m-a.min(2, keepdims=True))/np.maximum(m, .02)
     d = weich((.45-sat)/.35)*weich((l-.12)/.2)*weich((.86-l)/.22); a = a*(1+d*np.array([-.30, .035, .10], 'f4'))
     a = l+(a-l)*(1.42-.25*l); w = np.clip((l-.55)*2, -1, 1); a = a*(1+np.where(w > 0, w*np.array([-.045, .012, .02], 'f4'), -w*np.array([-.22, -.03, .10], 'f4')))
-    a = np.clip(a*1.06, 0, 1); a = a+.42*(a*a*(3-2*a)-a); return a*vig
+    a = np.clip(a*1.06, 0, 1); a = a+.42*(a*a*(3-2*a)-a)
+    return a*(1-(1-vig)*(1-weich((a.min(2, keepdims=True)-.45)/.4)))      # Randabdunklung laesst helle Lichter leuchten
 smooth = lambda x: (lambda t: t*t*(3-2*t))(float(np.clip(x, 0, 1)))
 
 if __name__ == '__main__':
